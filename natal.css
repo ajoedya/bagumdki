@@ -1,0 +1,30 @@
+/* Hiasan Natal di panel navy beranda (lihat natal.js). Semua lapisan hanya hiasan:
+   tidak bisa diklik dan disembunyikan dari pembaca layar. Kelas di <html>: natal-aktif. */
+
+/* Salju: kanvas seukuran isi panel, di atas foto dan tabir, di bawah teks. */
+.natal-salju { position: absolute; top: 0; left: 0; z-index: -1; width: 100%; pointer-events: none; }
+
+/* Bintang emas di pojok kanan atas dan bintang kecil berkelip di langit navy. */
+.natal-bintang { position: absolute; top: 0; right: 0; width: 60%; height: 220px; z-index: -1; pointer-events: none; }
+.natal-bintang .besar { position: absolute; top: 18px; right: 18px; width: 64px; height: 64px; overflow: visible;
+  filter: drop-shadow(0 0 8px rgba(255, 210, 122, .55)); animation: natal-pendar 4s ease-in-out infinite; }
+.natal-bintang i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #fff3d6; box-shadow: 0 0 6px #ffd27a;
+  animation: natal-kelip 2.6s ease-in-out infinite; }
+@keyframes natal-pendar { 0%, 100% { filter: drop-shadow(0 0 6px rgba(255, 210, 122, .45)); } 50% { filter: drop-shadow(0 0 14px rgba(255, 210, 122, .85)); } }
+@keyframes natal-kelip { 0%, 100% { opacity: .2; transform: scale(.6); } 50% { opacity: 1; transform: scale(1.2); } }
+
+/* Lapisan langit seukuran panel yang memotong kereta di tepi panel (tanpa bilah gulir). */
+.natal-langit { position: absolute; top: 0; left: 0; z-index: -1; width: 100%; height: 100%; overflow: hidden; pointer-events: none; contain: paint; }
+/* Siluet Sinterklas dan kereta rusa: krem bercahaya tipis, melintas di belakang teks panel. */
+.natal-santa { position: absolute; left: 0; top: 80px; z-index: -1; width: 96px; color: #fff3d6; opacity: 0; pointer-events: none;
+  filter: drop-shadow(0 0 4px rgba(255, 210, 122, .6)); will-change: transform, opacity; }
+.natal-santa svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+@media (max-width: 860px) {
+  .natal-bintang .besar { width: 48px; height: 48px; top: 14px; right: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .natal-bintang .besar, .natal-bintang i { animation: none; }
+  .natal-santa { display: none; }
+}

@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' blob: data: https://script.google.com https://script.googleusercontent.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edit Konten PDF · Olah PDF</title>
+<meta name="description" content="Klik tulisan pada halaman lalu ketik penggantinya langsung di tempat, atau sisipkan teks, gambar, dan bentuk baru. Hanya bagian yang berubah yang ditulis ulang, dengan jenis, tebal, miring,...">
+<!-- Pratinjau tautan (WhatsApp dan media sosial). Gambarnya JPG karena tidak semua aplikasi membaca WebP. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Layanan Bagian Umum Kanwil DJKN DKI Jakarta">
+<meta property="og:title" content="Edit Konten PDF · Olah PDF">
+<meta property="og:description" content="Klik tulisan pada halaman lalu ketik penggantinya langsung di tempat, atau sisipkan teks, gambar, dan bentuk baru. Hanya bagian yang berubah yang ditulis ulang, dengan jenis, tebal, miring,...">
+<meta property="og:url" content="https://ajoedya.github.io/bagumdki/bengkelpdf/koreksi">
+<meta property="og:image" content="https://ajoedya.github.io/bagumdki/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="id_ID">
+<meta name="twitter:card" content="summary_large_image">
+<script src="tema.js"></script>
+<script src="../konten.js"></script>
+<script src="../banner.js"></script>
+<script src="banner-bengkel.js"></script>
+<link rel="stylesheet" href="pustaka/huruf/public-sans.css">
+<link rel="stylesheet" href="gaya.css">
+<style>
+  /* ---------- Bilah alat di atas halaman ---------- */
+  .bilah{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 12px;}
+  .bilah .isi-kanan{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;}
+  #labelHalaman{font-weight:600;color:var(--biru-tua);min-width:130px;text-align:center;}
+  #daftarHalaman{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px;}
+  .cip{font:inherit;font-size:14px;min-width:38px;min-height:36px;padding:6px 10px;cursor:pointer;
+    border:1px solid var(--garis-fokus);background:var(--putih);border-radius:var(--radius-sm);color:var(--tinta);}
+  .cip.ada{border-color:var(--emas-tua);background:var(--emas-muda);font-weight:700;}
+  .cip.kini{background:var(--aksen-latar);color:var(--aksen-teks);border-color:var(--aksen-latar);}
+  .tombol.aktif-mode{background:var(--emas-muda);border-color:var(--emas-tua);color:var(--biru-tua);}
+
+  /* ---------- Cari dan ganti ---------- */
+  details.cari{margin:0 0 14px;border:1px solid var(--garis);border-radius:var(--radius-sm);background:var(--putih);}
+  details.cari summary{cursor:pointer;padding:10px 14px;font-weight:600;color:var(--biru-tua);}
+  .cari-isi{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;padding:4px 14px 14px;}
+  .cari-isi .isian{margin:0;flex:1 1 200px;}
+  .cari-isi label.kecil{display:flex;align-items:center;gap:6px;font-weight:500;font-size:14px;margin:0 0 10px;}
+  #kabarCari{margin:0 14px 12px;}
+
+  /* ---------- Panggung: pratinjau hasil + penanda ---------- */
+  /* Halaman dibuat selebar kolom isi (pas lebar). Saat diperbesar, halaman bisa digeser ke samping di dalam wadahnya. */
+  .panggung-wadah{position:relative;display:block;width:100%;overflow-x:auto;padding:2px 2px 6px;box-sizing:border-box;}
+  .grup-zoom{display:inline-flex;align-items:center;gap:0;border:1px solid var(--garis);border-radius:var(--radius-sm);overflow:hidden;background:var(--putih);}
+  .grup-zoom button{min-width:40px;min-height:40px;padding:4px 10px;border:0;background:transparent;color:var(--biru-tua);
+    font:700 16px var(--huruf-isi, inherit);cursor:pointer;}
+  .grup-zoom button + button{border-left:1px solid var(--garis);}
+  .grup-zoom #zoomUkur{min-width:86px;font-size:14px;}
+  .grup-zoom button:hover:not(:disabled){background:var(--emas-muda);}
+  .grup-zoom button:disabled{opacity:.4;cursor:default;}
+  .grup-zoom button:focus-visible{outline:3px solid var(--emas-tua);outline-offset:-3px;}
+  #panggung{position:relative;margin:0 auto;background:var(--kertas);border:1px solid var(--garis);
+    box-shadow:var(--bayangan-md);cursor:text;user-select:none;touch-action:pan-y;}
+  #panggung.mode-tambah{cursor:copy;}
+  #panggung canvas{display:block;width:100%;height:auto;}
+  #panggung .memuat{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    color:var(--tinta-lembut);font-size:14px;background:rgba(255,255,255,.6);}
+  .sorot,.tanda{position:absolute;box-sizing:border-box;pointer-events:none;border-radius:2px;}
+  .sorot{background:rgba(29,78,134,.08);outline:1px solid rgba(29,78,134,.35);}
+  .tanda{pointer-events:auto;outline:1px dashed var(--emas-tua);cursor:move;touch-action:none;}
+  .tanda.terpilih{outline:2px solid var(--emas-tua);background:rgba(184,137,58,.07);}
+  .tanda.tutup{outline-color:#b42318;}
+  .tanda:focus-visible{outline:3px solid var(--emas-tua);}
+
+  /* ---------- Penyunting yang muncul di dekat teks ---------- */
+  #penyunting{position:absolute;z-index:20;width:min(520px,calc(100% - 8px));padding:12px;background:var(--putih);
+    border:1px solid var(--emas-garis);border-radius:var(--radius-md);box-shadow:var(--bayangan-lg);}
+  #penyunting[hidden]{display:none;}
+  #penyunting .judul{display:flex;justify-content:space-between;gap:8px;align-items:baseline;
+    font-size:13px;color:var(--tinta-lembut);margin:0 0 6px;}
+  #penyunting .judul b{color:var(--biru-tua);font-size:14px;}
+  #isiTeks{width:100%;font-size:16px;padding:9px 11px;}
+  .alat-gaya{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;}
+  .alat-gaya select{width:auto;padding:7px 8px;font-size:14px;}
+  .alat-gaya input[type=number]{width:74px;padding:7px 8px;font-size:14px;}
+  .alat-gaya input[type=color]{width:40px;height:36px;padding:2px;border:1px solid var(--garis-fokus);
+    border-radius:var(--radius-sm);background:var(--putih);cursor:pointer;}
+  .tg{min-width:36px;height:36px;padding:0 9px;font:inherit;font-size:14px;cursor:pointer;color:var(--biru-tua);
+    background:var(--putih);border:1px solid var(--garis-fokus);border-radius:var(--radius-sm);}
+  .tg.aktif{background:var(--aksen-latar);color:var(--aksen-teks);border-color:var(--aksen-latar);}
+  .tg:focus-visible{outline:3px solid var(--emas-tua);outline-offset:1px;}
+  .aksi-penyunting{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+  .aksi-penyunting .ke-kanan{margin-left:auto;}
+  #catatanPenyunting{margin:8px 0 0;font-size:13.5px;line-height:1.45;color:var(--tinta-lembut);}
+  #catatanPenyunting .awas{color:var(--bahaya-teks);}
+
+  /* ---------- Ketik langsung di pratinjau ---------- */
+  @font-face{font-family:"Arimo";src:url("pustaka/huruf/arimo@0.4.3/400Regular/Arimo_400Regular.ttf");font-weight:400;font-style:normal;font-display:swap}
+  @font-face{font-family:"Arimo";src:url("pustaka/huruf/arimo@0.4.3/700Bold/Arimo_700Bold.ttf");font-weight:700;font-style:normal;font-display:swap}
+  @font-face{font-family:"Arimo";src:url("pustaka/huruf/arimo@0.4.3/400Regular_Italic/Arimo_400Regular_Italic.ttf");font-weight:400;font-style:italic;font-display:swap}
+  @font-face{font-family:"Arimo";src:url("pustaka/huruf/arimo@0.4.3/700Bold_Italic/Arimo_700Bold_Italic.ttf");font-weight:700;font-style:italic;font-display:swap}
+  @font-face{font-family:"Tinos";src:url("pustaka/huruf/tinos@0.4.2/400Regular/Tinos_400Regular.ttf");font-weight:400;font-style:normal;font-display:swap}
+  @font-face{font-family:"Tinos";src:url("pustaka/huruf/tinos@0.4.2/700Bold/Tinos_700Bold.ttf");font-weight:700;font-style:normal;font-display:swap}
+  @font-face{font-family:"Tinos";src:url("pustaka/huruf/tinos@0.4.2/400Regular_Italic/Tinos_400Regular_Italic.ttf");font-weight:400;font-style:italic;font-display:swap}
+  @font-face{font-family:"Tinos";src:url("pustaka/huruf/tinos@0.4.2/700Bold_Italic/Tinos_700Bold_Italic.ttf");font-weight:700;font-style:italic;font-display:swap}
+  @font-face{font-family:"Cousine";src:url("pustaka/huruf/cousine@0.4.3/400Regular/Cousine_400Regular.ttf");font-weight:400;font-style:normal;font-display:swap}
+  @font-face{font-family:"Cousine";src:url("pustaka/huruf/cousine@0.4.3/700Bold/Cousine_700Bold.ttf");font-weight:700;font-style:normal;font-display:swap}
+  .ketik{position:absolute;z-index:15;transform-origin:0 0;pointer-events:none;}
+  .ketik-isi{position:absolute;left:0;box-sizing:content-box;padding:0;margin:0;pointer-events:auto;cursor:text;
+    outline:2px solid var(--emas-tua);outline-offset:2px;border-radius:1px;caret-color:#b42318;white-space:pre;overflow-wrap:normal;}
+  .ketik-isi:focus{outline:2px solid var(--emas-tua);}
+  .grup-rata{display:inline-flex;gap:4px;}
+  .grup-rata[hidden]{display:none;}
+  .grup-rata svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;vertical-align:-3px;}
+
+  /* ---------- Bilah sisip ---------- */
+  .bilah.sisip{padding:8px 10px;background:var(--putih);border:1px solid var(--garis);border-radius:var(--radius-sm);}
+  .label-sisip{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--tinta-lembut);margin-right:2px;}
+  .bilah.sisip .tombol{display:inline-flex;align-items:center;gap:6px;}
+  .ikon-bentuk{width:16px;height:12px;fill:none;stroke:currentColor;stroke-width:1.6;overflow:visible;}
+  .ikon-bentuk .isi{fill:currentColor;stroke:none;}
+  #petunjukMode{font-size:13.5px;color:var(--emas-teks);}
+  #panggung.mode-bentuk{cursor:crosshair;touch-action:none;}
+  #panggung.mode-tandai{cursor:text;}
+  .draf{position:absolute;pointer-events:none;border:1.5px dashed var(--emas-tua);background:rgba(184,137,58,.06);}
+  .draf.elips{border-radius:50%;}
+  .pegangan[data-ujung="lebar"]{cursor:ew-resize;border-radius:7px;}
+  .pegangan{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;background:var(--putih);
+    border:2px solid var(--emas-tua);border-radius:3px;cursor:nwse-resize;touch-action:none;}
+  .tanda.objek{outline-style:dashed;outline-color:var(--biru);}
+  .tanda.objek.terpilih{outline:2px solid var(--biru);background:transparent;}
+
+  /* ---------- Panel objek ---------- */
+  #panelObjek{position:absolute;z-index:20;width:min(420px,calc(100% - 8px));padding:12px;background:var(--putih);
+    border:1px solid var(--emas-garis);border-radius:var(--radius-md);box-shadow:var(--bayangan-lg);}
+  #panelObjek[hidden]{display:none;}
+  #panelObjek .judul{margin:0 0 6px;font-size:14px;color:var(--biru-tua);}
+  #panelObjek label.kecil{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:500;margin:0;}
+  #panelObjek input[type=range]{width:140px;accent-color:var(--biru-tua);}
+  #aturPotong{display:grid;grid-template-columns:repeat(2,max-content);gap:6px 14px;align-items:center;}
+  #aturPotong > span{grid-column:1 / -1;font-size:14px;font-weight:500;}
+  #panelObjek #putarObjek{width:118px;}
+  #nilaiPutar{font-size:14px;}
+  #aturPotong label{justify-content:space-between;min-width:118px;}
+  #aturPotong input{width:62px;}
+  #putarKiri svg,#putarKanan svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+  #isiAnotasi{flex:1 1 100%;min-height:64px;font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--garis);border-radius:6px;resize:vertical;}
+  .ikon-bentuk .stabilo{fill:#ffe14d;stroke:none;}
+  .tanda.anotasi{pointer-events:none;border-style:dotted;}
+  .tanda.anotasi .pil{pointer-events:auto;position:absolute;left:-7px;top:-7px;width:12px;height:12px;border-radius:50%;
+    background:var(--emas, #b8893a);border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25);cursor:pointer;}
+  .tanda.anotasi.catatan{pointer-events:auto;}
+  .sorot-rentang{position:absolute;pointer-events:none;background:rgba(255,214,0,.35);mix-blend-mode:multiply;}
+  #nilaiPutar{min-width:3em;}
+  .catatan-objek{margin:8px 0 0;font-size:13.5px;line-height:1.45;color:var(--tinta-lembut);}
+
+  /* ---------- Ruang kerja: halaman selebar kolom, daftar suntingan di bawahnya ----------
+     Halaman mendapat seluruh lebar supaya tulisannya terbaca, terutama halaman landskap dan tabel rapat. */
+  .ruang-kerja{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start;}
+  .ruang-kerja .samping{order:2;}
+  .samping h3{margin:0 0 8px;font-size:16px;color:var(--biru-tua);}
+  #jumlahSuntingan{font-weight:600;color:var(--emas-teks);}
+  .kecil-lembut{font-size:14px;line-height:1.5;color:var(--tinta-lembut);margin:0;}
+  @media (min-width:900px){
+    .samping #daftarSuntingan{margin-top:0;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));}
+  }
+
+  /* ---------- Daftar suntingan ---------- */
+  #daftarSuntingan{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:8px;}
+  #daftarSuntingan li{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:center;
+    padding:10px 14px;background:var(--putih);border:1px solid var(--garis);border-left:3px solid var(--garis-fokus);
+    border-radius:var(--radius-sm);}
+  #daftarSuntingan li.hapus{border-left-color:var(--hijau);}
+  #daftarSuntingan li.tutup{border-left-color:#b42318;}
+  #daftarSuntingan li.bebas{border-left-color:var(--biru);}
+  #daftarSuntingan li.objek{border-left-color:var(--biru-tua);}
+  #daftarSuntingan li.terpilih{background:var(--emas-muda);}
+  #daftarSuntingan .hal{font-size:13px;font-weight:700;color:var(--emas-teks);}
+  #daftarSuntingan .isi{min-width:0;font-size:14.5px;line-height:1.45;}
+  #daftarSuntingan .isi del{color:var(--tinta-lembut);}
+  #daftarSuntingan .isi ins{text-decoration:none;color:var(--biru-tua);font-weight:600;}
+  #daftarSuntingan .cara{display:block;font-size:13px;color:var(--tinta-lembut);}
+  #daftarSuntingan .tombolan{display:flex;gap:6px;}
+  @media (max-width:560px){
+    #daftarSuntingan li{grid-template-columns:auto 1fr;}
+    #daftarSuntingan .tombolan{grid-column:1 / -1;}
+  }
+</style>
+<link rel="stylesheet" href="../dasar.css">
+<link rel="stylesheet" href="../desain/rangka-rk.css">
+</head>
+<body class="halaman-alat">
+
+<header class="kop">
+  <div class="kop-isi">
+    <a class="merek-27" href="../">Bagian Umum<small>KANWIL DJKN DKI JAKARTA</small></a>
+    <a class="rk-kembali" href="./"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 18l-6-6 6-6"></path></svg>Olah PDF</a>
+    <p class="kop-label">Perkakas 06</p>
+    <h1>Edit Konten PDF</h1>
+    <ol class="rk-langkah" aria-label="Langkah pengerjaan"><li><button type="button" aria-disabled="false">Pilih dokumen</button></li><li><button type="button" aria-disabled="true">Sunting isinya</button></li></ol>
+  </div>
+</header>
+<div class="rk-alat-atas"></div>
+
+<div class="bungkus lebar">
+  <div class="rk-keterangan" role="note"><p class="rk-keterangan-label">Tentang perkakas ini</p><p>Klik tulisan pada halaman lalu ketik penggantinya langsung di tempat, atau sisipkan teks, gambar, dan bentuk baru. Hanya bagian yang berubah yang ditulis ulang, dengan <em>jenis, tebal, miring, ukuran, dan warna huruf aslinya</em>, sedangkan teks lama dibuang dari isi berkas.</p></div>
+
+  <section>
+    <p class="nomor">Langkah 1</p>
+    <h2>Pilih dokumen</h2>
+    <div class="jatuhan" id="jatuhan" tabindex="0" role="button" aria-label="Pilih berkas PDF">
+      <strong>Seret berkas PDF ke sini</strong>
+      <span>atau klik untuk memilih dari komputer</span>
+    </div>
+    <input type="file" id="berkas" accept="application/pdf,.pdf" class="sembunyi">
+    <div id="kabar" class="kabar" role="status"></div>
+  </section>
+
+  <section id="bagianKerja" class="sembunyi">
+    <p class="nomor">Langkah 2</p>
+    <h2>Sunting isinya</h2>
+
+    <div class="bilah">
+      <button type="button" class="tombol sekunder kecil" id="halSebelum">Sebelumnya</button>
+      <span id="labelHalaman" aria-live="polite"></span>
+      <button type="button" class="tombol sekunder kecil" id="halSesudah">Berikutnya</button>
+      <span class="grup-zoom" role="group" aria-label="Perbesaran halaman">
+        <button type="button" id="zoomKecil" aria-label="Perkecil" title="Perkecil">−</button>
+        <button type="button" id="zoomUkur" title="Kembalikan ke pas lebar">Pas lebar</button>
+        <button type="button" id="zoomBesar" aria-label="Perbesar" title="Perbesar">+</button>
+      </span>
+      <div class="isi-kanan">
+        <button type="button" class="tombol sekunder kecil sembunyi" id="tombolOcr" title="Untuk halaman hasil pindaian">Kenali teks (OCR)</button>
+        <button type="button" class="tombol sekunder kecil" id="urungkan" title="Ctrl+Z">Urungkan</button>
+        <button type="button" class="tombol sekunder kecil" id="ulangkan" title="Ctrl+Y">Ulangi</button>
+      </div>
+    </div>
+    <div id="daftarHalaman"></div>
+
+    <div class="bilah sisip" role="toolbar" aria-label="Sisipkan ke halaman">
+      <span class="label-sisip">Sisipkan</span>
+      <button type="button" class="tombol sekunder kecil" id="tambahBebas" data-mode="teks" aria-pressed="false">Teks</button>
+      <button type="button" class="tombol sekunder kecil" id="tambahGambar">Gambar</button>
+      <button type="button" class="tombol sekunder kecil" data-mode="kotak" aria-pressed="false"><svg class="ikon-bentuk" viewBox="0 0 16 12" aria-hidden="true"><rect x="1" y="1" width="14" height="10" rx="1"/></svg>Kotak</button>
+      <button type="button" class="tombol sekunder kecil" data-mode="elips" aria-pressed="false"><svg class="ikon-bentuk" viewBox="0 0 16 12" aria-hidden="true"><ellipse cx="8" cy="6" rx="7" ry="5"/></svg>Elips</button>
+      <button type="button" class="tombol sekunder kecil" data-mode="garis" aria-pressed="false"><svg class="ikon-bentuk" viewBox="0 0 16 12" aria-hidden="true"><line x1="1" y1="11" x2="15" y2="1"/></svg>Garis</button>
+      <button type="button" class="tombol sekunder kecil" data-mode="panah" aria-pressed="false"><svg class="ikon-bentuk" viewBox="0 0 16 12" aria-hidden="true"><line x1="1" y1="11" x2="13" y2="2.5"/><path d="M15 1 L8.6 2.2 L12.4 6.6 Z" class="isi"/></svg>Panah</button>
+      <span class="label-sisip">Tandai</span>
+      <button type="button" class="tombol sekunder kecil" data-mode="stabilo" aria-pressed="false"><svg class="ikon-bentuk" viewBox="0 0 16 12" aria-hidden="true"><rect x="1" y="3" width="14" height="7" class="isi stabilo"/></svg>Stabilo</button>
+      <button type="button" class="tombol sekunder kecil" data-mode="coret" aria-pressed="false"><svg class="ikon-bentuk" viewBox="0 0 16 12" aria-hidden="true"><line x1="1" y1="6.5" x2="15" y2="6.5"/></svg>Coret</button>
+      <button type="button" class="tombol sekunder kecil" data-mode="catatan" aria-pressed="false"><svg class="ikon-bentuk" viewBox="0 0 16 12" aria-hidden="true"><rect x="2" y="1" width="12" height="10" rx="1"/><line x1="4.5" y1="4.5" x2="11.5" y2="4.5"/><line x1="4.5" y1="7.5" x2="9.5" y2="7.5"/></svg>Catatan</button>
+      <span id="petunjukMode" aria-live="polite"></span>
+      <input type="file" id="berkasGambar" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/svg+xml" class="sembunyi">
+    </div>
+
+    <details class="cari" id="cariGanti">
+      <summary>Cari dan ganti di seluruh dokumen</summary>
+      <div class="cari-isi">
+        <div class="isian"><label for="kataCari">Cari</label><input type="text" id="kataCari" autocomplete="off"></div>
+        <div class="isian"><label for="kataGanti">Ganti dengan</label><input type="text" id="kataGanti" autocomplete="off"></div>
+        <label class="kecil"><input type="checkbox" id="cocokHuruf"> Bedakan huruf besar dan kecil</label>
+        <button type="button" class="tombol kecil" id="gantiSemua" style="margin-bottom:6px;">Ganti semua</button>
+      </div>
+      <div id="kabarCari" class="kabar" role="status"></div>
+    </details>
+
+    <div class="ruang-kerja">
+    <aside class="samping" aria-labelledby="judulDaftar">
+      <h3 id="judulDaftar">Suntingan <span id="jumlahSuntingan"></span></h3>
+      <p id="daftarKosong" class="kecil-lembut">Belum ada suntingan. Klik tulisan pada halaman, atau sisipkan teks, gambar, dan bentuk.</p>
+      <ul id="daftarSuntingan" aria-label="Daftar suntingan"></ul>
+    </aside>
+    <div class="panggung-wadah">
+      <div id="panggung" aria-label="Pratinjau halaman, klik tulisan untuk menyuntingnya"></div>
+      <div id="penyunting" hidden role="dialog" aria-label="Penyunting teks">
+        <p class="judul"><b id="judulPenyunting">Sunting baris</b><span id="semula"></span></p>
+        <div class="alat-gaya">
+          <select id="pilihHuruf" aria-label="Jenis huruf">
+            <option value="sans">Tanpa kait (Arial, Helvetica)</option>
+            <option value="serif">Berkait (Times)</option>
+            <option value="mono">Lebar tetap (Courier)</option>
+          </select>
+          <input type="number" id="ukuranHuruf" min="4" max="144" step="0.5" aria-label="Ukuran huruf dalam poin">
+          <button type="button" class="tg" id="gayaTebal" aria-pressed="false" title="Tebal"><b>B</b></button>
+          <button type="button" class="tg" id="gayaMiring" aria-pressed="false" title="Miring"><i>I</i></button>
+          <button type="button" class="tg" id="gayaGaris" aria-pressed="false" title="Garis bawah"><u>U</u></button>
+          <input type="color" id="warnaHuruf" aria-label="Warna huruf">
+          <span class="grup-rata" id="grupRata" role="group" aria-label="Perataan">
+            <button type="button" class="tg" data-rata="kiri" aria-pressed="false" title="Rata kiri"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 3h12M2 6.5h8M2 10h12M2 13.5h8"/></svg></button>
+            <button type="button" class="tg" data-rata="tengah" aria-pressed="false" title="Rata tengah"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 3h12M4 6.5h8M2 10h12M4 13.5h8"/></svg></button>
+            <button type="button" class="tg" data-rata="kanan" aria-pressed="false" title="Rata kanan"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 3h12M6 6.5h8M2 10h12M6 13.5h8"/></svg></button>
+            <button type="button" class="tg" data-rata="rata" aria-pressed="false" title="Rata kiri-kanan"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 3h12M2 6.5h12M2 10h12M2 13.5h8"/></svg></button>
+          </span>
+        </div>
+        <p id="catatanPenyunting"></p>
+        <div class="aksi-penyunting">
+          <button type="button" class="tombol kecil" id="selesai">Selesai</button>
+          <button type="button" class="tombol sekunder kecil" id="hapusTeks">Hapus tulisan ini</button>
+          <button type="button" class="tombol sekunder kecil" id="jadiParagraf" hidden>Sunting satu paragraf</button>
+          <button type="button" class="tombol sekunder kecil ke-kanan" id="batalkan">Kembalikan seperti semula</button>
+        </div>
+      </div>
+      <div id="panelObjek" hidden role="dialog" aria-label="Pengaturan objek">
+        <p class="judul"><b id="judulObjek">Kotak</b></p>
+        <div class="alat-gaya" id="aturBentuk">
+          <label class="kecil">Garis <input type="color" id="warnaTepi" aria-label="Warna garis"></label>
+          <label class="kecil">Tebal <input type="number" id="tebalTepi" min="0" max="40" step="0.5" aria-label="Tebal garis dalam poin"></label>
+          <label class="kecil" id="labelIsi"><input type="checkbox" id="pakaiIsi"> Isi <input type="color" id="warnaIsi" aria-label="Warna isi"></label>
+        </div>
+        <div class="alat-gaya" id="aturAnotasi">
+          <label class="kecil">Warna <input type="color" id="warnaAnotasi" aria-label="Warna tanda"></label>
+          <textarea id="isiAnotasi" rows="3" aria-label="Isi catatan"></textarea>
+        </div>
+        <div class="alat-gaya" id="aturKepekatan">
+          <label class="kecil">Kepekatan <input type="range" id="kepekatan" min="10" max="100" step="5" aria-label="Kepekatan dalam persen"></label>
+        </div>
+        <div class="alat-gaya" id="aturPutar">
+          <label class="kecil">Putar <input type="range" id="putarObjek" min="-180" max="180" step="1" aria-label="Sudut putar dalam derajat"></label>
+          <output id="nilaiPutar" class="kecil">0°</output>
+          <button type="button" class="tg" id="putarKiri" title="Putar 90° ke kiri" aria-label="Putar 90 derajat ke kiri"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 6.5A5 5 0 1 1 3 9.5"/><path d="M1.5 3.5l2 3 3-1.6"/></svg></button>
+          <button type="button" class="tg" id="putarKanan" title="Putar 90° ke kanan" aria-label="Putar 90 derajat ke kanan"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M12.5 6.5A5 5 0 1 0 13 9.5"/><path d="M14.5 3.5l-2 3-3-1.6"/></svg></button>
+        </div>
+        <div class="alat-gaya" id="aturPotong">
+          <span class="kecil">Potong (%)</span>
+          <label class="kecil">Kiri <input type="number" id="potongKi" data-sisi="ki" min="0" max="90" step="1"></label>
+          <label class="kecil">Kanan <input type="number" id="potongKa" data-sisi="ka" min="0" max="90" step="1"></label>
+          <label class="kecil">Atas <input type="number" id="potongAt" data-sisi="at" min="0" max="90" step="1"></label>
+          <label class="kecil">Bawah <input type="number" id="potongBw" data-sisi="bw" min="0" max="90" step="1"></label>
+        </div>
+        <div class="alat-gaya" id="aturGanti">
+          <button type="button" class="tombol sekunder kecil" id="gantiGambar">Ganti gambar</button>
+          <input type="file" id="berkasGanti" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/svg+xml" class="sembunyi">
+        </div>
+        <p class="catatan-objek">Seret kotaknya untuk memindah, tarik titik di sudut atau ujungnya untuk mengubah ukuran.</p>
+        <div class="aksi-penyunting">
+          <button type="button" class="tombol kecil" id="selesaiObjek">Selesai</button>
+          <button type="button" class="tombol sekunder kecil ke-kanan" id="hapusObjek">Hapus objek ini</button>
+        </div>
+      </div>
+    </div>
+    </div>
+    <p class="petunjuk">Klik tulisan lalu ketik langsung di halaman; tekan Enter atau Selesai bila sudah. Untuk mengubah beberapa baris sekaligus, pilih Sunting satu paragraf. Pada teks baru dan paragraf, Enter membuat baris baru dan Esc mengakhiri. Klik gambar yang sudah ada di berkas untuk memindah, memutar, memotong, mengganti, atau menghapusnya. Untuk kotak dan elips, pilih bentuknya lalu seret di halaman; untuk garis dan panah, seret dari titik awal ke titik akhir. Stabilo dan Coret dipakai dengan menyeret di atas tulisan, sedangkan Catatan dengan mengklik letaknya; ketiganya disimpan sebagai anotasi PDF. Halaman hasil pindaian bisa dikenali dulu tulisannya lewat tombol Kenali teks (OCR). Objek yang dipilih bisa diseret, atau digeser dengan tombol panah (tahan Shift untuk langkah lebih jauh). Ctrl+Z mengurungkan dan Ctrl+Y mengulangi.</p>
+
+    <div class="baris-tombol">
+      <button type="button" class="tombol" id="simpan">Simpan dokumen</button>
+      <button type="button" class="tombol sekunder" id="ulangi">Pilih berkas lain</button>
+    </div>
+  </section>
+
+  <footer>
+    <span>Bagian Umum Kanwil DJKN DKI Jakarta</span>
+    <span class="kredit">Claude <svg class="kredit-hati" viewBox="0 0 24 24" width="14" height="14" role="img" aria-label="cinta"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 5 6.4 5c2 0 3.6 1.1 4.6 2.6l1 1.4 1-1.4C14 6.1 15.6 5 17.6 5 21 5 23.1 8.4 21.6 11.8 19.5 16.4 12 21 12 21z"/></svg></span>
+  </footer>
+</div>
+
+<script src="pustaka/pdfjs/pdf.min.js"></script>
+<script src="pustaka/pdf-lib.min.js"></script>
+<script src="bersama.js"></script>
+<script src="koreksi.js"></script>
+</body>
+</html>

@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' blob: data: https://script.google.com https://script.googleusercontent.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDF dan Gambar · Olah PDF</title>
+<meta name="description" content="Mengubah tiap halaman PDF menjadi berkas gambar, atau menyusun beberapa gambar menjadi satu PDF. Perlu diingat, PDF hasil gambar tidak punya teks yang bisa dicari.">
+<!-- Pratinjau tautan (WhatsApp dan media sosial). Gambarnya JPG karena tidak semua aplikasi membaca WebP. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Layanan Bagian Umum Kanwil DJKN DKI Jakarta">
+<meta property="og:title" content="PDF dan Gambar · Olah PDF">
+<meta property="og:description" content="Mengubah tiap halaman PDF menjadi berkas gambar, atau menyusun beberapa gambar menjadi satu PDF. Perlu diingat, PDF hasil gambar tidak punya teks yang bisa dicari.">
+<meta property="og:url" content="https://ajoedya.github.io/bagumdki/bengkelpdf/gambar">
+<meta property="og:image" content="https://ajoedya.github.io/bagumdki/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="id_ID">
+<meta name="twitter:card" content="summary_large_image">
+<script src="tema.js"></script>
+<script src="../konten.js"></script>
+<script src="../banner.js"></script>
+<script src="banner-bengkel.js"></script>
+<link rel="stylesheet" href="pustaka/huruf/public-sans.css">
+<link rel="stylesheet" href="gaya.css">
+<link rel="stylesheet" href="../dasar.css">
+<link rel="stylesheet" href="../desain/rangka-rk.css">
+</head>
+<body class="halaman-alat">
+
+<header class="kop">
+  <div class="kop-isi lebar">
+    <a class="merek-27" href="../">Bagian Umum<small>KANWIL DJKN DKI JAKARTA</small></a>
+    <a class="rk-kembali" href="./"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 18l-6-6 6-6"></path></svg>Olah PDF</a>
+    <p class="kop-label">Perkakas 03</p>
+    <h1>PDF dan Gambar</h1>
+  </div>
+</header>
+<div class="rk-alat-atas"></div>
+
+<div class="bungkus lebar">
+  <div class="rk-keterangan" role="note"><p class="rk-keterangan-label">Tentang perkakas ini</p><p>Mengubah tiap halaman PDF menjadi berkas gambar, atau menyusun beberapa gambar menjadi satu PDF. Perlu diingat, PDF hasil gambar <em>tidak punya teks yang bisa dicari</em>.</p></div>
+
+  <section>
+    <p class="nomor">Pilihan A</p>
+    <h2>PDF menjadi gambar</h2>
+    <div class="jatuhan" id="jatuhanPdf" tabindex="0" role="button" aria-label="Pilih berkas PDF">
+      <strong>Seret berkas PDF ke sini</strong>
+      <span>tiap halaman akan digambar menjadi berkas JPG</span>
+    </div>
+    <input type="file" id="berkasPdf" accept="application/pdf" class="sembunyi">
+    <div id="kabarPdf" class="kabar"></div>
+
+    <div id="aturPdf" class="sembunyi">
+      <div class="isian-baris">
+        <div class="isian">
+          <label for="mutu">Ketajaman</label>
+          <select id="mutu">
+            <option value="1">Biasa, lebar 1x</option>
+            <option value="2" selected>Tajam, lebar 2x</option>
+            <option value="3">Sangat tajam, lebar 3x</option>
+          </select>
+        </div>
+      </div>
+      <div class="rak" id="rakGambar"></div>
+      <div class="baris-tombol">
+        <button class="tombol" id="unduhSemua">Unduh semua gambar (ZIP)</button>
+      </div>
+      <p class="petunjuk">Semua gambar diunduh sebagai satu berkas ZIP. Tiap gambar juga bisa diunduh satu per satu lewat tombol di bawahnya. Ketajaman hanya memengaruhi berkas unduhan, bukan pratinjau.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="nomor">Pilihan B</p>
+    <h2>Gambar menjadi PDF</h2>
+    <div class="jatuhan" id="jatuhanGbr" tabindex="0" role="button" aria-label="Pilih berkas gambar">
+      <strong>Seret beberapa gambar JPG, PNG, atau WebP ke sini</strong>
+      <span>tiap gambar menjadi satu halaman, urutannya mengikuti urutan pemilihan</span>
+    </div>
+    <input type="file" id="berkasGbr" accept="image/jpeg,image/png,image/webp" multiple class="sembunyi">
+    <div id="kabarGbr" class="kabar"></div>
+
+    <div id="aturGbr" class="sembunyi">
+      <div class="isian-baris">
+        <div class="isian">
+          <label for="ukuranHal">Ukuran halaman</label>
+          <select id="ukuranHal">
+            <option value="a4" selected>A4, gambar dipaskan</option>
+            <option value="f4">F4, gambar dipaskan</option>
+            <option value="asli">Ikuti ukuran gambar</option>
+          </select>
+        </div>
+      </div>
+      <ul class="daftar" id="daftarGbr"></ul>
+      <div class="baris-tombol">
+        <button class="tombol" id="susunPdf">Susun menjadi PDF</button>
+        <button class="tombol sekunder" id="kosongkanGbr">Kosongkan daftar</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Bagian Umum Kanwil DJKN DKI Jakarta</span>
+    <span class="kredit">Claude <svg class="kredit-hati" viewBox="0 0 24 24" width="14" height="14" role="img" aria-label="cinta"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 5 6.4 5c2 0 3.6 1.1 4.6 2.6l1 1.4 1-1.4C14 6.1 15.6 5 17.6 5 21 5 23.1 8.4 21.6 11.8 19.5 16.4 12 21 12 21z"/></svg></span>
+  </footer>
+</div>
+
+<script src="pustaka/pdfjs/pdf.min.js"></script>
+<script src="pustaka/pdf-lib.min.js"></script>
+<script src="bersama.js"></script>
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+  "pustaka/pdfjs/pdf.worker.min.js";
+
+const el = (id) => document.getElementById(id);
+
+/* ============ A. PDF menjadi gambar ============
+   Pratinjau hanya digambar kecil. Gambar JPG berukuran penuh baru dibuat saat diunduh,
+   satu halaman sekali jalan, lalu kanvasnya dilepas. Dengan begitu PDF ratusan halaman
+   tidak menumpuk puluhan megabita data gambar di memori peramban. */
+let dokGambar = null, namaPdf = "dokumen.pdf", putaran = 0, sedangUnduh = false;
+// Batas luas kanvas. Peramban ponsel (terutama Safari) gagal diam-diam di atas sekitar 16 juta piksel.
+const LUAS_MAKS = 16000000;
+
+Bersama.pasangJatuhan(el("jatuhanPdf"), el("berkasPdf"), async (daftar) => {
+  const pdf = Bersama.pdfSaja(daftar);
+  if (!pdf.length) {
+    Bersama.pesan("kabarPdf", "Berkas itu bukan PDF. Pilih berkas berakhiran .pdf.", "gagal");
+    return;
+  }
+  try {
+    const hasil = await Bersama.bacaPdf(pdf[0]);
+    if (dokGambar) dokGambar.destroy().catch(() => {});
+    dokGambar = hasil.dok; namaPdf = hasil.nama;
+    el("aturPdf").classList.remove("sembunyi");
+    await gambarPratinjau();
+  } catch (err) {
+    Bersama.pesan("kabarPdf", "Berkas tidak bisa dibaca, kemungkinan rusak atau berkata sandi.", "gagal");
+    console.error(err);
+  }
+});
+
+const namaGambar = (i) => Bersama.tanpaAkhiran(namaPdf) + "-hlm" + String(i).padStart(2, "0") + ".jpg";
+
+async function gambarPratinjau() {
+  // Nomor putaran mencegah dua pratinjau berjalan bersamaan bila berkas lain dipilih di tengah jalan.
+  const kini = ++putaran, dok = dokGambar;
+  const rak = el("rakGambar");
+  rak.innerHTML = "";
+  Bersama.pesan("kabarPdf", "Menggambar pratinjau, mohon tunggu ...", "");
+  for (let i = 1; i <= dok.numPages; i++) {
+    const kecil = await Bersama.halamanKeKanvas(dok, i, 150);
+    if (kini !== putaran) return;
+    const ubin = document.createElement("div");
+    ubin.className = "ubin";
+    ubin.appendChild(kecil);
+    const nomor = document.createElement("div");
+    nomor.className = "ubin-nomor"; nomor.textContent = "Halaman " + i;
+    ubin.appendChild(nomor);
+    const alat = document.createElement("div");
+    alat.className = "ubin-alat";
+    const b = document.createElement("button");
+    b.textContent = "Unduh"; b.title = "Unduh gambar halaman " + i;
+    b.addEventListener("click", async () => {
+      b.disabled = true;
+      try { Bersama.unduhBlob(await jpgHalaman(dok, i), namaGambar(i)); }
+      catch (err) { Bersama.pesan("kabarPdf", "Halaman " + i + " gagal digambar. Coba ketajaman yang lebih rendah.", "gagal"); console.error(err); }
+      b.disabled = false;
+    });
+    alat.appendChild(b);
+    ubin.appendChild(alat);
+    rak.appendChild(ubin);
+  }
+  Bersama.pesan("kabarPdf", dok.numPages + " halaman siap diunduh sebagai gambar JPG.", "");
+}
+
+// Menggambar satu halaman pada ketajaman terpilih menjadi Blob JPG, lalu melepas kanvasnya.
+async function jpgHalaman(dok, i) {
+  const lipat = parseInt(el("mutu").value, 10);
+  const h = await dok.getPage(i);
+  const v = h.getViewport({ scale: 1 });
+  let skala = lipat;
+  if (v.width * v.height * skala * skala > LUAS_MAKS) skala = Math.sqrt(LUAS_MAKS / (v.width * v.height));
+  const kanvas = await Bersama.halamanKeKanvas(dok, i, v.width * skala);
+  const blob = await new Promise((selesai, gagal) =>
+    kanvas.toBlob((b) => (b ? selesai(b) : gagal(new Error("toBlob gagal"))), "image/jpeg", 0.92));
+  kanvas.width = kanvas.height = 0;
+  h.cleanup();
+  return blob;
+}
+
+el("unduhSemua").addEventListener("click", async () => {
+  if (!dokGambar || sedangUnduh) return;
+  const tombol = el("unduhSemua"), dok = dokGambar, label = tombol.textContent;
+  sedangUnduh = true; tombol.disabled = true;
+  try {
+    const entri = [];
+    for (let i = 1; i <= dok.numPages; i++) {
+      tombol.textContent = "Menggambar " + i + " dari " + dok.numPages + " ...";
+      const blob = await jpgHalaman(dok, i);
+      entri.push([namaGambar(i), new Uint8Array(await blob.arrayBuffer())]);
+    }
+    tombol.textContent = "Menyusun ZIP ...";
+    Bersama.unduhBlob(Bersama.zip(entri), Bersama.tanpaAkhiran(namaPdf) + "-gambar.zip");
+    Bersama.pesan("kabarPdf", entri.length + " gambar tersimpan dalam satu berkas ZIP di folder unduhan.", "beres");
+  } catch (err) {
+    Bersama.pesan("kabarPdf", "Sebagian halaman gagal digambar. Coba ketajaman yang lebih rendah.", "gagal");
+    console.error(err);
+  }
+  sedangUnduh = false; tombol.disabled = false; tombol.textContent = label;
+});
+
+/* ============ B. Gambar menjadi PDF ============
+   Yang disimpan di antrean hanya rujukan berkasnya. Isinya baru dibaca saat PDF disusun. */
+let antreanGbr = [];
+// Ukuran kertas dalam poin (1/72 inci). F4 mengikuti ukuran yang lazim di kantor, 215 x 330 mm.
+const KERTAS = { a4: [595.28, 841.89], f4: [609.45, 935.43] };
+const TEPI = 18;   // tepi putih sekitar 6 mm
+
+Bersama.pasangJatuhan(el("jatuhanGbr"), el("berkasGbr"), (daftar) => {
+  const gbr = Bersama.gambarSaja(daftar);
+  const ditolak = daftar.length - gbr.length;
+  gbr.forEach((f) => antreanGbr.push({ nama: f.name, berkas: f, besar: f.size }));
+  Bersama.pesan("kabarGbr", ditolak
+    ? ditolak + " berkas dilewati sebab hanya JPG, PNG, dan WebP yang didukung."
+    : antreanGbr.length + " gambar siap disusun menjadi PDF.", ditolak ? "gagal" : "");
+  gambarDaftarGbr();
+});
+
+// WebP (dan JPG/PNG yang gagal dibaca langsung) diubah ke JPG lewat kanvas, sebab pdf-lib hanya mengenal JPG dan PNG.
+async function keJpg(berkas) {
+  const bmp = await createImageBitmap(berkas);
+  const k = document.createElement("canvas");
+  k.width = bmp.width; k.height = bmp.height;
+  const c = k.getContext("2d");
+  c.fillStyle = "#fff"; c.fillRect(0, 0, k.width, k.height);
+  c.drawImage(bmp, 0, 0);
+  bmp.close();
+  const blob = await new Promise((selesai) => k.toBlob(selesai, "image/jpeg", 0.92));
+  k.width = k.height = 0;
+  return blob.arrayBuffer();
+}
+
+async function tanamGambar(dok, g) {
+  const f = g.berkas;
+  const jenis = /png$/i.test(f.type) || /\.png$/i.test(f.name) ? "png"
+    : /jpe?g$/i.test(f.type) || /\.jpe?g$/i.test(f.name) ? "jpg" : "lain";
+  try {
+    if (jenis === "png") return await dok.embedPng(await f.arrayBuffer());
+    if (jenis === "jpg") return await dok.embedJpg(await f.arrayBuffer());
+  } catch (err) { /* misalnya JPG CMYK atau berkas berekstensi keliru, dicoba lewat kanvas */ }
+  return dok.embedJpg(await keJpg(f));
+}
+
+function gambarDaftarGbr() {
+  const wadah = el("daftarGbr");
+  wadah.innerHTML = "";
+  antreanGbr.forEach((g, i) => {
+    const li = document.createElement("li");
+    const urut = document.createElement("span");
+    urut.className = "urut"; urut.textContent = (i + 1) + ".";
+    const nama = document.createElement("span");
+    nama.className = "nama"; nama.textContent = g.nama; nama.title = g.nama;
+    const rinci = document.createElement("span");
+    rinci.className = "rinci"; rinci.textContent = Bersama.ukuran(g.besar);
+    li.append(urut, nama, rinci);
+    li.appendChild(tblGbr("Naik", i === 0, () => tukarGbr(i, i - 1)));
+    li.appendChild(tblGbr("Turun", i === antreanGbr.length - 1, () => tukarGbr(i, i + 1)));
+    li.appendChild(tblGbr("Buang", false, () => { antreanGbr.splice(i, 1); gambarDaftarGbr(); }));
+    wadah.appendChild(li);
+  });
+  el("aturGbr").classList.toggle("sembunyi", !antreanGbr.length);
+}
+
+function tblGbr(teks, mati, saat) {
+  const b = document.createElement("button");
+  b.className = "tombol sekunder kecil";
+  b.textContent = teks; b.disabled = mati;
+  b.addEventListener("click", saat);
+  return b;
+}
+function tukarGbr(a, b) {
+  if (b < 0 || b >= antreanGbr.length) return;
+  const s = antreanGbr[a]; antreanGbr[a] = antreanGbr[b]; antreanGbr[b] = s;
+  gambarDaftarGbr();
+}
+
+el("kosongkanGbr").addEventListener("click", () => {
+  antreanGbr = []; gambarDaftarGbr();
+  Bersama.pesan("kabarGbr", "", "");
+});
+
+el("susunPdf").addEventListener("click", async () => {
+  if (!antreanGbr.length) return;
+  const tombol = el("susunPdf");
+  tombol.disabled = true; tombol.textContent = "Menyusun...";
+  try {
+    const dok = await PDFLib.PDFDocument.create();
+    const pilihan = el("ukuranHal").value;
+    for (let n = 0; n < antreanGbr.length; n++) {
+      tombol.textContent = "Menyusun " + (n + 1) + " dari " + antreanGbr.length + " ...";
+      const gambar = await tanamGambar(dok, antreanGbr[n]);
+      if (pilihan === "asli") {
+        // Ukuran halaman mengikuti ukuran gambarnya, jadi tidak ada bagian yang terpotong.
+        const hal = dok.addPage([gambar.width, gambar.height]);
+        hal.drawImage(gambar, { x: 0, y: 0, width: gambar.width, height: gambar.height });
+        continue;
+      }
+      // Kertas tegak untuk gambar tegak, mendatar untuk gambar mendatar. Gambar dipaskan di tengah tanpa terpotong.
+      let [lebar, tinggi] = KERTAS[pilihan];
+      if (gambar.width > gambar.height) [lebar, tinggi] = [tinggi, lebar];
+      const skala = Math.min((lebar - 2 * TEPI) / gambar.width, (tinggi - 2 * TEPI) / gambar.height);
+      const w = gambar.width * skala, h = gambar.height * skala;
+      const hal = dok.addPage([lebar, tinggi]);
+      hal.drawImage(gambar, { x: (lebar - w) / 2, y: (tinggi - h) / 2, width: w, height: h });
+    }
+    Bersama.unduh(await dok.save(), "gambar-menjadi.pdf");
+    Bersama.pesan("kabarGbr", antreanGbr.length +
+      " gambar tersusun menjadi PDF dan tersimpan di folder unduhan.", "beres");
+  } catch (err) {
+    Bersama.pesan("kabarGbr", "Penyusunan gagal. Ada gambar yang tidak terbaca, coba buang lalu ulangi.", "gagal");
+    console.error(err);
+  }
+  tombol.disabled = false; tombol.textContent = "Susun menjadi PDF";
+});
+</script>
+</body>
+</html>

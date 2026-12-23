@@ -1,0 +1,2625 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<style id="tolakBingkai">html { display: none !important; }</style>
+<script>
+  // Halaman berkunci tidak boleh dimuat di dalam bingkai situs lain (clickjacking). GitHub Pages tidak bisa mengirim
+  // X-Frame-Options dan frame-ancestors tidak berlaku di CSP lewat meta, jadi penjagaannya di sini.
+  (function () {
+    var aman = window.top === window.self;
+    if (!aman) { try { aman = window.top.location.origin === window.location.origin; } catch (e) { aman = false; } }
+    if (aman) { var s = document.getElementById("tolakBingkai"); s.parentNode.removeChild(s); }
+    else { try { window.top.location = window.location.href; } catch (e) { /* tetap tersembunyi */ } }
+  })();
+</script>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<title>Dasbor Admin | Layanan Bagian Umum</title>
+<link rel="stylesheet" href="../bengkelpdf/pustaka/huruf/public-sans.css">
+<script src="../tema.js"></script>
+<script src="../konten.js"></script>
+<script src="../banner.js"></script>
+<style>
+/* Dasbor admin. Rangka (panel navy berfoto di kiri berisi menu, kolom isi di kanan) dan palet terang/gelap memakai
+   dasar.css, sama dengan beranda dan Olah PDF. Variabel di bawah hanya nama lama di halaman ini yang dipetakan ke
+   palet dasar.css, ditambah warna yang tidak ada di sana. */
+:root {
+  color-scheme: light;
+  --huruf: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --huruf-judul: var(--huruf); --huruf-isi: var(--huruf);
+  --laut: var(--aksen-latar); --laut-hover: var(--aksen-hover);
+  --lembut: var(--tinta-lembut); --kolom: var(--garis-fokus); --abu-muda: var(--biru-muda);
+  --merah: #b3261e; --merah-muda: #fdecea; --hijau: #1f7a4a; --hijau-muda: #e7f5ed;
+}
+:root[data-mode="gelap"] {
+  color-scheme: dark;
+  --merah: #f2a89d; --merah-muda: #3a1915; --hijau: #8fd9ae; --hijau-muda: #12301f;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--latar); color: var(--tinta); font: 15px/1.55 var(--huruf); -webkit-font-smoothing: antialiased; }
+[hidden] { display: none !important; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: var(--biru); }
+.lewati-konten { position: absolute; left: 8px; top: -60px; z-index: 60; padding: 10px 14px; border-radius: 6px; background: var(--laut-tua); color: #fff; font-weight: 700; }
+.lewati-konten:focus { top: 8px; }
+
+/* ---------- Panel kiri (rk- dari dasar.css) ---------- */
+.rk-foto { background: center / cover no-repeat; }
+/* Tab bagian beranda tampil sebagai menu kotak kaca seperti menu kelompok beranda (.rk-kelompok a di dasar.css). */
+.rk-kelompok .tab {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 8px 12px 8px 16px;
+  border-radius: 12px; color: #fff; font-size: 15px; font-weight: 600; text-align: left; cursor: pointer;
+  background: rgba(var(--rgb-laut),.62); border: 1px solid rgba(255,255,255,.30);
+  box-shadow: 0 4px 16px rgba(var(--rgb-gelap),.28), inset 0 1px 0 rgba(255,255,255,.12);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2);
+  text-shadow: 0 1px 2px rgba(var(--rgb-gelap),.5); transition: background-color .16s ease, border-color .16s ease;
+}
+.rk-kelompok .tab:hover { background: rgba(var(--rgb-laut),.78); border-color: rgba(255,255,255,.5); }
+.rk-kelompok .tab[aria-selected="true"] { background: rgba(var(--rgb-laut),.82); border-color: var(--emas-terang); box-shadow: 0 4px 16px rgba(var(--rgb-gelap),.32), inset 3px 0 0 var(--emas-terang); }
+.rk-kelompok .tab[aria-selected="true"] b { background: var(--emas-terang); color: #0f3554; box-shadow: none; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .rk-kelompok .tab { background: rgba(var(--rgb-laut),.88); } }
+@media (max-width: 920px) {
+  .rk-kelompok .tab { width: auto; padding: 6px 8px 6px 14px; border-radius: 999px; }
+  .rk-kelompok .tab[aria-selected="true"] { box-shadow: inset 0 0 0 1px var(--emas-terang); }
+}
+.rk-kelompok .tab:not(:has(b)) { padding-right: 16px; }
+
+/* ---------- Bilah alat di kolom isi: status, tombol halaman, saklar tema ---------- */
+.alat-admin { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 10px;
+  margin: -28px calc(-1 * clamp(18px, 4vw, 56px)) 0; padding: 12px clamp(18px, 4vw, 56px); background: rgba(var(--rgb-latar), .94); border-bottom: 1px solid var(--garis); }
+.alat-admin .status { margin-right: auto; }
+.status { font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 999px; background: var(--biru-muda); color: var(--tinta-lembut); }
+.status.ubah { background: var(--emas-muda); color: var(--emas-teks); box-shadow: inset 0 0 0 1px var(--emas-garis); }
+.menu-mode { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; padding: 0; color: var(--biru-tua); background: var(--tombol-polos); border: 1px solid var(--emas-garis); border-radius: 50%; cursor: pointer; }
+.menu-mode:hover { background: var(--hover-hangat); border-color: var(--emas-tua); }
+.menu-mode:focus-visible { outline: 3px solid var(--emas-tua); outline-offset: 3px; }
+.menu-mode svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.menu-mode .ikon-matahari { display: none; }
+:root[data-mode="gelap"] .menu-mode .ikon-bulan { display: none; }
+:root[data-mode="gelap"] .menu-mode .ikon-matahari { display: block; }
+
+/* ---------- Tombol dan kolom ---------- */
+.tombol { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 14px; border: 1px solid var(--kolom); border-radius: 6px; background: var(--putih); font-weight: 600; cursor: pointer; text-decoration: none; color: var(--tinta); }
+.tombol:hover { border-color: var(--laut); }
+.tombol.utama { background: var(--laut); border-color: var(--laut); color: #fff; }
+.tombol.utama:hover { background: var(--laut-hover); }
+.tombol.bahaya { color: var(--merah); }
+.tombol.bahaya:hover { border-color: var(--merah); background: var(--merah-muda); }
+.tombol.kecil { min-height: 32px; padding: 4px 10px; font-size: 13px; }
+.tombol:disabled { opacity: .5; cursor: not-allowed; }
+.tombol:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, .tab:focus-visible { outline: 3px solid var(--emas); outline-offset: 1px; }
+.ikon { width: 32px; padding: 0; justify-content: center; }
+
+label.kolom { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; color: var(--lembut); min-width: 0; }
+label.kolom small { font-weight: 500; }
+input[type=text], input[type=password], input[type=url], input[type=number], select, textarea {
+  width: 100%; min-height: 40px; padding: 8px 11px; border: 1px solid var(--kolom); border-radius: 6px; background: var(--putih); font-size: 15px; font-weight: 400; color: var(--tinta);
+}
+textarea { min-height: 76px; resize: vertical; line-height: 1.5; }
+input.salah, textarea.salah { border-color: var(--merah); background: var(--merah-muda); }
+.centang { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.centang input { width: 18px; height: 18px; accent-color: var(--laut); }
+fieldset.pilihan-halaman { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0; padding: 0; border: 0; min-width: 0; }
+/* Pemilih ikon kelompok: ubin radio 44 piksel, ikon terpilih berlatar laut seperti tombol utama. */
+.ket-blok { display: block; margin-top: 4px; font-size: 13px; font-weight: 500; color: var(--lembut); }
+fieldset.pilih-ikon { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; border: 0; min-width: 0; }
+fieldset.pilih-ikon legend { padding: 0; margin-bottom: 6px; font-size: 13px; font-weight: 700; color: var(--lembut); }
+fieldset.pilih-ikon legend small { font-weight: 500; }
+.ubin-ikon { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--kolom); border-radius: 8px; background: var(--putih); color: var(--tinta); cursor: pointer; font-size: 11px; font-weight: 700; }
+.ubin-ikon input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.ubin-ikon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ubin-ikon:has(input:checked) { border-color: var(--laut); background: var(--laut); color: #fff; }
+.ubin-ikon:has(input:focus-visible) { outline: 3px solid var(--emas); outline-offset: 1px; }
+fieldset.pilihan-halaman legend { padding: 0; margin-bottom: 6px; font-size: 13px; font-weight: 700; color: var(--lembut); }
+
+/* ---------- Tata letak ---------- */
+/* Isi berada di .rk-isi (dasar.css), dibatasi lebarnya supaya tidak terlalu melebar di layar besar. */
+.wadah { width: 100%; max-width: 1120px; }
+.bagian-judul { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 12px; }
+.bagian-judul h2 { margin: 0 auto 0 0; font-size: 18px; }
+.petunjuk { margin: 0 0 14px; color: var(--lembut); font-size: 14px; }
+.petunjuk code { background: var(--abu-muda); padding: 1px 5px; border-radius: 4px; }
+.kotak { background: var(--putih); border: 1px solid var(--garis); border-radius: 10px; padding: 16px; box-shadow: 0 1px 6px rgba(15,53,84,.04); }
+.kisi { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px 16px; }
+.penuh { grid-column: 1 / -1; }
+.daftar { display: flex; flex-direction: column; gap: 10px; }
+.kartu { background: var(--putih); border: 1px solid var(--garis); border-left: 4px solid var(--emas); border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.kartu.sembunyi { border-left-color: #9aabb8; background: #fafbfc; }
+.kartu.sembunyi .kartu-isi { opacity: .6; }
+.kartu-kepala { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.kartu-kepala .nomor { font-weight: 800; color: var(--emas-teks); font-variant-numeric: tabular-nums; min-width: 26px; }
+.kartu-kepala .nama { font-weight: 700; margin-right: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1 1 160px; }
+.lencana { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--abu-muda); color: var(--lembut); }
+.lencana.tersembunyi { background: #eceff1; color: #5c6b77; }
+.kosong { padding: 18px; text-align: center; color: var(--lembut); border: 1px dashed var(--kolom); border-radius: 8px; background: var(--putih); }
+.saring { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.saring button { border: 1px solid var(--kolom); background: var(--putih); border-radius: 999px; padding: 5px 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
+.saring button[aria-pressed="true"] { background: var(--laut); border-color: var(--laut); color: #fff; }
+
+/* ---------- Banner ---------- */
+.banner-kartu { display: grid; grid-template-columns: 292px minmax(0, 1fr); gap: 14px; }
+/* Dua cuplikan: potongan banner beranda sekarang (lebar) dan potongan panel Umumin 2027 (tegak, tepi atas memudar ke navy). */
+.cuplikan-pasang { display: flex; gap: 8px; align-items: flex-start; }
+.cuplikan-pasang figure { margin: 0; }
+.cuplikan-pasang figcaption { margin-top: 4px; font-size: 12px; font-weight: 600; color: var(--lembut); }
+.cuplikan { width: 180px; height: 120px; border-radius: 6px; background: #c9d8e4 center / cover no-repeat; border: 1px solid var(--garis); }
+.cuplikan-2027 { position: relative; width: 104px; height: 144px; border-radius: 6px; overflow: hidden; background: #0f3554; border: 1px solid var(--garis); }
+.cuplikan-2027 > div { position: absolute; left: 0; right: 0; bottom: 0; height: 62%; background: center / cover no-repeat;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 64%); mask-image: linear-gradient(to bottom, transparent, #000 64%); }
+input[type=range] { width: 100%; accent-color: var(--emas); }
+@media (max-width: 600px) { .banner-kartu { grid-template-columns: 1fr; } .cuplikan-pasang figure:first-child { flex: 1; min-width: 0; } .cuplikan { width: 100%; height: 144px; } }
+
+/* ---------- Masuk ---------- */
+.masuk { max-width: 460px; margin: clamp(0px, 6vh, 56px) auto 0; display: flex; flex-direction: column; gap: 14px; }
+.masuk .label-isi { margin: 0 0 -8px; color: var(--emas-teks); font-size: 12px; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; }
+.masuk h2 { margin: 0; font-size: 22px; color: var(--biru-tua); }
+.pesan { margin: 0; padding: 10px 14px; border-radius: 6px; font-size: 14px; }
+.pesan.galat { background: var(--merah-muda); color: var(--merah); }
+.pesan.baik { background: var(--hijau-muda); color: var(--hijau); }
+.pesan.info { background: var(--emas-muda); color: var(--emas-teks); }
+.daftar-galat { margin: 0; padding-left: 20px; }
+
+/* ---------- Kabar singkat ---------- */
+.kabar-singkat { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 50; max-width: calc(100% - 32px); padding: 10px 18px; border-radius: 8px; background: var(--laut); color: #fff; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,.2); }
+.kabar-singkat.galat { background: var(--merah); }
+table.riwayat { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.riwayat th, table.riwayat td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--garis); vertical-align: top; }
+table.riwayat th { color: var(--lembut); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+/* ---------- Modul Monev anggaran ---------- */
+/* Pemilih modul di panel navy: dua tombol berdampingan, yang aktif berlatar putih. */
+.modul { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: rgba(var(--rgb-gelap),.45); border: 1px solid rgba(255,255,255,.22); }
+.modul button { flex: 1 1 0; border: 0; background: none; color: var(--panel-teks); font-weight: 700; font-size: 14px; padding: 8px 12px; border-radius: 9px; cursor: pointer; min-height: 44px; }
+.modul button:hover { color: #fff; background: rgba(255,255,255,.1); }
+.modul button[aria-pressed="true"] { background: #fff; color: #0f3554; }
+h3.sub, summary.sub { margin: 0 0 12px; font-size: 16px; font-weight: 800; }
+h3.sub-kartu { margin: 6px 0 0; padding-top: 14px; border-top: 1px solid var(--garis); font-size: 15px; }
+summary.sub { cursor: pointer; margin: 0; }
+.fakta { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px 16px; }
+.fakta small { display: block; color: var(--lembut); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.fakta b { font-size: 16px; font-variant-numeric: tabular-nums; }
+/* Pengajuan TUP di Monev anggaran */
+.tup td.angka, .tup th.angka { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tup .tombol.kecil { min-height: 44px; padding: 8px 14px; }
+.tup tfoot th, .tup tfoot td { font-weight: 800; border-top: 2px solid var(--garis); }
+.tup h4.sub-tup { margin: 20px 0 4px; padding-top: 16px; border-top: 1px solid var(--garis); font-size: 15px; }
+.tup .kosong { margin: 0 0 8px; }
+.tup details.rincian-tup { border: 1px solid var(--garis); border-radius: 8px; margin-bottom: 8px; background: var(--putih); }
+.tup details.rincian-tup > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 44px; padding: 10px 14px; cursor: pointer; font-size: 14px; color: var(--lembut); }
+.tup details.rincian-tup > summary b { color: var(--tinta); }
+.tup details.rincian-tup[open] > summary { border-bottom: 1px solid var(--garis); }
+.tup .rincian-isi { padding: 14px; }
+.tup table caption { text-align: left; font-weight: 800; padding: 0 0 6px; }
+.tup td select { min-height: 44px; width: auto; min-width: 104px; }
+.tup .tombol[aria-disabled="true"] { opacity: .6; cursor: default; }
+.zona-impor { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 26px 16px; border: 2px dashed var(--kolom); border-radius: 10px; background: var(--latar); text-align: center; cursor: pointer; color: var(--lembut); }
+.zona-impor b { color: var(--laut); font-size: 16px; }
+.zona-impor:hover, .zona-impor.aktif { border-color: var(--emas); background: var(--emas-muda); }
+.zona-impor:focus-within { outline: 3px solid var(--emas); outline-offset: 1px; }
+select.salah { border-color: var(--merah); background: var(--merah-muda); }
+.sr-only { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+
+/* ---------- Tampilan dan pratinjau ---------- */
+.gaya-baris { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; }
+.gaya-baris input[type="range"] { flex: 1 1 140px; min-width: 120px; accent-color: var(--emas); }
+.gaya-baris input[type="color"] { width: 44px; height: 36px; padding: 2px; border: 1px solid var(--kolom); border-radius: 6px; background: var(--putih); cursor: pointer; }
+.gaya-baris output, .gaya-baris .nilai { min-width: 52px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.gaya-baris .nilai { color: var(--lembut); font-weight: 600; }
+details.gaya { grid-column: 1 / -1; border: 1px solid var(--garis); border-radius: 8px; background: var(--putih); }
+details.gaya > summary { cursor: pointer; padding: 10px 14px; font-weight: 700; min-height: 44px; display: flex; align-items: center; gap: 8px; }
+details.gaya > summary small { color: var(--lembut); font-weight: 600; }
+details.gaya > summary .lencana { margin-left: auto; }
+details.gaya > summary:focus-visible { outline: 3px solid var(--emas); outline-offset: 1px; }
+details.gaya > .kisi { padding: 4px 14px 14px; }
+.bagian-gaya { margin: 0 0 22px; }
+.bagian-gaya > h3 { margin: 0 0 4px; font-size: 16px; }
+.bagian-gaya > p { margin: 0 0 10px; color: var(--lembut); font-size: 14px; }
+.preset { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.preset .tombol { gap: 8px; }
+.preset .titik-warna { display: inline-flex; }
+.preset .titik-warna i { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(0,0,0,.25); }
+.preset .titik-warna i + i { margin-left: -5px; }
+.peringatan-gaya { margin: 0 0 16px; padding: 10px 14px; border-left: 3px solid var(--merah); border-radius: 4px; background: var(--merah-muda); color: #7a1912; font-size: 14px; }
+.peringatan-gaya ul { margin: 4px 0 0; padding-left: 20px; }
+.lihat-bar { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-bottom: 12px; }
+.label-desain { align-self: center; font-weight: 700; }
+.bingkai-lihat { position: relative; overflow: hidden; border: 1px solid var(--garis); border-radius: 10px; background: var(--abu-muda); }
+.bingkai-lihat iframe { display: block; border: 0; background: #fff; transform-origin: 0 0; }
+.stat-kartu { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 18px; }
+.stat-kartu div { background: var(--putih); border: 1px solid var(--garis); border-radius: 10px; padding: 12px 14px; }
+.stat-kartu b { display: block; font-size: 26px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.stat-kartu span { color: var(--lembut); font-size: 13px; }
+.grafik { display: flex; align-items: flex-end; gap: 3px; height: 130px; padding: 8px 8px 0; background: var(--putih); border: 1px solid var(--garis); border-radius: 10px; }
+.grafik i { flex: 1 1 0; min-width: 3px; background: var(--emas); border-radius: 3px 3px 0 0; min-height: 2px; }
+.grafik i.nol { background: var(--garis); }
+.sumbu { display: flex; justify-content: space-between; margin: 4px 2px 18px; color: var(--lembut); font-size: 12px; }
+.kunci-baru { margin: 0 0 16px; padding: 12px 14px; border-left: 3px solid var(--hijau); background: var(--hijau-muda); border-radius: 4px; }
+.kunci-baru code { display: inline-block; margin: 6px 8px 6px 0; padding: 4px 10px; background: var(--putih); border: 1px solid var(--kolom); border-radius: 6px; font-size: 16px; letter-spacing: .04em; user-select: all; }
+/* Kontrol baru memenuhi target sentuh 44 px sesuai .ux-profile.md. */
+.gaya-baris .tombol.kecil, .preset .tombol.kecil, .pengingat .tombol.kecil, .kunci-baru .tombol.kecil, details.gaya .tombol.kecil { min-height: 44px; padding: 8px 14px; }
+.gaya-baris input[type="color"] { width: 52px; height: 44px; }
+.gaya-baris input[type="range"] { height: 44px; }
+table.target input { min-height: 44px; }
+.lencana.jadwal { background: #fff1d6; color: #7a4a05; }
+/* Saklar fitur (tombol Fitur di bilah atas). */
+.saklar { list-style: none; margin: 0; padding: 0; border: 1px solid var(--garis); border-radius: 8px; background: var(--putih); }
+.saklar li + li { border-top: 1px solid var(--garis); }
+.saklar label { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 12px; align-items: start; padding: 12px 14px; cursor: pointer; min-height: 44px; }
+.saklar input { width: 20px; height: 20px; margin: 2px 0 0; grid-row: span 2; accent-color: var(--laut); }
+.saklar b { font-size: 15px; }
+.saklar small { color: var(--lembut); font-size: 13px; }
+.saklar li.mati b { color: var(--lembut); }
+.saklar-grup { margin: 18px 0 8px; font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--lembut); }
+
+/* Daftar periksa pergantian tahun anggaran (modul Tahun baru). */
+.periksa { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.periksa > li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; padding: 12px 14px; border: 1px solid var(--garis); border-radius: 8px; background: var(--putih); }
+.periksa > li.beres { background: var(--hijau-muda); border-color: transparent; }
+.periksa .tanda { grid-row: span 3; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 800; background: var(--emas-muda); color: var(--emas-teks); }
+.periksa li.beres .tanda { background: var(--hijau); color: #fff; }
+.periksa h4 { margin: 2px 0 0; font-size: 15px; }
+.periksa p { margin: 0; color: var(--lembut); font-size: 14px; }
+.periksa .aksi { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
+.periksa .aksi label { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; }
+.periksa ul.usang { margin: 6px 0 0; padding-left: 18px; font-size: 14px; }
+.periksa ul.usang li { margin: 2px 0; }
+.pengingat { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; max-width: 1120px; margin: 0; padding: 10px 16px; border-left: 3px solid var(--emas); border-radius: 4px; background: var(--emas-muda); color: #5a3a06; font-size: 14px; }
+.pengingat span { flex: 1 1 260px; }
+table.target input { width: 76px; min-height: 36px; padding: 4px 8px; border: 1px solid var(--kolom); border-radius: 6px; background: var(--putih); text-align: right; }
+table.target td, table.target th { padding: 6px 8px; }
+table.target th { text-align: center; }
+table.target td:first-child, table.target th:first-child { text-align: left; }
+
+/* ---------- Target sentuh di layar sentuh dan layar sempit ---------- */
+@media (pointer: coarse), (max-width: 600px) {
+  .tombol.kecil, .saring button { min-height: 44px; }
+  .ikon, .tombol.ikon { width: 44px; }
+  .saring button { padding: 8px 14px; }
+  input[type=text], input[type=password], input[type=url], input[type=number], select { min-height: 44px; }
+}
+
+/* ---------- Mode gelap: warna tetap di atas yang belum ikut palet dasar.css ---------- */
+:root[data-mode="gelap"] .kartu.sembunyi { background: #121b25; }
+:root[data-mode="gelap"] .lencana.tersembunyi { background: #1f2b36; color: #b0bcc5; }
+:root[data-mode="gelap"] .lencana.jadwal { background: #2a2216; color: #f0b860; }
+:root[data-mode="gelap"] .peringatan-gaya { color: var(--merah); }
+:root[data-mode="gelap"] .pengingat { color: var(--emas-teks); }
+:root[data-mode="gelap"] .kabar-singkat.galat { background: #8f1d16; }
+:root[data-mode="gelap"] .bingkai-lihat iframe { background: #0e1620; }
+@media print { .rk-panel, .alat-admin { display: none !important; } }
+</style>
+<link rel="stylesheet" href="../dasar.css">
+</head>
+<body>
+<a class="lewati-konten" href="#konten">Lewati navigasi</a>
+<div class="rk">
+  <aside class="rk-panel rk-bingkai" aria-labelledby="judulPanel">
+   <div class="rk-dalam">
+    <div class="rk-foto" id="bannerFoto" role="img" aria-label="Ilustrasi kota Jakarta"></div>
+    <div class="rk-tabir" aria-hidden="true"></div>
+    <a class="rk-kembali" href="../"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 18l-6-6 6-6"/></svg>Layanan Umum</a>
+    <p class="rk-label">Layanan / Umum / Admin</p>
+    <h1 id="judulPanel">Dasbor admin <span>isi beranda dan Monev anggaran.</span></h1>
+    <p class="rk-deskripsi" id="deskripsiPanel">Mengatur teks panel, informasi, pop up, kelompok, tautan layanan, banner, dan data realisasi anggaran.</p>
+    <nav class="modul" id="modul" aria-label="Bagian dasbor" hidden>
+      <button type="button" data-modul="beranda" aria-pressed="true">Beranda</button>
+      <button type="button" data-modul="monev" aria-pressed="false">Monev anggaran</button>
+      <button type="button" data-modul="tahun" aria-pressed="false">Tahun baru</button>
+    </nav>
+    <div class="rk-kelompok" role="tablist" aria-label="Bagian beranda" id="tabBaris" hidden></div>
+    <p class="rk-ket">KANWIL DJKN DKI JAKARTA</p>
+   </div>
+  </aside>
+
+ <main id="konten" class="rk-isi">
+  <div class="alat-admin">
+    <span class="status" id="status" role="status" aria-live="polite" hidden></span>
+    <button type="button" class="tombol" id="tombolPratinjau" hidden>Pratinjau</button>
+    <button type="button" class="tombol utama" id="tombolTerbit" hidden>Terbitkan</button>
+    <button type="button" class="tombol" id="tombolFitur" hidden>Fitur</button>
+    <button type="button" class="tombol" id="tombolKeluar" hidden>Keluar</button>
+    <button type="button" class="menu-mode" data-tombol-mode aria-pressed="false" aria-label="Ganti ke tampilan gelap" title="Tampilan gelap">
+      <svg class="ikon-bulan" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+      <svg class="ikon-matahari" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+  </div>
+
+<!-- ---------- Layar masuk ---------- -->
+<section class="wadah" id="layarMasuk">
+  <form class="masuk kotak" id="formMasuk">
+    <p class="label-isi">Masuk</p>
+    <h2>Masuk dasbor</h2>
+    <p class="petunjuk" style="margin:0">Dasbor ini mengatur isi beranda Layanan Bagian Umum, yaitu teks panel, kotak informasi, kelompok, tautan layanan, dan banner.</p>
+    <p class="pesan info" id="pesanBelumSetel" hidden>Alamat Apps Script belum diisi di <code>konten.js</code>. Dasbor bisa dicoba dalam mode uji (isi bisa disunting dan dipratinjau, tetapi belum bisa diterbitkan).</p>
+    <label class="kolom">Nama penyunting <small>Dicatat di riwayat perubahan.</small>
+      <input type="text" id="namaPenyunting" autocomplete="name" maxlength="60" required>
+    </label>
+    <label class="kolom" id="kolomKunci">Kunci admin
+      <input type="password" id="kunciAdmin" autocomplete="current-password" required>
+    </label>
+    <p class="pesan galat" id="pesanMasuk" role="alert" hidden></p>
+    <button type="submit" class="tombol utama" id="tombolMasuk">Masuk</button>
+    <button type="button" class="tombol" id="tombolUji" hidden>Masuk mode uji</button>
+  </form>
+</section>
+
+<!-- ---------- Penyunting ---------- -->
+<div class="wadah" id="layarSunting" hidden>
+  <p class="pesan galat" id="pesanGalat" role="alert" hidden></p>
+  <div id="panel" role="tabpanel"></div>
+</div>
+
+<div class="wadah" id="layarMonev" hidden>
+  <div id="panelMonev"></div>
+</div>
+
+<div class="wadah" id="layarTahun" hidden>
+  <div id="panelTahun"></div>
+</div>
+
+<div class="wadah" id="layarFitur" hidden>
+  <div id="panelFitur"></div>
+</div>
+ </main>
+</div>
+
+<div class="kabar-singkat" id="kabarSingkat" role="status" aria-live="polite" hidden></div>
+
+<script>
+(function () {
+  "use strict";
+  var K = window.Konten;
+  var ALAMAT = window.ALAMAT_SKRIP;
+  var KUNCI_DRAF = "bagumdki-draf", KUNCI_PRATINJAU = "bagumdki-pratinjau", KUNCI_NAMA = "bagumdki-penyunting";
+
+  var keadaan = {
+    konten: null,       // isi yang sedang disunting
+    terbit: "",         // JSON isi terakhir yang diterbitkan, untuk mendeteksi perubahan
+    dasar: "",          // cap waktu isi dari Apps Script saat dimuat, untuk mencegah saling timpa
+    kunci: "", nama: "", uji: false, peran: "admin",
+    tab: "umum", saringTautan: "semua",
+    desain: "2027",     // desain beranda: Umumin 2027 (tayang sejak Desember 2026). "lama" hanya tersisa untuk kode lama.
+    fiturMati: []       // fitur yang dimatikan admin (tombol Fitur); disimpan di Apps Script
+  };
+  function fiturAktif(k) { return keadaan.fiturMati.indexOf(k) < 0; }
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, atr, anak) {
+    var n = document.createElement(tag);
+    if (atr) Object.keys(atr).forEach(function (k) {
+      if (k === "teks") n.textContent = atr[k];
+      else if (k === "kelas") n.className = atr[k];
+      else if (k.indexOf("on") === 0) n.addEventListener(k.slice(2), atr[k]);
+      else if (atr[k] === true) n.setAttribute(k, "");
+      else if (atr[k] !== false && atr[k] != null) n.setAttribute(k, atr[k]);
+    });
+    (anak || []).forEach(function (a) { if (a) n.appendChild(typeof a === "string" ? document.createTextNode(a) : a); });
+    return n;
+  }
+  function simpanLokal(k, v) { try { localStorage.setItem(k, typeof v === "string" ? v : JSON.stringify(v)); } catch (e) { /* abaikan */ } }
+  function bacaLokal(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function hapusLokal(k) { try { localStorage.removeItem(k); } catch (e) { /* abaikan */ } }
+
+  /* ---------- Foto panel: banner bersama yang sama dengan beranda (banner.js) ---------- */
+  if (window.BannerBersama) {
+    var fotoPanel = $("bannerFoto");
+    window.BannerBersama.mulai(function (b) {
+      fotoPanel.style.backgroundImage = 'url("' + b.url.replace(/"/g, "%22") + '")';
+      fotoPanel.style.backgroundPosition = b.posisi + "% center";
+      if (b.uraian) fotoPanel.setAttribute("aria-label", b.uraian);
+    });
+  }
+
+  var pewaktuKabar;
+  function kabar(teks, galat) {
+    var n = $("kabarSingkat");
+    n.textContent = teks; n.className = "kabar-singkat" + (galat ? " galat" : ""); n.hidden = false;
+    clearTimeout(pewaktuKabar);
+    pewaktuKabar = setTimeout(function () { n.hidden = true; }, 3500);
+  }
+
+  /* ---------- Hubungan dengan Apps Script ----------
+     Dikirim sebagai text/plain supaya peramban tidak meminta izin CORS terlebih dahulu. */
+  function kirim(isi) {
+    isi.kunci = keadaan.kunci;
+    return fetch(ALAMAT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(isi) })
+      .then(function (r) { return r.json(); })
+      .catch(function () { return { ok: false, pesan: "Tidak tersambung ke Apps Script. Periksa jaringan atau alamat di konten.js." }; });
+  }
+
+  /* ---------- Masuk ---------- */
+  $("namaPenyunting").value = bacaLokal(KUNCI_NAMA) || "";
+  if (!ALAMAT) {
+    $("pesanBelumSetel").hidden = false;
+    $("kolomKunci").hidden = true; $("kunciAdmin").required = false;
+    $("tombolMasuk").hidden = true; $("tombolUji").hidden = false;
+  }
+  $("tombolUji").addEventListener("click", function () {
+    keadaan.nama = $("namaPenyunting").value.trim() || "Mode uji";
+    keadaan.uji = true;
+    mulaiSunting(window.KONTEN_BAWAAN, "");
+  });
+  $("formMasuk").addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (!ALAMAT) { $("tombolUji").click(); return; }
+    var tombol = $("tombolMasuk");
+    keadaan.nama = $("namaPenyunting").value.trim();
+    keadaan.kunci = $("kunciAdmin").value;
+    tombol.disabled = true; tombol.textContent = "Memeriksa...";
+    $("pesanMasuk").hidden = true;
+    kirim({ aksi: "cek" }).then(function (h) {
+      tombol.disabled = false; tombol.textContent = "Masuk";
+      if (!h.ok) { $("pesanMasuk").textContent = h.pesan || "Gagal masuk."; $("pesanMasuk").hidden = false; return; }
+      keadaan.peran = h.peran || "admin";
+      keadaan.fiturMati = Array.isArray(h.fiturMati) ? h.fiturMati : [];
+      if (h.nama) keadaan.nama = h.nama;   // penyunting terdaftar memakai namanya sendiri
+      simpanLokal(KUNCI_NAMA, keadaan.nama);
+      $("kunciAdmin").value = "";
+      mulaiSunting(h.konten || window.KONTEN_BAWAAN, h.diperbarui || "");
+      periksaVersiSkrip();
+    });
+  });
+
+  /* Deployment Apps Script yang tayang bisa masih memakai kode lama (lupa memilih "Versi baru", atau membuat
+     deployment baru sehingga alamat /exec berbeda). Kode lama diam-diam membuang daftar pop up saat menyimpan,
+     jadi dasbor memeriksanya lebih dulu dan memberi tahu admin. */
+  function periksaVersiSkrip() {
+    fetch(ALAMAT + "?aksi=versi", { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (h) { keadaan.skripLama = !(h && h.ok && h.fitur && h.fitur.indexOf("pemberitahuan") >= 0); keadaan.jendelaTersedia = !!(h && h.ok && h.fitur && h.fitur.indexOf("pengumuman-jendela") >= 0); keadaan.klikTersedia = !!(h && h.ok && h.fitur && h.fitur.indexOf("pengumuman-klik") >= 0); })
+      .catch(function () { keadaan.skripLama = false; })   // gangguan jaringan bukan tanda kode lama
+      .then(function () {
+        if (!keadaan.skripLama) return;
+        kabar("Apps Script di server masih versi lama. Pop up tidak akan tersimpan sampai kodenya diperbarui.", true);
+        if (keadaan.tab === "pemberitahuan") gambarPanel();
+      });
+  }
+  var PESAN_SKRIP_LAMA = "Apps Script yang tayang masih versi lama, jadi daftar pop up dibuang saat diterbitkan. " +
+    "Tempel isi apps-script/AdminBeranda.gs terbaru ke Apps Script, simpan, lalu buka Terapkan > Kelola deployment > ikon pensil > " +
+    "Versi: Versi baru > Terapkan. Jangan memilih Deployment baru, karena alamat /exec akan berubah. Setelah itu muat ulang dasbor ini.";
+  $("tombolKeluar").addEventListener("click", function () {
+    if ((adaPerubahan() || monev.siap) && !confirm("Ada perubahan yang belum diterbitkan. Tetap keluar? Suntingan tetap tersimpan di peramban ini.")) return;
+    location.reload();
+  });
+
+  function mulaiSunting(konten, diperbarui) {
+    keadaan.konten = K.rapikan(konten);
+    keadaan.terbit = JSON.stringify(keadaan.konten);
+    keadaan.dasar = diperbarui;
+    // Suntingan yang belum diterbitkan dari kunjungan sebelumnya bisa dipulihkan.
+    var draf = bacaLokal(KUNCI_DRAF);
+    if (draf) {
+      try {
+        var d = JSON.parse(draf);
+        if (d.dasar === diperbarui && JSON.stringify(K.rapikan(d.konten)) !== keadaan.terbit &&
+            confirm("Ada suntingan yang belum diterbitkan dari kunjungan sebelumnya (" + waktuBaca(d.waktu) + "). Pulihkan?")) {
+          keadaan.konten = K.rapikan(d.konten);
+        } else if (d.dasar !== diperbarui) hapusLokal(KUNCI_DRAF);
+      } catch (e) { hapusLokal(KUNCI_DRAF); }
+    }
+    $("layarMasuk").hidden = true; $("layarSunting").hidden = false; $("tabBaris").hidden = false;
+    $("deskripsiPanel").textContent = keadaan.uji ? "Mode uji: isi bisa disunting dan dipratinjau, tetapi belum bisa diterbitkan."
+      : "Masuk sebagai " + (keadaan.nama || "penyunting") + (keadaan.peran === "admin" ? " (admin)." : " (penyunting).");
+    ["status", "tombolPratinjau", "tombolTerbit", "tombolKeluar"].forEach(function (id) { $(id).hidden = false; });
+    $("tombolFitur").hidden = keadaan.uji || keadaan.peran !== "admin";
+    terapkanFitur();
+    // Data realisasi (keuangan) hanya untuk admin, jadi penyunting terdaftar tidak melihat pilihan Monev.
+    $("modul").hidden = keadaan.uji || keadaan.peran !== "admin";
+    if (keadaan.uji) $("tombolTerbit").disabled = true;
+    gambarTab(); berubah(true);
+    periksaPengingat();
+    periksaTahunBaru();
+  }
+
+  /* ---------- Perubahan, draf, dan pratinjau ---------- */
+  function adaPerubahan() { return keadaan.konten && JSON.stringify(keadaan.konten) !== keadaan.terbit; }
+  var pewaktuDraf;
+  function berubah(tanpaDraf) {
+    var ubah = adaPerubahan();
+    var s = $("status");
+    s.textContent = keadaan.uji ? "Mode uji" : ubah ? "Belum diterbitkan" : "Sesuai beranda";
+    s.classList.toggle("ubah", ubah || keadaan.uji);
+    simpanLokal(KUNCI_PRATINJAU, keadaan.konten);
+    if (tanpaDraf) return;
+    clearTimeout(pewaktuDraf);
+    pewaktuDraf = setTimeout(function () {
+      if (adaPerubahan()) simpanLokal(KUNCI_DRAF, { dasar: keadaan.dasar, waktu: new Date().toISOString(), konten: keadaan.konten });
+      else hapusLokal(KUNCI_DRAF);
+    }, 400);
+  }
+  window.addEventListener("beforeunload", function (e) { if (adaPerubahan() || monev.siap) { e.preventDefault(); e.returnValue = ""; } });
+  $("tombolPratinjau").addEventListener("click", function () {
+    simpanLokal(KUNCI_PRATINJAU, keadaan.konten);
+    // Mengikuti desain yang dipilih di tab Tampilan atau Pratinjau (beranda sekarang atau Umumin 2027).
+    window.open(alamatPratinjau(), "pratinjau-beranda");
+  });
+
+  /* ---------- Pemeriksaan sebelum terbit ---------- */
+  function periksa() {
+    var k = keadaan.konten, galat = [];
+    function cekAlamat(a, nama) {
+      if (!String(a || "").trim()) galat.push(nama + ": alamat masih kosong.");
+      else if (!K.alamatAman(a)) galat.push(nama + ": alamat harus diawali https:// atau berupa alamat di situs ini (misalnya perjadin/).");
+    }
+    if (!k.umum.judul.trim()) galat.push("Umum: judul beranda masih kosong.");
+    if (k.umum.gerbang.tampil) cekAlamat(k.umum.gerbang.alamat, "Tombol Gerbang");
+    k.pemberitahuan.forEach(function (x, i) {
+      if (!x.tampil) return;
+      var nama = "Pop up \"" + (K.polos(x.judul) || i + 1) + "\"";
+      if (x.gambar && !K.alamatAman(x.gambar)) galat.push(nama + ": alamat gambar harus https:// atau alamat di situs ini.");
+      if (!String(x.judul || "").trim() && !String(x.isi || "").trim()) galat.push(nama + ": judul dan isi masih kosong.");
+      if (!(Number(x.detik) >= 5 && Number(x.detik) <= 600)) galat.push(nama + ": lama tampil harus antara 5 dan 600 detik.");
+      if (!(Number(x.tunda) >= 0 && Number(x.tunda) <= 60)) galat.push(nama + ": jeda sebelum muncul harus antara 0 dan 60 detik.");
+      if (!x.halaman.length) galat.push(nama + ": pilih sedikitnya satu halaman tempat pop up tampil.");
+      if (x.bentuk === "jendela" && x.pemicu === "klik") {
+        if (!String(x.pemicuAlamat || "").trim()) galat.push(nama + ": pilih tautan pemicu.");
+        else if (!K.alamatAman(x.pemicuAlamat)) galat.push(nama + ": alamat tautan pemicu harus https:// atau alamat di situs ini.");
+      }
+      if (String(x.tombolTeks || "").trim() && !String(x.tombolAlamat || "").trim()) galat.push(nama + ": tombol punya teks tetapi alamatnya kosong.");
+      else if (String(x.tombolAlamat || "").trim()) {
+        if (!K.alamatAman(x.tombolAlamat)) galat.push(nama + ": alamat tombol harus diawali https:// atau berupa alamat di situs ini.");
+        if (!String(x.tombolTeks || "").trim()) galat.push(nama + ": alamat tombol terisi tetapi teks tombolnya kosong.");
+      }
+      if (x.mulai && x.selesai && x.selesai < x.mulai) galat.push(nama + ": tanggal selesai lebih awal daripada tanggal mulai.");
+    });
+    var kode = {};
+    k.kelompok.forEach(function (g, i) {
+      if (!g.nama.trim()) galat.push("Kelompok " + (i + 1) + ": nama masih kosong.");
+      if (!/^[a-z0-9-]+$/.test(g.id)) galat.push("Kelompok " + (g.nama || i + 1) + ": kode hanya boleh huruf kecil, angka, dan tanda hubung.");
+      if (kode[g.id]) galat.push("Kelompok " + g.nama + ": kode \"" + g.id + "\" sudah dipakai kelompok lain.");
+      kode[g.id] = true;
+    });
+    k.info.forEach(function (x, i) {
+      if (x.mulai && x.selesai && x.selesai < x.mulai) galat.push("Informasi " + (i + 1) + ": tanggal selesai lebih awal daripada tanggal mulai.");
+    });
+    k.tautan.forEach(function (t, i) {
+      var nama = "Tautan \"" + (K.polos(t.judul) || "tanpa judul " + (i + 1)) + "\"";
+      if (!t.judul.trim()) galat.push(nama + ": judul masih kosong.");
+      if (!kode[t.kelompok]) galat.push(nama + ": kelompoknya tidak ditemukan.");
+      cekAlamat(t.alamat, nama);
+      if (t.mulai && t.selesai && t.selesai < t.mulai) galat.push(nama + ": tanggal selesai lebih awal daripada tanggal mulai.");
+    });
+    ["siang", "malam"].forEach(function (w) {
+      k.banner[w].forEach(function (b, i) { cekAlamat(b.berkas, "Banner " + w + " " + (i + 1)); });
+    });
+    if (!k.banner.siang.some(function (b) { return b.tampil; })) galat.push("Banner: minimal satu banner siang harus tampil.");
+    return galat;
+  }
+  function tampilGalat(galat) {
+    var p = $("pesanGalat");
+    p.textContent = "";
+    if (!galat.length) { p.hidden = true; return; }
+    p.appendChild(el("strong", { teks: "Belum bisa diterbitkan:" }));
+    var ul = el("ul", { kelas: "daftar-galat" });
+    galat.forEach(function (g) { ul.appendChild(el("li", { teks: g })); });
+    p.appendChild(ul); p.hidden = false;
+    p.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  $("tombolTerbit").addEventListener("click", function () {
+    var galat = periksa();
+    if (!keadaan.jendelaTersedia && keadaan.konten.pemberitahuan.some(function (x) { return x.bentuk === "jendela"; })) galat.push("Perbarui deployment Apps Script sebelum menerbitkan jendela pengumuman agar pengaturannya tersimpan.");
+    else if (!keadaan.klikTersedia && keadaan.konten.pemberitahuan.some(function (x) { return x.bentuk === "jendela"; })) galat.push("Apps Script yang tayang belum mengenal pengaturan jendela terbaru (pemicu klik, latar, lebar, tombol). Perbarui deployment Apps Script dulu agar pengaturannya tidak hilang saat diterbitkan.");
+    tampilGalat(galat);
+    if (galat.length) return;
+    // Penerbitan pertama (spreadsheet masih kosong) boleh tanpa perubahan, supaya isi sekarang tercatat di riwayat.
+    if (!adaPerubahan() && keadaan.dasar) { kabar("Tidak ada perubahan untuk diterbitkan."); return; }
+    if (keadaan.skripLama && keadaan.konten.pemberitahuan.length &&
+        !confirm(PESAN_SKRIP_LAMA + "\n\nTetap terbitkan bagian lain tanpa pop up?")) return;
+    var catatan = prompt("Catatan singkat perubahan (boleh dikosongkan):", "");
+    if (catatan === null) return;
+    var tombol = $("tombolTerbit");
+    tombol.disabled = true; tombol.textContent = "Menerbitkan...";
+    kirim({ aksi: "simpan", konten: keadaan.konten, penyunting: keadaan.nama, catatan: catatan, dasar: keadaan.dasar }).then(function (h) {
+      tombol.disabled = false; tombol.textContent = "Terbitkan";
+      if (h.bentrok) {
+        alert(h.pesan + "\n\nSuntingan Anda tetap tersimpan di peramban ini. Unduh cadangannya dari tab Riwayat & Cadangan bila perlu, lalu muat ulang dasbor.");
+        return;
+      }
+      if (!h.ok) { kabar(h.pesan || "Gagal menerbitkan.", true); return; }
+      keadaan.terbit = JSON.stringify(keadaan.konten);
+      keadaan.dasar = h.diperbarui;
+      hapusLokal(KUNCI_DRAF);
+      berubah(true);
+      kabar("Terbit. Beranda memakai isi baru dalam satu menit.");
+      if (keadaan.tab === "riwayat") gambarPanel();
+    });
+  });
+
+  /* ---------- Kolom isian ----------
+     Kolom menulis langsung ke objek isi tanpa menggambar ulang, supaya kursor tidak lompat. */
+  function kolom(label, obj, kunci, opsi) {
+    opsi = opsi || {};
+    var masukan;
+    if (opsi.jenis === "area") masukan = el("textarea", { rows: opsi.baris || 3 });
+    else if (opsi.jenis === "pilih") {
+      masukan = el("select");
+      opsi.pilihan.forEach(function (p) { masukan.appendChild(el("option", { value: p[0], teks: p[1] })); });
+    } else masukan = el("input", { type: opsi.jenis || "text" });
+    if (opsi.maks) masukan.maxLength = opsi.maks;
+    if (opsi.contoh) masukan.placeholder = opsi.contoh;
+    masukan.value = obj[kunci] == null ? "" : obj[kunci];
+    var periksaAlamat = function () {
+      if (!opsi.alamat) return;
+      var v = masukan.value.trim();
+      masukan.classList.toggle("salah", !!v && !K.alamatAman(v));
+    };
+    masukan.addEventListener(opsi.jenis === "pilih" ? "change" : "input", function () {
+      obj[kunci] = opsi.jenis === "number" ? Number(masukan.value) : masukan.value;
+      periksaAlamat();
+      if (opsi.ubah) opsi.ubah(masukan.value);
+      berubah();
+    });
+    periksaAlamat();
+    var lbl = el("label", { kelas: "kolom" + (opsi.penuh ? " penuh" : "") }, [label]);
+    if (opsi.ket) lbl.appendChild(el("small", { teks: opsi.ket }));
+    lbl.appendChild(masukan);
+    return lbl;
+  }
+  function centang(label, obj, kunci, ubah) {
+    var m = el("input", { type: "checkbox" });
+    m.checked = !!obj[kunci];
+    m.addEventListener("change", function () { obj[kunci] = m.checked; berubah(); if (ubah) ubah(); });
+    return el("label", { kelas: "centang" }, [m, label]);
+  }
+
+  // Kolom jadwal tayang (tanggal mulai dan selesai) untuk informasi dan tautan.
+  function ubahJadwal(x) {
+    return function () {
+      var k = document.activeElement && document.activeElement.closest(".kartu");
+      if (k) lencanaJadwal(k.querySelector(".kartu-kepala"), x);
+    };
+  }
+  function kolomJadwal(x) {
+    return [
+      kolom("Tayang mulai", x, "mulai", { jenis: "date", ket: "Kosong berarti langsung tayang.", ubah: ubahJadwal(x) }),
+      kolom("Tayang sampai (ikut tayang)", x, "selesai", { jenis: "date", ket: "Kosong berarti tanpa batas akhir.", ubah: ubahJadwal(x) })
+    ];
+  }
+  var KET_PENANDA = "Penanda: **tebal**, _miring_ untuk istilah asing.";
+
+  // Tombol urut, sembunyikan, dan hapus untuk satu kartu dalam daftar.
+  function kendaliKartu(daftar, i, opsi) {
+    opsi = opsi || {};
+    var butir = daftar[i];
+    var tetangga = function (arah) {
+      for (var j = i + arah; j >= 0 && j < daftar.length; j += arah) if (!opsi.sama || opsi.sama(daftar[j])) return j;
+      return -1;
+    };
+    var atas = tetangga(-1), bawah = tetangga(1);
+    function pindah(j) { daftar[i] = daftar[j]; daftar[j] = butir; berubah(); gambarPanel(); }
+    return [
+      el("button", { type: "button", kelas: "tombol kecil ikon", title: "Naikkan", "aria-label": "Naikkan", disabled: atas < 0, onclick: function () { pindah(atas); }, teks: "↑" }),
+      el("button", { type: "button", kelas: "tombol kecil ikon", title: "Turunkan", "aria-label": "Turunkan", disabled: bawah < 0, onclick: function () { pindah(bawah); }, teks: "↓" }),
+      el("button", { type: "button", kelas: "tombol kecil", onclick: function () { butir.tampil = !butir.tampil; berubah(); gambarPanel(); }, teks: butir.tampil ? "Sembunyikan" : "Tampilkan" }),
+      el("button", { type: "button", kelas: "tombol kecil bahaya", onclick: function () {
+        if (opsi.bolehHapus && !opsi.bolehHapus()) return;
+        if (!confirm("Hapus " + (opsi.nama || "butir ini") + "?")) return;
+        daftar.splice(i, 1); berubah(); gambarPanel(); gambarTab();
+      }, teks: "Hapus" })
+    ];
+  }
+  // Lencana jadwal pada kepala kartu: muncul bila butir belum tayang atau sudah berakhir.
+  function lencanaJadwal(kepala, butir) {
+    var n = kepala.querySelector(".lencana.jadwal"), sj = K.statusJadwal(butir);
+    if (!n) return;
+    n.hidden = !sj;
+    n.textContent = sj === "belum" ? "Belum tayang" : sj === "lewat" ? "Sudah berakhir" : "";
+  }
+  function kartu(judul, nomor, butir, kendali, isi) {
+    var namaEl = el("span", { kelas: "nama", teks: judul || "(tanpa judul)" });
+    var kepala = el("div", { kelas: "kartu-kepala" }, [nomor != null ? el("span", { kelas: "nomor", teks: nomor }) : null, namaEl]);
+    if (!butir.tampil) kepala.appendChild(el("span", { kelas: "lencana tersembunyi", teks: "Tersembunyi" }));
+    kepala.appendChild(el("span", { kelas: "lencana jadwal", hidden: true }));
+    lencanaJadwal(kepala, butir);
+    kendali.forEach(function (k) { kepala.appendChild(k); });
+    var k = el("div", { kelas: "kartu" + (butir.tampil ? "" : " sembunyi") }, [kepala, el("div", { kelas: "kartu-isi kisi" }, isi)]);
+    k._nama = namaEl;
+    return k;
+  }
+
+  /* ---------- Tab ---------- */
+  var TAB = [
+    ["umum", "Umum"], ["info", "Informasi"], ["pemberitahuan", "Pop up"], ["kelompok", "Kelompok"], ["tautan", "Tautan"], ["tampilan", "Tampilan"], ["banner", "Banner"], ["lihat", "Pratinjau"], ["statistik", "Statistik"],
+    ["penyunting", "Penyunting", "admin"], ["aktivitas", "Aktivitas", "admin"], ["riwayat", "Riwayat & Cadangan"]
+  ];
+  // Tab bertanda "admin" hanya tampil untuk pemegang kunci admin; penyunting terdaftar tidak melihatnya.
+  function tabTampak() { return TAB.filter(function (t) { return (!t[2] || keadaan.peran === "admin") && (t[0] === "umum" || fiturAktif("tab-" + t[0])); }); }
+  function hitung(id) {
+    var k = keadaan.konten;
+    if (id === "info") return k.info.length;
+    if (id === "pemberitahuan") return k.pemberitahuan.length;
+    if (id === "kelompok") return k.kelompok.length;
+    if (id === "tautan") return k.tautan.length;
+    if (id === "banner") return k.banner.siang.length + k.banner.malam.length;
+    return null;
+  }
+  function gambarTab() {
+    var baris = $("tabBaris");
+    baris.textContent = "";
+    tabTampak().forEach(function (t) {
+      var n = hitung(t[0]);
+      baris.appendChild(el("button", {
+        type: "button", kelas: "tab", role: "tab", "aria-selected": String(keadaan.tab === t[0]),
+        onclick: function () {
+          keadaan.tab = t[0]; gambarTab(); gambarPanel();
+          // Di layar sempit menu ada di atas isi, jadi pengguna dibawa ke isi bagian yang dipilih.
+          if (window.matchMedia && matchMedia("(max-width: 920px)").matches) $("konten").scrollIntoView({ block: "start" });
+        }
+      }, [t[1], n != null ? el("b", { teks: String(n) }) : null]));
+    });
+    gambarPanel();
+  }
+  function gambarPanel() {
+    var p = $("panel");
+    p.textContent = "";
+    ({ umum: panelUmum, info: panelInfo, pemberitahuan: panelPemberitahuan, kelompok: panelKelompok, tautan: panelTautan, tampilan: panelTampilan, banner: panelBanner, lihat: panelLihat, statistik: panelStatistik, penyunting: panelPenyunting, aktivitas: panelAktivitas, riwayat: panelRiwayat })[keadaan.tab](p);
+  }
+  function judulBagian(teks, tombol) {
+    return el("div", { kelas: "bagian-judul" }, [el("h2", { teks: teks })].concat(tombol || []));
+  }
+
+  /* ---------- Tab Umum ---------- */
+  function panelUmum(p) {
+    var u = keadaan.konten.umum;
+    p.appendChild(judulBagian("Teks beranda"));
+    p.appendChild(el("p", { kelas: "petunjuk", teks: "Teks di panel biru sebelah kiri beranda, tombol Gerbang, dan kaki halaman. " + KET_PENANDA }));
+    p.appendChild(el("div", { kelas: "kotak kisi" }, [
+      kolom("Label kecil di atas judul", u, "label", { maks: 120, ket: "Tidak tampil di beranda saat ini." }),
+      kolom("Judul", u, "judul", { maks: 120 }),
+      kolom("Subjudul (warna emas)", u, "subjudul", { maks: 160, penuh: true, ket: "Tidak tampil di beranda saat ini." }),
+      kolom("Deskripsi", u, "deskripsi", { jenis: "area", maks: 400, penuh: true }),
+      kolom("Keterangan di atas banner", u, "keteranganAtas", { maks: 60, ket: "Baris kecil di bawah nama Bagian Umum di panel kiri." }),
+      kolom("Slogan di atas banner", u, "keteranganBawah", { maks: 160, ket: "Tidak tampil di beranda saat ini." }),
+      kolom("Kaki halaman", u, "kaki", { maks: 200, penuh: true, ket: "Kaki beranda. Halaman Perjadin, Realisasi, dan Olah PDF punya kaki sendiri." })
+    ]));
+    p.appendChild(judulBagian("Tombol Gerbang"));
+    p.appendChild(el("div", { kelas: "kotak kisi" }, [
+      el("div", { kelas: "penuh" }, [centang("Tampilkan tombol di samping kolom pencarian", u.gerbang, "tampil")]),
+      kolom("Teks tombol", u.gerbang, "teks", { maks: 60 }),
+      kolom("Alamat", u.gerbang, "alamat", { alamat: true, contoh: "https://..." })
+    ]));
+  }
+
+  /* ---------- Tab Pop up ----------
+     Daftar pilihannya dari Konten.PEMBERITAHUAN, sama dengan daftar putih di Apps Script. */
+  var BATAS_POPUP = 10;
+  function pilihan(daftar) { return daftar.map(function (d) { return [d[0], d[1]]; }); }
+  // Kotak centang halaman: pilihan disimpan sebagai larik kode halaman pada butir.
+  function kolomHalaman(x, judul) {
+    var wadah = el("fieldset", { kelas: "pilihan-halaman penuh" }, [el("legend", { teks: judul || "Tampil di halaman" })]);
+    K.PEMBERITAHUAN.halaman.forEach(function (h) {
+      var m = el("input", { type: "checkbox" });
+      m.checked = x.halaman.indexOf(h[0]) >= 0;
+      m.addEventListener("change", function () {
+        x.halaman = K.PEMBERITAHUAN.halaman.map(function (a) { return a[0]; }).filter(function (kode) { return kode === h[0] ? m.checked : x.halaman.indexOf(kode) >= 0; });
+        berubah();
+      });
+      wadah.appendChild(el("label", { kelas: "centang" }, [m, h[1]]));
+    });
+    return wadah;
+  }
+  function panelPemberitahuan(p) {
+    var d = keadaan.konten.pemberitahuan;
+    p.appendChild(judulBagian("Pop up pemberitahuan", [el("button", { type: "button", kelas: "tombol utama", disabled: d.length >= BATAS_POPUP, teks: "+ Tambah pop up", onclick: function () {
+      d.unshift(K.rapikanButirPemberitahuan({ tampil: true, bentuk: "jendela", frekuensi: "harian", halaman: ["perjadin", "realisasi"] })); berubah(); gambarTab();
+    } })]));
+    if (keadaan.skripLama) p.appendChild(el("div", { kelas: "peringatan-gaya", role: "alert", teks: PESAN_SKRIP_LAMA }));
+    p.appendChild(el("p", { kelas: "petunjuk", teks: "Pilih jendela pengumuman di tengah layar atau kotak kecil di pojok. Jendela bisa muncul saat halaman dibuka, atau saat pengunjung mengklik tautan tertentu (misalnya Monitoring E-Perjadin) lalu diteruskan ke tujuan setelah menekan tombol lanjut. Gambar menggunakan alamat HTTPS atau alamat di situs ini. Pop up tampil bergiliran. Paling banyak " + BATAS_POPUP + " butir. " + KET_PENANDA }));
+    p.appendChild(el("p", { kelas: "petunjuk", teks: "Tombol Pratinjau menampilkan semua pop up yang aktif di beranda, tanpa memandang pilihan halaman dan tanpa mengingat yang sudah dilihat. Jendela berpemicu klik muncul di pratinjau saat tautannya diklik." }));
+    if (!d.length) { p.appendChild(el("div", { kelas: "kosong", teks: "Belum ada pop up. Tidak ada pemberitahuan yang muncul di situs." })); return; }
+    var wadah = el("div", { kelas: "daftar" });
+    d.forEach(function (x, i) {
+      var kt = kartu(K.polos(x.judul), String(i + 1), x, kendaliKartu(d, i, { nama: "pop up ini" }), kolomPemberitahuan(x, function (v) { kt._nama.textContent = K.polos(v) || "(tanpa judul)"; }));
+      wadah.appendChild(kt);
+    });
+    p.appendChild(wadah);
+  }
+
+  /* Kolom satu pop up. Kolom yang ditampilkan mengikuti bentuk dan pemicu, jadi panel digambar ulang saat keduanya diubah.
+     Nilai kolom yang tersembunyi tetap tersimpan, supaya tidak hilang bila admin berganti bentuk lalu kembali. */
+  function kolomPemberitahuan(x, ubahJudul) {
+    var jendela = x.bentuk === "jendela", klik = jendela && x.pemicu === "klik";
+    var isi = [
+      kolom("Bentuk", x, "bentuk", { jenis: "pilih", pilihan: pilihan(K.PEMBERITAHUAN.bentuk), ubah: gambarPanel }),
+      kolom("Jenis", x, "jenis", { jenis: "pilih", pilihan: pilihan(K.PEMBERITAHUAN.jenis), ket: "Menentukan warna garis dan ikon." }),
+      kolom("Judul", x, "judul", { maks: 80, penuh: true, ubah: ubahJudul }),
+      kolom("Isi", x, "isi", { jenis: "area", maks: 2000, penuh: true })
+    ];
+    if (jendela) isi.push(
+      kolom("Alamat gambar", x, "gambar", { alamat: true, maks: 1000, penuh: true, contoh: "https://... (boleh kosong)" }),
+      kolom("Keterangan gambar", x, "gambarAlt", { maks: 160, penuh: true, ket: "Jelaskan gambar untuk pembaca layar." })
+    );
+    isi.push(
+      kolom("Teks tombol tautan", x, "tombolTeks", { maks: 40, contoh: "Lihat pengumuman", ket: "Tombol tambahan menuju alamat lain. Kosong berarti tanpa tombol." }),
+      kolom("Alamat tombol tautan", x, "tombolAlamat", { alamat: true, contoh: "https://... atau perjadin/" })
+    );
+    if (!jendela) isi.push(
+      kolom("Posisi di layar", x, "posisi", { jenis: "pilih", pilihan: pilihan(K.PEMBERITAHUAN.posisi) }),
+      kolom("Lama tampil (detik)", x, "detik", { jenis: "number", ket: "Antara 5 dan 600. Bawaan 60 detik." })
+    );
+    if (jendela) isi.push(el("h3", { kelas: "sub sub-kartu penuh", teks: "Pengaturan jendela" }), kolom("Kapan muncul", x, "pemicu", { jenis: "pilih", pilihan: pilihan(K.PEMBERITAHUAN.pemicu), ubah: function () {
+      if (x.pemicu === "klik") {
+        // Bawaan yang masuk akal: tautan Monitoring E-Perjadin, dan aktif di beranda tempat tautan itu berada.
+        if (!x.pemicuAlamat) x.pemicuAlamat = keadaan.konten.tautan.some(function (t) { return t.alamat === "perjadin/"; }) ? "perjadin/" : ((keadaan.konten.tautan[0] || {}).alamat || "");
+        if (x.halaman.indexOf("beranda") < 0) x.halaman = ["beranda"].concat(x.halaman);
+      }
+      gambarPanel();
+    } }));
+    if (klik) isi.push(kolom("Tautan pemicu", x, "pemicuAlamat", { jenis: "pilih", pilihan: pilihanTautan(x.pemicuAlamat), ket: "Jendela muncul saat pengunjung mengklik tautan ini, lalu diteruskan ke tujuannya setelah menekan tombol lanjut." }));
+    if (!klik) isi.push(kolom("Jeda sebelum muncul (detik)", x, "tunda", { jenis: "number", ket: "Antara 0 dan 60. Kosong atau 0 berarti langsung." }));
+    if (jendela) isi.push(
+      kolom("Buram latar", x, "buram", { jenis: "pilih", pilihan: pilihan(K.PEMBERITAHUAN.buram), ket: "Seberapa kabur halaman di belakang jendela." }),
+      kolom("Gelap latar", x, "redup", { jenis: "pilih", pilihan: pilihan(K.PEMBERITAHUAN.redup), ket: "Seberapa gelap lapisan di belakang jendela." }),
+      kolom("Lebar jendela", x, "lebar", { jenis: "pilih", pilihan: pilihan(K.PEMBERITAHUAN.lebar), ket: "Di ponsel jendela selalu selebar layar." }),
+      klik ? kolom("Teks tombol lanjut", x, "tombolLanjut", { maks: 40, contoh: "Lanjutkan", ket: "Kosong berarti \"Lanjutkan\"." }) : null,
+      kolom(klik ? "Teks tombol batal" : "Teks tombol tutup", x, "tombolTutup", { maks: 40, contoh: klik ? "Batal" : "Tutup", ket: "Kosong berarti \"" + (klik ? "Batal" : "Tutup") + "\"." }),
+      el("div", { kelas: "penuh" }, [centang("Tutup jendela bila pengunjung mengklik latar di luar jendela", x, "tutupLatar")]),
+      el("div", { kelas: "penuh" }, [centang(klik ? "Wajib mencentang tanda sudah membaca sebelum bisa lanjut" : "Wajib mencentang tanda sudah membaca sebelum bisa menutup", x, "wajibBaca", gambarPanel)]),
+      x.wajibBaca ? kolom("Teks tanda sudah membaca", x, "teksBaca", { maks: 120, penuh: true, contoh: "Saya sudah membaca pengumuman ini" }) : null
+    );
+    isi.push(
+      kolom("Seberapa sering muncul", x, "frekuensi", { jenis: "pilih", pilihan: pilihan(K.PEMBERITAHUAN.frekuensi),
+        ket: klik ? "Dihitung saat pengunjung menekan tombol lanjut. Yang membatalkan akan melihatnya lagi." : "" }),
+      el("div", { kelas: "penuh" }, [centang("Beri tombol \"Jangan tampilkan lagi\" agar pengunjung bisa menyembunyikannya", x, "sembunyikan")]),
+      kolomHalaman(x, klik ? "Aktif di halaman (tempat tautan pemicu diklik)" : "")
+    );
+    return isi.filter(Boolean).concat(kolomJadwal(x));
+  }
+  // Pilihan tautan pemicu: semua alamat tautan layanan, ditambah nilai tersimpan bila tautannya sudah tidak ada.
+  function pilihanTautan(nilai) {
+    var hasil = [], dipakai = {};
+    if (!nilai) hasil.push(["", "Pilih tautan"]);
+    keadaan.konten.tautan.forEach(function (t) {
+      if (!t.alamat || dipakai[t.alamat]) return;
+      dipakai[t.alamat] = true;
+      hasil.push([t.alamat, (K.polos(t.judul) || t.alamat) + " (" + t.alamat + ")"]);
+    });
+    if (nilai && !dipakai[nilai]) hasil.push([nilai, nilai + " (tidak ada di daftar tautan)"]);
+    return hasil;
+  }
+
+  /* ---------- Tab Informasi ---------- */
+  function panelInfo(p) {
+    var d = keadaan.konten.info;
+    p.appendChild(judulBagian("Kotak informasi", [el("button", { type: "button", kelas: "tombol utama", teks: "+ Tambah informasi", onclick: function () {
+      d.unshift({ tampil: true, label: "[Kategori]", judul: "", isi: "" }); berubah(); gambarTab();
+    } })]));
+    p.appendChild(el("p", { kelas: "petunjuk", teks: "Informasi tampil sebagai pengumuman di panel kiri beranda (di HP, di bawah daftar layanan). Yang disematkan tampil paling atas, sisanya mengikuti urutan daftar ini. " + KET_PENANDA }));
+    var u = keadaan.konten.umum;
+    p.appendChild(el("div", { kelas: "kotak kisi" }, [
+      kolom("Pengumuman terbuka di panel", u, "infoPanel", { jenis: "pilih", pilihan: [["1", "1"], ["2", "2"], ["3", "3 (bawaan)"], ["4", "4"], ["5", "5"], ["6", "6"]],
+        ket: "Sisanya dilipat di bawah tombol Pengumuman lain.", ubah: function (v) { u.infoPanel = Number(v) || 3; } })
+    ]));
+    if (!d.length) { p.appendChild(el("div", { kelas: "kosong", teks: "Belum ada informasi. Kotak informasi tidak tampil di beranda." })); return; }
+    var wadah = el("div", { kelas: "daftar" });
+    d.forEach(function (x, i) {
+      var kt = kartu(K.polos(x.judul), String(i + 1), x, kendaliKartu(d, i, { nama: "informasi ini" }), [
+        kolom("Label", x, "label", { maks: 80, contoh: "[Perjalanan Dinas]" }),
+        kolom("Judul", x, "judul", { maks: 250, ubah: function (v) { kt._nama.textContent = K.polos(v) || "(tanpa judul)"; } }),
+        kolom("Isi", x, "isi", { jenis: "area", maks: 800, penuh: true }),
+        el("div", { kelas: "kolom penuh" }, [centang("Sematkan di atas", x, "sematkan"), el("small", { kelas: "ket-blok", teks: "Pengumuman ini selalu tampil paling atas dan diberi tanda Disematkan." })])
+      ].concat(kolomJadwal(x), [gayaButir(x)]));
+      wadah.appendChild(kt);
+    });
+    p.appendChild(wadah);
+  }
+
+  /* ---------- Tab Kelompok ---------- */
+  // Pemilih ikon kartu kelompok (Umumin 2027). Ubin yang tercentang adalah ikon yang tampil sekarang,
+  // termasuk ikon otomatis menurut kode bila admin belum memilih.
+  function pilihIkon(g) {
+    var kini = K.ikonKelompok(g), nama = "ikon-" + Math.random().toString(36).slice(2, 8);
+    var fs = el("fieldset", { kelas: "pilih-ikon" }, [el("legend", { teks: "Ikon kartu" })]);
+    K.IKON_KELOMPOK.forEach(function (ik) {
+      var r = el("input", { type: "radio", name: nama, value: ik[0], "aria-label": ik[1] });
+      r.checked = ik[2] === kini;
+      r.addEventListener("change", function () { if (r.checked) { g.ikon = ik[0]; berubah(); } });
+      var u = el("label", { kelas: "ubin-ikon", title: ik[1] }, [r]);
+      u.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + ik[2] + "</svg>");
+      fs.appendChild(u);
+    });
+    return fs;
+  }
+
+  function panelKelompok(p) {
+    var k = keadaan.konten;
+    p.appendChild(judulBagian("Kelompok layanan", [el("button", { type: "button", kelas: "tombol utama", teks: "+ Tambah kelompok", onclick: function () {
+      var id = "kelompok-" + (k.kelompok.length + 1);
+      while (k.kelompok.some(function (g) { return g.id === id; })) id += "-baru";
+      k.kelompok.push({ id: id, nama: "", judulBagian: "", arsip: false, tampil: true }); berubah(); gambarTab();
+    } })]));
+    p.appendChild(el("p", { kelas: "petunjuk", teks: "Tiap kelompok menjadi satu kartu berikon di beranda. Kelompok tanpa tautan yang tampil otomatis tidak ditampilkan. Kode dipakai sebagai alamat lompatan (misalnya bagumdki/#perjadin)." }));
+    var wadah = el("div", { kelas: "daftar" });
+    k.kelompok.forEach(function (g, i) {
+      var jumlah = k.tautan.filter(function (t) { return t.kelompok === g.id; }).length;
+      var kodeLama = g.id;
+      var kt = kartu(g.nama, String(i + 1), g, kendaliKartu(k.kelompok, i, {
+        nama: "kelompok \"" + (g.nama || g.id) + "\"",
+        bolehHapus: function () {
+          if (!jumlah) return true;
+          alert("Kelompok ini masih berisi " + jumlah + " tautan. Pindahkan atau hapus tautannya dulu di tab Tautan.");
+          return false;
+        }
+      }), [
+        kolom("Nama di menu", g, "nama", { maks: 60, ubah: function (v) { kt._nama.textContent = v || "(tanpa judul)"; } }),
+        kolom("Judul bagian", g, "judulBagian", { maks: 120, ket: "Kosongkan untuk memakai nama menu." }),
+        kolom("Kode", g, "id", { maks: 40, ket: "Huruf kecil, angka, tanda hubung.", ubah: function (v) {
+          var baru = v.toLowerCase().replace(/[^a-z0-9-]/g, "");
+          g.id = baru;
+          // Tautan di kelompok ini ikut memakai kode baru.
+          k.tautan.forEach(function (t) { if (t.kelompok === kodeLama) t.kelompok = baru; });
+          kodeLama = baru;
+        } }),
+        el("div", { kelas: "kolom penuh" }, [centang("Kelompok arsip", g, "arsip"), el("small", { kelas: "ket-blok", teks: "Dilipat di bawah papan kartu beranda." }), el("small", { kelas: "ket-blok", teks: jumlah + " tautan" })]),
+        pilihIkon(g)
+      ]);
+      wadah.appendChild(kt);
+    });
+    p.appendChild(wadah);
+  }
+
+  /* ---------- Tab Tautan ---------- */
+  function panelTautan(p) {
+    var k = keadaan.konten;
+    var pilihan = k.kelompok.map(function (g) { return [g.id, K.polos(g.nama) || g.id]; });
+    var saring = keadaan.saringTautan;
+    if (saring !== "semua" && !k.kelompok.some(function (g) { return g.id === saring; })) saring = keadaan.saringTautan = "semua";
+
+    p.appendChild(judulBagian("Tautan layanan", [el("button", { type: "button", kelas: "tombol utama", teks: "+ Tambah tautan", disabled: !k.kelompok.length, onclick: function () {
+      var kel = saring !== "semua" ? saring : k.kelompok[0].id;
+      // Tautan baru ditaruh di akhir kelompoknya.
+      var akhir = -1;
+      k.tautan.forEach(function (t, i) { if (t.kelompok === kel) akhir = i; });
+      var baru = { tampil: true, kelompok: kel, judul: "", uraian: "", alamat: "", kunci: "" };
+      if (akhir < 0) k.tautan.push(baru); else k.tautan.splice(akhir + 1, 0, baru);
+      keadaan.saringTautan = kel;
+      berubah(); gambarTab();
+      setTimeout(function () { var n = document.querySelectorAll(".kartu"); var t = n[n.length - 1]; if (t) { t.scrollIntoView({ block: "center" }); var m = t.querySelector("input"); if (m) m.focus(); } }, 0);
+    } })]));
+    p.appendChild(el("p", { kelas: "petunjuk", teks: "Nomor urut di beranda dihitung sendiri dari urutan kelompok lalu urutan tautan. Alamat boleh https:// atau halaman di situs ini (misalnya perjadin/). Tautan luar otomatis dibuka di tab baru. " + KET_PENANDA }));
+    if (!k.kelompok.length) { p.appendChild(el("div", { kelas: "kosong", teks: "Buat kelompok dulu di tab Kelompok." })); return; }
+
+    var bar = el("div", { kelas: "saring", role: "group", "aria-label": "Saring kelompok" });
+    [["semua", "Semua"]].concat(pilihan).forEach(function (p2) {
+      var n = p2[0] === "semua" ? k.tautan.length : k.tautan.filter(function (t) { return t.kelompok === p2[0]; }).length;
+      bar.appendChild(el("button", { type: "button", "aria-pressed": String(saring === p2[0]), teks: p2[1] + " (" + n + ")", onclick: function () { keadaan.saringTautan = p2[0]; gambarPanel(); } }));
+    });
+    p.appendChild(bar);
+
+    var wadah = el("div", { kelas: "daftar" });
+    var urutKelompok = k.kelompok.map(function (g) { return g.id; });
+    // Tampilan mengikuti urutan kelompok, sama seperti di beranda.
+    var urutan = k.tautan.map(function (t, i) { return i; }).sort(function (a, b) {
+      return (urutKelompok.indexOf(k.tautan[a].kelompok) - urutKelompok.indexOf(k.tautan[b].kelompok)) || (a - b);
+    });
+    var nomor = 0;
+    urutan.forEach(function (i) {
+      var t = k.tautan[i];
+      var tampilBeranda = t.tampil && k.kelompok.some(function (g) { return g.id === t.kelompok && g.tampil; });
+      if (tampilBeranda) nomor += 1;
+      if (saring !== "semua" && t.kelompok !== saring) return;
+      var namaKel = (pilihan.filter(function (p2) { return p2[0] === t.kelompok; })[0] || [0, "?"])[1];
+      // Umumin 2027 menyebut tujuan tautan. Kosong berarti nama otomatis dari alamat (tampil sebagai contoh).
+      var kolomTujuan = kolom("Nama tujuan", t, "tujuan", { maks: 40, contoh: K.namaTujuan(K.alamatAman(t.alamat)), ket: "Tampil di bawah uraian. Kosongkan untuk memakai nama otomatis." });
+      var kt = kartu(K.polos(t.judul), tampilBeranda ? (nomor < 10 ? "0" : "") + nomor : "–", t,
+        [el("span", { kelas: "lencana", teks: namaKel })].concat(kendaliKartu(k.tautan, i, { nama: "tautan \"" + (K.polos(t.judul) || "tanpa judul") + "\"", sama: function (x) { return x.kelompok === t.kelompok; } })), [
+        kolom("Judul", t, "judul", { maks: 120, ubah: function (v) { kt._nama.textContent = K.polos(v) || "(tanpa judul)"; } }),
+        kolom("Kelompok", t, "kelompok", { jenis: "pilih", pilihan: pilihan, ubah: function () { gambarPanel(); } }),
+        kolom("Uraian singkat", t, "uraian", { maks: 300, penuh: true }),
+        kolom("Alamat", t, "alamat", { alamat: true, maks: 1000, contoh: "https://... atau perjadin/", penuh: true, ubah: function (v) {
+          // Contoh di kolom Nama tujuan mengikuti alamat yang sedang diketik.
+          var m = kolomTujuan.querySelector("input"); if (m) m.placeholder = K.namaTujuan(K.alamatAman(v.trim()));
+        } }),
+        kolomTujuan,
+        el("div", { kelas: "kolom" }, [centang("Layanan utama", t, "utama"), el("small", { kelas: "ket-blok", teks: "Ditandai Utama dan diberi aksen emas di kartunya." })]),
+        kolom("Kata kunci pencarian", t, "kunci", { maks: 400, penuh: true, ket: "Dipisah spasi. Tidak tampil, hanya membantu pencarian di beranda." })
+      ].concat(kolomJadwal(t), [gayaButir(t)]));
+      wadah.appendChild(kt);
+    });
+    if (!wadah.childNodes.length) wadah.appendChild(el("div", { kelas: "kosong", teks: "Belum ada tautan di kelompok ini." }));
+    p.appendChild(wadah);
+  }
+
+
+  /* ---------- Gaya teks dan tampilan ----------
+     Pengaturan disimpan di konten.gaya (global) dan butir.gaya (per kartu atau informasi).
+     Nilai selalu dirapikan lewat Konten.rapikanGaya / rapikanButir, jadi yang tersimpan hanya yang berbeda dari bawaan. */
+  var NAMA_TEBAL = { "": "Bawaan", "400": "Normal (400)", "500": "Sedang (500)", "600": "Agak tebal (600)", "700": "Tebal (700)", "800": "Sangat tebal (800)" };
+  function koma(v) { return String(Math.round(v * 100) / 100).replace(".", ","); }
+
+  // Mengubah gaya global di tempat (objeknya tetap sama), lalu merapikan dan memperbarui peringatan kontras.
+  function setGaya(fn) {
+    var g = keadaan.konten.gaya;
+    fn(g);
+    var n = K.rapikanGaya(g);
+    Object.keys(g).forEach(function (k) { delete g[k]; });
+    Object.assign(g, n);
+    berubah();
+    perbaruiPeringatanGaya();
+  }
+  function elemenGaya(g, id) { return g.elemen[id] || (g.elemen[id] = { skala: 1, tebal: "", warna: "", warnaGelap: "" }); }
+
+  var kotakPeringatan = null;
+  function perbaruiPeringatanGaya() {
+    if (!kotakPeringatan) return;
+    var daftar = K.periksaGaya(keadaan.konten.gaya, keadaan.desain);
+    kotakPeringatan.textContent = "";
+    kotakPeringatan.hidden = !daftar.length;
+    if (!daftar.length) return;
+    kotakPeringatan.appendChild(el("strong", { teks: "Perhatikan keterbacaan:" }));
+    kotakPeringatan.appendChild(el("ul", null, daftar.map(function (t) { return el("li", { teks: t }); })));
+  }
+
+  // Penggeser skala. nilai(): angka sekarang, simpan(v): menyimpan nilai baru.
+  function geserSkala(label, nilai, min, maks, simpan, ket) {
+    var m = el("input", { type: "range", min: String(min), max: String(maks), step: "0.05", value: String(nilai), "aria-label": label });
+    var o = el("output", { teks: "×" + koma(nilai) });
+    m.addEventListener("input", function () { var v = Number(m.value); o.textContent = "×" + koma(v); simpan(v); });
+    var ulang = el("button", { type: "button", kelas: "tombol kecil", teks: "Setel ulang", onclick: function () { m.value = "1"; o.textContent = "×1"; simpan(1); } });
+    var lbl = el("div", { kelas: "kolom penuh" }, [el("span", { teks: label })]);
+    if (ket) lbl.appendChild(el("small", { teks: ket }));
+    lbl.appendChild(el("div", { kelas: "gaya-baris" }, [m, o, ulang]));
+    return lbl;
+  }
+  // Pemilih warna dengan keadaan "bawaan" (kosong) dan tombol setel ulang.
+  function pilihWarna(label, nilai, bawaan, simpan, ket) {
+    var m = el("input", { type: "color", value: nilai || bawaan, "aria-label": label });
+    var st = el("span", { kelas: "nilai", teks: nilai || "Bawaan" });
+    m.addEventListener("input", function () { st.textContent = m.value; simpan(m.value); });
+    var ulang = el("button", { type: "button", kelas: "tombol kecil", teks: "Setel ulang", onclick: function () { m.value = bawaan; st.textContent = "Bawaan"; simpan(""); } });
+    var lbl = el("div", { kelas: "kolom" }, [el("span", { teks: label })]);
+    if (ket) lbl.appendChild(el("small", { teks: ket }));
+    lbl.appendChild(el("div", { kelas: "gaya-baris" }, [m, st, ulang]));
+    return lbl;
+  }
+
+  // Gaya teks satu kartu tautan atau satu informasi (ukuran dan warna judul).
+  function gayaButir(x) {
+    var g0 = K.rapikanButir(x.gaya) || { skala: 1, warna: "", warnaGelap: "" };
+    var ringkas = el("small", { teks: K.rapikanButir(x.gaya) ? "diubah" : "bawaan" });
+    function simpan(fn) {
+      var g = K.rapikanButir(x.gaya) || { skala: 1, warna: "", warnaGelap: "" };
+      fn(g);
+      var n = K.rapikanButir(g);
+      if (n) x.gaya = n; else delete x.gaya;
+      ringkas.textContent = n ? "diubah" : "bawaan";
+      berubah();
+    }
+    return el("details", { kelas: "gaya" }, [
+      el("summary", null, ["Gaya teks ", ringkas]),
+      el("div", { kelas: "kisi" }, [
+        geserSkala("Ukuran teks", g0.skala, 0.7, 1.6, function (v) { simpan(function (g) { g.skala = v; }); }, "Berlaku untuk judul dan uraian butir ini."),
+        pilihWarna("Warna judul (mode terang)", g0.warna, "#0f3554", function (v) { simpan(function (g) { g.warna = v; }); }),
+        pilihWarna("Warna judul (mode gelap)", g0.warnaGelap, "#e4ecf2", function (v) { simpan(function (g) { g.warnaGelap = v; }); }, "Bila kosong, mode gelap memakai warna bawaan.")
+      ])
+    ]);
+  }
+
+  /* ---------- Pilihan desain beranda ----------
+     Umumin 2027 (desain/) memakai simpanan gaya yang sama dengan beranda sekarang, tetapi dengan peta elemennya
+     sendiri (Konten.ELEMEN_2027), warna tema terkunci navy dan emas, dan pengaturan kepekatan kartu kaca. */
+  // Beranda lama sudah diganti Umumin 2027, jadi hanya ada satu desain dan pilihan desain tidak ditampilkan.
+  var DESAIN = [["2027", "Umumin 2027"]];
+  function alamatPratinjau() { return "../?pratinjau=1"; }
+  function pilihDesain() {
+    if (DESAIN.length < 2) return document.createDocumentFragment();
+    var grup = el("div", { kelas: "saring", role: "group", "aria-label": "Desain beranda" });
+    DESAIN.forEach(function (o) {
+      grup.appendChild(el("button", { type: "button", "aria-pressed": String(keadaan.desain === o[0]), teks: o[1], onclick: function () {
+        if (keadaan.desain === o[0]) return;
+        keadaan.desain = o[0];
+        gambarPanel();
+      } }));
+    });
+    return el("div", { kelas: "lihat-bar" }, [el("span", { kelas: "label-desain", teks: "Desain" }), grup]);
+  }
+
+  /* ---------- Tab Tampilan ---------- */
+  function panelTampilan(p) {
+    var g = keadaan.konten.gaya, d27 = keadaan.desain === "2027";
+    p.appendChild(judulBagian("Tampilan beranda", [el("button", { type: "button", kelas: "tombol bahaya", teks: "Kembalikan semua ke bawaan", onclick: function () {
+      if (!confirm("Kembalikan semua pengaturan tampilan ke bawaan? Gaya per tautan dan per informasi tidak ikut diubah.")) return;
+      setGaya(function (x) { x.dasar = 1; x.huruf = "public-sans"; x.hurufJudul = "sama"; x.tema = { utama: "", aksen: "" }; x.elemen = {}; delete x.kaca; });
+      gambarPanel();
+    } })]));
+    p.appendChild(pilihDesain());
+    p.appendChild(el("p", { kelas: "petunjuk", teks: d27
+      ? "Mengatur ukuran, ketebalan, huruf, dan warna teks di beranda. Warna tema dikunci navy dan emas. Lihat hasilnya di tab Pratinjau sebelum menerbitkan."
+      : "Berlaku di beranda. Halaman Monitoring dan Olah PDF memakai gayanya sendiri. Lihat hasilnya di tab Pratinjau sebelum menerbitkan." }));
+    kotakPeringatan = el("div", { kelas: "peringatan-gaya", role: "status", hidden: true });
+    p.appendChild(kotakPeringatan);
+
+    // Ukuran dasar
+    var b1 = el("section", { kelas: "bagian-gaya" }, [el("h3", { teks: "Ukuran teks" }), el("p", { teks: "Mengalikan semua ukuran teks di beranda. Ukuran tiap bagian bisa diatur lagi di bawah." })]);
+    b1.appendChild(el("div", { kelas: "kisi" }, [geserSkala("Ukuran dasar", g.dasar, 0.85, 1.3, function (v) { setGaya(function (x) { x.dasar = v; }); })]));
+    p.appendChild(b1);
+
+    // Huruf
+    var pilihanHuruf = Object.keys(K.HURUF).map(function (k) { return [k, K.HURUF[k].nama]; });
+    var b2 = el("section", { kelas: "bagian-gaya" }, [el("h3", { teks: "Jenis huruf" }), el("p", { teks: "Huruf selain bawaan dimuat dari Google Fonts, jadi sekitar 30 KB lebih berat saat pertama dibuka." })]);
+    b2.appendChild(el("div", { kelas: "kisi" }, [
+      kolom("Huruf isi", g, "huruf", { jenis: "pilih", pilihan: pilihanHuruf }),
+      kolom("Huruf judul", g, "hurufJudul", { jenis: "pilih", pilihan: [["sama", "Sama dengan huruf isi"]].concat(pilihanHuruf), ket: "Dipakai pada judul besar, judul kartu tautan, dan judul informasi." })
+    ]));
+    p.appendChild(b2);
+
+    // Kartu kaca (Umumin 2027 saja)
+    if (d27) {
+      var b5 = el("section", { kelas: "bagian-gaya" }, [el("h3", { teks: "Kartu kaca di panel" }), el("p", { teks: "Kepekatan latar kartu pengumuman di panel kiri. Pilih Pekat bila banner yang aktif terang dan teks pengumuman kurang terbaca." })]);
+      var sk = el("select", null, K.KACA.map(function (o) { return el("option", { value: o[0], teks: o[1] }); }));
+      sk.value = g.kaca === "pekat" ? "pekat" : "sedang";
+      sk.addEventListener("change", function () { setGaya(function (x) { if (sk.value === "pekat") x.kaca = "pekat"; else delete x.kaca; }); });
+      b5.appendChild(el("div", { kelas: "kisi" }, [el("label", { kelas: "kolom" }, [el("span", { teks: "Kepekatan" }), sk])]));
+      p.appendChild(b5);
+    }
+
+    // Warna tema (beranda sekarang saja; Umumin 2027 terkunci navy dan emas)
+    var b3 = el("section", { kelas: "bagian-gaya" }, [el("h3", { teks: "Warna tema" }), el("p", { teks: "Warna utama dipakai pada panel samping dan teks. Warna aksen dipakai pada garis, penanda, dan sorotan. Turunan warna untuk mode gelap dihitung otomatis." })]);
+    var preset = el("div", { kelas: "preset" });
+    K.PRESET_TEMA.forEach(function (t) {
+      preset.appendChild(el("button", { type: "button", kelas: "tombol kecil", onclick: function () {
+        setGaya(function (x) { x.tema = { utama: t.utama, aksen: t.aksen }; });
+        gambarPanel();
+      } }, [el("span", { kelas: "titik-warna", "aria-hidden": "true" }, [el("i", { style: "background:" + (t.utama || K.UTAMA_BAWAAN) }), el("i", { style: "background:" + (t.aksen || K.AKSEN_BAWAAN) })]), t.nama]));
+    });
+    b3.appendChild(preset);
+    b3.appendChild(el("div", { kelas: "kisi" }, [
+      pilihWarna("Warna utama", g.tema.utama, K.UTAMA_BAWAAN, function (v) { setGaya(function (x) { x.tema.utama = v; }); }),
+      pilihWarna("Warna aksen", g.tema.aksen, K.AKSEN_BAWAAN, function (v) { setGaya(function (x) { x.tema.aksen = v; }); })
+    ]));
+    if (!d27) p.appendChild(b3);
+
+    // Teks per bagian
+    var b4 = el("section", { kelas: "bagian-gaya" }, [el("h3", { teks: "Teks per bagian" }), el("p", { teks: d27
+      ? "Ukuran, ketebalan, dan warna tiap bagian teks. Teks di panel, pengumuman, dan kepala kartu kelompok selalu di atas latar navy, jadi satu warna berlaku di mode terang dan gelap."
+      : "Ukuran, ketebalan, dan warna tiap bagian teks. Teks di panel samping selalu di atas latar biru tua, jadi satu warna berlaku di mode terang dan gelap." })]);
+    var daftar = el("div", { kelas: "kisi" });
+    (d27 ? K.ELEMEN_2027 : K.ELEMEN).forEach(function (e) {
+      var x = g.elemen[e.id] || { skala: 1, tebal: "", warna: "", warnaGelap: "" };
+      var diubah = !!g.elemen[e.id];
+      var isi = [
+        geserSkala("Ukuran", x.skala, 0.7, 1.6, function (v) { setGaya(function (y) { elemenGaya(y, e.id).skala = v; }); }, "Ukuran bawaan " + e.wajar + "."),
+        el("label", { kelas: "kolom" }, [el("span", { teks: "Ketebalan" }), (function () {
+          var s = el("select", null, K.TEBAL.map(function (t) { return el("option", { value: t, teks: NAMA_TEBAL[t] }); }));
+          s.value = x.tebal;
+          s.addEventListener("change", function () { setGaya(function (y) { elemenGaya(y, e.id).tebal = s.value; }); });
+          return s;
+        })()]),
+        pilihWarna(e.panel ? "Warna" : "Warna (mode terang)", x.warna, e.panel ? "#ffffff" : "#0f3554", function (v) { setGaya(function (y) { elemenGaya(y, e.id).warna = v; }); })
+      ];
+      if (!e.panel) isi.push(pilihWarna("Warna (mode gelap)", x.warnaGelap, "#e4ecf2", function (v) { setGaya(function (y) { elemenGaya(y, e.id).warnaGelap = v; }); }, "Bila kosong, mode gelap memakai warna bawaan."));
+      daftar.appendChild(el("details", { kelas: "gaya" }, [
+        el("summary", null, [e.nama, el("small", { teks: diubah ? "diubah" : "bawaan" })]),
+        el("div", { kelas: "kisi" }, isi)
+      ]));
+    });
+    b4.appendChild(daftar);
+    p.appendChild(b4);
+    perbaruiPeringatanGaya();
+  }
+
+  /* ---------- Tab Pratinjau ----------
+     Beranda dalam bingkai selebar ponsel (375 px) atau komputer (1280 px), dengan isi yang belum diterbitkan.
+     Bingkai ikut berubah saat suntingan berubah (lewat penyimpanan pratinjau). Mode terang atau gelap hanya berlaku di bingkai. */
+  function panelLihat(p) {
+    var st = keadaan.lihat || (keadaan.lihat = { perangkat: "ponsel", mode: "terang" });
+    p.appendChild(judulBagian("Pratinjau perangkat"));
+    p.appendChild(pilihDesain());
+    p.appendChild(el("p", { kelas: "petunjuk", teks: "Menampilkan beranda dengan suntingan yang belum diterbitkan. Pilihan terang atau gelap di sini tidak mengubah pilihan Anda di situs." }));
+    var UKURAN = { ponsel: [375, 760], komputer: [1280, 820] };
+    var kotak = el("div", { kelas: "bingkai-lihat" });
+    var bingkai = el("iframe", { src: alamatPratinjau(), title: "Pratinjau beranda", loading: "eager" });
+    kotak.appendChild(bingkai);
+    function atur() {
+      var u = UKURAN[st.perangkat], lebar = kotak.clientWidth || u[0];
+      var skala = Math.min(1, lebar / u[0]);
+      bingkai.style.width = u[0] + "px"; bingkai.style.height = u[1] + "px";
+      bingkai.style.transform = "scale(" + skala + ")";
+      kotak.style.height = Math.round(u[1] * skala) + "px";
+      // Bingkai ponsel di tengah bila kotaknya lebih lebar.
+      bingkai.style.marginLeft = skala === 1 && lebar > u[0] ? Math.round((lebar - u[0]) / 2) + "px" : "0";
+    }
+    function mode() {
+      try {
+        var d = bingkai.contentDocument; if (!d || !d.documentElement) return;
+        if (st.mode === "gelap") d.documentElement.setAttribute("data-mode", "gelap"); else d.documentElement.removeAttribute("data-mode");
+        d.documentElement.style.colorScheme = st.mode;
+        d.dispatchEvent(new CustomEvent("modeberubah", { detail: st.mode }));
+      } catch (e) { /* abaikan */ }
+    }
+    bingkai.addEventListener("load", mode);
+    function kelompokTombol(nama, kunci, pilihan) {
+      var g = el("div", { kelas: "saring", role: "group", "aria-label": nama });
+      pilihan.forEach(function (o) {
+        g.appendChild(el("button", { type: "button", "aria-pressed": String(st[kunci] === o[0]), teks: o[1], onclick: function () {
+          st[kunci] = o[0];
+          Array.prototype.forEach.call(g.children, function (b, i) { b.setAttribute("aria-pressed", String(pilihan[i][0] === o[0])); });
+          atur(); mode();
+        } }));
+      });
+      return g;
+    }
+    p.appendChild(el("div", { kelas: "lihat-bar" }, [
+      kelompokTombol("Perangkat", "perangkat", [["ponsel", "Ponsel (375 px)"], ["komputer", "Komputer (1280 px)"]]),
+      kelompokTombol("Mode warna", "mode", [["terang", "Terang"], ["gelap", "Gelap"]])
+    ]));
+    p.appendChild(kotak);
+    atur();
+    var ulang = function () { if (keadaan.tab === "lihat" && document.body.contains(kotak)) atur(); else window.removeEventListener("resize", ulang); };
+    window.addEventListener("resize", ulang);
+  }
+
+
+  /* ---------- Tab Statistik ---------- */
+  function butuhSkrip(p, judul) {
+    p.appendChild(judulBagian(judul));
+    if (keadaan.uji || !ALAMAT) { p.appendChild(el("div", { kelas: "kosong", teks: "Bagian ini memerlukan Apps Script yang tersambung. Tidak tersedia di mode uji." })); return false; }
+    return true;
+  }
+  function tglLokal(d) { return K.hariIni(d); }
+  function panelStatistik(p) {
+    if (!butuhSkrip(p, "Statistik kunjungan dan klik")) return;
+    p.appendChild(el("p", { kelas: "petunjuk", teks: "Hanya hitungan harian yang disimpan (tanpa alamat IP, identitas, atau kuki). Kunjungan dihitung sekali per tab peramban. Pencatatan terbuka untuk umum, jadi angkanya perkiraan dan bisa digelembungkan orang yang sengaja. Pratinjau dari dasbor tidak dihitung." }));
+    var wadah = el("div", null, [el("div", { kelas: "kosong", teks: "Memuat statistik..." })]);
+    p.appendChild(wadah);
+    kirim({ aksi: "statistik" }).then(function (h) {
+      if (keadaan.tab !== "statistik" || !document.body.contains(wadah)) return;
+      wadah.textContent = "";
+      if (!h.ok) { wadah.appendChild(el("div", { kelas: "kosong", teks: h.pesan || "Statistik gagal dimuat." })); return; }
+      gambarStatistik(wadah, h.baris || []);
+    });
+  }
+  function gambarStatistik(w, baris) {
+    var hari = [], kini = new Date();
+    for (var i = 29; i >= 0; i--) { var d = new Date(kini.getFullYear(), kini.getMonth(), kini.getDate() - i); hari.push(tglLokal(d)); }
+    var kunjungan = {}, klik = {}, totalKlik30 = 0, pdfBuka = {}, pdfPakai = {};
+    baris.forEach(function (b) {
+      if (hari.indexOf(b.t) < 0) return;
+      // Penanda berawalan "pdf-" berasal dari Olah PDF: dibuka (kunjungan) dan dipakai (klik), dihitung terpisah.
+      if (b.id.indexOf("pdf-") === 0) {
+        var alat = b.id.slice(4);
+        if (b.j === "kunjungan") pdfBuka[alat] = (pdfBuka[alat] || 0) + b.n;
+        else if (b.j === "klik") pdfPakai[alat] = (pdfPakai[alat] || 0) + b.n;
+        return;
+      }
+      if (b.j === "kunjungan") kunjungan[b.t] = (kunjungan[b.t] || 0) + b.n;
+      else if (b.j === "klik") { klik[b.id] = (klik[b.id] || 0) + b.n; totalKlik30 += b.n; }
+    });
+    var perHari = hari.map(function (t) { return kunjungan[t] || 0; });
+    var jumlah = function (a) { return a.reduce(function (x, y) { return x + y; }, 0); };
+    w.appendChild(el("div", { kelas: "stat-kartu" }, [
+      el("div", null, [el("b", { teks: String(perHari[29]) }), el("span", { teks: "Kunjungan hari ini" })]),
+      el("div", null, [el("b", { teks: String(jumlah(perHari.slice(23))) }), el("span", { teks: "Kunjungan 7 hari" })]),
+      el("div", null, [el("b", { teks: String(jumlah(perHari)) }), el("span", { teks: "Kunjungan 30 hari" })]),
+      el("div", null, [el("b", { teks: String(totalKlik30) }), el("span", { teks: "Klik tautan 30 hari" })])
+    ]));
+    var maks = Math.max.apply(null, perHari.concat([1]));
+    var grafik = el("div", { kelas: "grafik", role: "img", "aria-label": "Grafik kunjungan per hari selama 30 hari terakhir. Tertinggi " + maks + " kunjungan dalam sehari." },
+      perHari.map(function (n, i) { return el("i", { kelas: n ? "" : "nol", style: "height:" + Math.max(2, Math.round(n / maks * 100)) + "%", title: hari[i] + ": " + n + " kunjungan" }); }));
+    w.appendChild(grafik);
+    w.appendChild(el("div", { kelas: "sumbu" }, [el("span", { teks: hari[0] }), el("span", { teks: hari[29] })]));
+
+    // Klik per tautan, dicocokkan ke judul tautan sekarang lewat penanda yang sama dengan beranda.
+    var nama = {};
+    keadaan.konten.tautan.forEach(function (t) { nama[K.slug(K.polos(t.judul))] = K.polos(t.judul); });
+    var urut = Object.keys(klik).sort(function (a, b) { return klik[b] - klik[a]; });
+    w.appendChild(el("h3", { teks: "Tautan paling sering diklik (30 hari)", style: "margin:0 0 8px" }));
+    if (!urut.length) w.appendChild(el("div", { kelas: "kosong", teks: "Belum ada klik tercatat." }));
+    else {
+      var tb = el("table", { kelas: "riwayat" }, [el("thead", null, [el("tr", null, [el("th", { teks: "Tautan" }), el("th", { teks: "Klik" })])])]);
+      var tbd = el("tbody");
+      urut.forEach(function (id) { tbd.appendChild(el("tr", null, [el("td", { teks: nama[id] || id + " (tidak ada di daftar sekarang)" }), el("td", { teks: String(klik[id]) })])); });
+      tb.appendChild(tbd); w.appendChild(tb);
+    }
+    var sepi = keadaan.konten.tautan.filter(function (t) { return t.tampil && !klik[K.slug(K.polos(t.judul))]; }).map(function (t) { return K.polos(t.judul); });
+    if (sepi.length && urut.length) w.appendChild(el("p", { kelas: "petunjuk", style: "margin-top:12px", teks: "Belum diklik dalam 30 hari: " + sepi.join(", ") + "." }));
+
+    // Olah PDF: berapa kali tiap perkakas dibuka dan dipakai (berkas dimasukkan). Isi berkas tidak pernah dicatat.
+    var NAMA_PDF = { beranda: "Beranda Olah PDF", "gabung-pecah": "Gabung/Pecah", "pengubah-uk": "Ubah Ukuran Kertas", gambar: "PDF & Gambar",
+      word: "PDF ke Word", "pdf-excel": "PDF ke Excel", koreksi: "Edit Konten PDF", "tanda-air": "Watermark", penanda: "Penanda TTE",
+      kompres: "Kompres PDF", "rapikan-ocr": "Rapikan & OCR PDF", kunci: "Kunci PDF", metadata: "Pembersih Metadata" };
+    var alatPdf = Object.keys(NAMA_PDF).filter(function (k) { return pdfBuka[k] || pdfPakai[k]; })
+      .sort(function (a, b) { return (pdfPakai[b] || 0) - (pdfPakai[a] || 0) || (pdfBuka[b] || 0) - (pdfBuka[a] || 0); });
+    w.appendChild(el("h3", { teks: "Olah PDF: pemakaian perkakas (30 hari)", style: "margin:20px 0 8px" }));
+    if (!alatPdf.length) w.appendChild(el("div", { kelas: "kosong", teks: "Belum ada pemakaian Olah PDF tercatat." }));
+    else {
+      var tp = el("table", { kelas: "riwayat" }, [el("thead", null, [el("tr", null, [el("th", { teks: "Perkakas" }), el("th", { teks: "Dibuka" }), el("th", { teks: "Dipakai" })])])]);
+      var tpb = el("tbody");
+      alatPdf.forEach(function (k) {
+        tpb.appendChild(el("tr", null, [el("td", { teks: NAMA_PDF[k] }), el("td", { teks: String(pdfBuka[k] || 0) }), el("td", { teks: k === "beranda" ? "-" : String(pdfPakai[k] || 0) })]));
+      });
+      tp.appendChild(tpb); w.appendChild(tp);
+      w.appendChild(el("p", { kelas: "petunjuk", style: "margin-top:8px", teks: "Dibuka dihitung sekali per tab peramban. Dipakai dihitung saat berkas dimasukkan ke perkakas. Nama dan isi berkas tidak pernah dikirim." }));
+    }
+  }
+
+  /* ---------- Tab Penyunting (admin) ---------- */
+  function buatKunci() {
+    var abjad = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789", a = new Uint32Array(16), h = "";
+    (window.crypto || window.msCrypto).getRandomValues(a);
+    for (var i = 0; i < a.length; i++) h += abjad[a[i] % abjad.length];
+    return h;
+  }
+  function panelPenyunting(p) {
+    if (!butuhSkrip(p, "Penyunting")) return;
+    p.appendChild(el("p", { kelas: "petunjuk", teks: "Penyunting terdaftar masuk dengan kunci sendiri dan namanya tercatat otomatis di riwayat dan log. Mereka bisa menyunting dan menerbitkan isi beranda, tetapi tidak bisa membuka Monev anggaran, daftar penyunting, dan log. Kunci hanya tampil sekali saat dibuat; yang tersimpan hanya sidiknya." }));
+    var baru = el("div"), daftar = el("div", null, [el("div", { kelas: "kosong", teks: "Memuat..." })]);
+    var nama = el("input", { type: "text", maxlength: "40", "aria-label": "Nama penyunting", placeholder: "Nama penyunting" });
+    function tampilKunci(nm, kunci, aksi) {
+      baru.textContent = "";
+      baru.appendChild(el("div", { kelas: "kunci-baru", role: "status" }, [
+        el("strong", { teks: aksi + " untuk " + nm + ". Kirimkan kunci ini kepadanya, lalu hapus dari layar:" }), el("br"),
+        el("code", { teks: kunci }),
+        el("button", { type: "button", kelas: "tombol kecil", teks: "Salin", onclick: function () { try { navigator.clipboard.writeText(kunci); kabar("Kunci disalin."); } catch (e) { kabar("Salin manual: tekan lama pada kunci.", true); } } }),
+        el("button", { type: "button", kelas: "tombol kecil", teks: "Sembunyikan", onclick: function () { baru.textContent = ""; } })
+      ]));
+    }
+    function gambarDaftar(d) {
+      daftar.textContent = "";
+      if (!d.length) { daftar.appendChild(el("div", { kelas: "kosong", teks: "Belum ada penyunting terdaftar." })); return; }
+      var tb = el("table", { kelas: "riwayat" }, [el("thead", null, [el("tr", null, ["Nama", "Status", "Terakhir masuk", ""].map(function (t) { return el("th", { teks: t }); }))])]);
+      var tbd = el("tbody");
+      d.forEach(function (x) {
+        tbd.appendChild(el("tr", null, [
+          el("td", { teks: x.nama }), el("td", { teks: x.aktif ? "Aktif" : "Nonaktif" }), el("td", { teks: x.terakhir ? waktuBaca(x.terakhir) : "Belum pernah" }),
+          el("td", null, [
+            el("button", { type: "button", kelas: "tombol kecil", teks: x.aktif ? "Nonaktifkan" : "Aktifkan", onclick: function () {
+              kirim({ aksi: "aturPenyunting", nama: x.nama, aktif: !x.aktif }).then(function (h) { if (!h.ok) { kabar(h.pesan || "Gagal.", true); return; } gambarDaftar(h.penyunting); });
+            } }),
+            " ",
+            el("button", { type: "button", kelas: "tombol kecil", teks: "Ganti kunci", onclick: function () {
+              if (!confirm("Ganti kunci " + x.nama + "? Kunci lama langsung tidak berlaku.")) return;
+              var k = buatKunci();
+              kirim({ aksi: "tambahPenyunting", nama: x.nama, kunciBaru: k }).then(function (h) { if (!h.ok) { kabar(h.pesan || "Gagal.", true); return; } gambarDaftar(h.penyunting); tampilKunci(x.nama, k, "Kunci diganti"); });
+            } })
+          ])
+        ]));
+      });
+      tb.appendChild(tbd); daftar.appendChild(tb);
+    }
+    p.appendChild(el("div", { kelas: "kotak", style: "margin-bottom:16px" }, [
+      el("label", { kelas: "kolom" }, ["Tambah penyunting", nama]),
+      el("div", { style: "margin-top:10px" }, [el("button", { type: "button", kelas: "tombol utama", teks: "Buat kunci dan simpan", onclick: function () {
+        var nm = nama.value.trim();
+        if (!nm) { kabar("Isi nama penyunting dulu.", true); nama.focus(); return; }
+        var k = buatKunci();
+        kirim({ aksi: "tambahPenyunting", nama: nm, kunciBaru: k }).then(function (h) {
+          if (!h.ok) { kabar(h.pesan || "Gagal menyimpan.", true); return; }
+          nama.value = ""; gambarDaftar(h.penyunting); tampilKunci(nm, k, "Penyunting disimpan");
+        });
+      } })])
+    ]));
+    p.appendChild(baru); p.appendChild(daftar);
+    kirim({ aksi: "daftarPenyunting" }).then(function (h) {
+      if (!document.body.contains(daftar)) return;
+      if (!h.ok) { daftar.textContent = ""; daftar.appendChild(el("div", { kelas: "kosong", teks: h.pesan || "Gagal memuat." })); return; }
+      gambarDaftar(h.penyunting);
+    });
+  }
+
+  /* ---------- Tab Aktivitas (admin) ---------- */
+  function panelAktivitas(p) {
+    if (!butuhSkrip(p, "Log aktivitas")) return;
+    p.appendChild(el("p", { kelas: "petunjuk", teks: "Catatan masuk, penerbitan, dan pengelolaan penyunting (500 catatan terakhir, tampil 200 terbaru). Percobaan masuk dengan kunci salah juga tercatat." }));
+    var wadah = el("div", null, [el("div", { kelas: "kosong", teks: "Memuat..." })]);
+    p.appendChild(wadah);
+    kirim({ aksi: "log" }).then(function (h) {
+      if (!document.body.contains(wadah)) return;
+      wadah.textContent = "";
+      if (!h.ok) { wadah.appendChild(el("div", { kelas: "kosong", teks: h.pesan || "Gagal memuat." })); return; }
+      if (!h.log.length) { wadah.appendChild(el("div", { kelas: "kosong", teks: "Belum ada catatan." })); return; }
+      var tb = el("table", { kelas: "riwayat" }, [el("thead", null, [el("tr", null, ["Waktu", "Nama", "Peran", "Aksi", "Rincian"].map(function (t) { return el("th", { teks: t }); }))])]);
+      var tbd = el("tbody");
+      h.log.forEach(function (x) { tbd.appendChild(el("tr", null, [waktuBaca(x.waktu), x.nama, x.peran, x.aksi, x.rincian].map(function (t) { return el("td", { teks: t }); }))); });
+      tb.appendChild(tbd); wadah.appendChild(tb);
+    });
+  }
+
+  /* ---------- Tab Banner ---------- */
+  function alamatGambar(berkas) {
+    var a = K.alamatAman(berkas);
+    return !a ? "" : K.luar(a) ? a : "../" + a;
+  }
+  function panelBanner(p) {
+    var b = keadaan.konten.banner;
+    p.appendChild(judulBagian("Banner panel kiri"));
+    p.appendChild(el("p", { kelas: "petunjuk", teks: "Banner berganti mengikuti jam, jadi semua pegawai melihat banner yang sama. Banner malam dipakai saat tampilan gelap. Berkas bisa berupa nama berkas di repo (misalnya banner-tepian-pagi.jpg, unggah manual ke repo) atau alamat gambar https. Untuk gambar dari Google Drive, bagikan berkasnya ke siapa saja lalu pakai alamat https://lh3.googleusercontent.com/d/ID_BERKAS." }));
+    p.appendChild(el("div", { kelas: "kotak kisi", style: "margin-bottom:18px" }, [
+      kolom("Lama satu banner tampil (menit)", b, "menit", { jenis: "number" }),
+      kolom("Tinggi foto di panel", b, "tinggi2027", { jenis: "pilih", pilihan: K.TINGGI_FOTO, ket: "Beranda, layar lebar. Di HP foto tetap setinggi kop.", ubah: function () { gambarPanel(); } })
+    ]));
+    [["siang", "Banner siang (tampilan terang)"], ["malam", "Banner malam (tampilan gelap)"]].forEach(function (w) {
+      var d = b[w[0]];
+      p.appendChild(judulBagian(w[1], [el("button", { type: "button", kelas: "tombol", teks: "+ Tambah banner", onclick: function () {
+        d.push({ tampil: true, berkas: "", posisi: 50, uraian: "" }); berubah(); gambarTab();
+      } })]));
+      var wadah = el("div", { kelas: "daftar", style: "margin-bottom:22px" });
+      if (!d.length) wadah.appendChild(el("div", { kelas: "kosong", teks: "Belum ada banner." }));
+      d.forEach(function (x, i) {
+        var cup = el("div", { kelas: "cuplikan", role: "img", "aria-label": "Cuplikan banner lebar" });
+        var cup27 = el("div"), bingkai27 = el("div", { kelas: "cuplikan-2027", role: "img", "aria-label": "Cuplikan foto panel beranda" }, [cup27]);
+        cup27.style.height = K.tinggiFoto(b.tinggi2027);
+        function segarkan() {
+          var a = alamatGambar(x.berkas);
+          [cup, cup27].forEach(function (c) {
+            c.style.backgroundImage = a ? 'url("' + a.replace(/"/g, "%22") + '")' : "none";
+            c.style.backgroundPosition = (Number(x.posisi) || 0) + "% center";
+          });
+        }
+        var geser = el("input", { type: "range", min: "0", max: "100", step: "1", "aria-label": "Posisi mendatar" });
+        geser.value = x.posisi;
+        var nilai = el("span", { teks: x.posisi + "%" });
+        geser.addEventListener("input", function () { x.posisi = Number(geser.value); nilai.textContent = x.posisi + "%"; segarkan(); berubah(); });
+        segarkan();
+        var kt = kartu(x.berkas.split("/").pop(), String(i + 1), x, kendaliKartu(d, i, { nama: "banner ini" }), [
+          el("div", { kelas: "penuh banner-kartu" }, [el("div", { kelas: "cuplikan-pasang" }, [
+            el("figure", {}, [cup, el("figcaption", { teks: "Halaman lain" })]),
+            el("figure", {}, [bingkai27, el("figcaption", { teks: "Panel beranda" })])
+          ]), el("div", { kelas: "kisi" }, [
+            kolom("Berkas atau alamat gambar", x, "berkas", { alamat: true, penuh: true, contoh: "banner-baru.jpg", ubah: function (v) { segarkan(); kt._nama.textContent = v.split("/").pop() || "(tanpa judul)"; } }),
+            el("label", { kelas: "kolom penuh" }, ["Bagian foto yang tampil (geser kiri–kanan) ", nilai, geser, el("small", { teks: "Panel beranda tegak dan sempit, jadi hanya sebagian kecil foto yang tampil. Arahkan ke bagian terpenting, lihat cuplikan kanan." })]),
+            kolom("Keterangan gambar untuk pembaca layar", x, "uraian", { maks: 250, penuh: true })
+          ])])
+        ]);
+        wadah.appendChild(kt);
+      });
+      p.appendChild(wadah);
+    });
+  }
+
+  /* ---------- Tab Riwayat & Cadangan ---------- */
+  function waktuBaca(iso) {
+    var d = new Date(iso);
+    return isNaN(d) ? String(iso || "") : d.toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" });
+  }
+  function muatKeEditor(konten, asal) {
+    if (adaPerubahan() && !confirm("Suntingan yang belum diterbitkan akan diganti dengan " + asal + ". Lanjutkan?")) return;
+    keadaan.konten = K.rapikan(konten);
+    berubah(); gambarTab();
+    kabar("Isi " + asal + " dimuat. Periksa, lalu Terbitkan bila sudah sesuai.");
+  }
+  function panelRiwayat(p) {
+    p.appendChild(judulBagian("Cadangan"));
+    var impor = el("input", { type: "file", accept: "application/json,.json", hidden: true });
+    impor.addEventListener("change", function () {
+      var f = impor.files[0]; if (!f) return;
+      f.text().then(function (t) {
+        var isi = JSON.parse(t);
+        if (!isi || !isi.umum || !Array.isArray(isi.tautan)) throw new Error("bukan berkas cadangan beranda");
+        muatKeEditor(isi, "berkas cadangan");
+      }).catch(function (e) { kabar("Berkas tidak bisa dibaca: " + e.message, true); });
+      impor.value = "";
+    });
+    p.appendChild(el("div", { kelas: "kotak" }, [
+      el("p", { kelas: "petunjuk", teks: "Unduh cadangan untuk disimpan, atau tempel isinya ke KONTEN_BAWAAN di konten.js supaya isi cadangan beranda ikut mutakhir." }),
+      el("div", { kelas: "bagian-judul", style: "margin:0" }, [
+        el("button", { type: "button", kelas: "tombol", teks: "Unduh cadangan (.json)", onclick: function () {
+          var blob = new Blob([JSON.stringify(keadaan.konten, null, 2)], { type: "application/json" });
+          var a = el("a", { href: URL.createObjectURL(blob), download: "isi-beranda-" + new Date().toISOString().slice(0, 10) + ".json" });
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+        } }),
+        el("button", { type: "button", kelas: "tombol", teks: "Impor cadangan", onclick: function () { impor.click(); } }),
+        el("button", { type: "button", kelas: "tombol", teks: "Muat isi bawaan konten.js", onclick: function () { muatKeEditor(window.KONTEN_BAWAAN, "bawaan konten.js"); } }),
+        el("button", { type: "button", kelas: "tombol bahaya", teks: "Batalkan semua suntingan", disabled: !adaPerubahan(), onclick: function () {
+          if (!confirm("Kembalikan ke isi yang sedang tayang di beranda?")) return;
+          keadaan.konten = JSON.parse(keadaan.terbit); hapusLokal(KUNCI_DRAF); berubah(true); gambarTab();
+        } }),
+        impor
+      ])
+    ]));
+
+    p.appendChild(judulBagian("Riwayat penerbitan"));
+    var kotak = el("div", { kelas: "kotak" });
+    p.appendChild(kotak);
+    if (keadaan.uji) { kotak.appendChild(el("p", { kelas: "petunjuk", style: "margin:0", teks: "Riwayat tersedia setelah Apps Script tersambung." })); return; }
+    kotak.appendChild(el("p", { kelas: "petunjuk", style: "margin:0", teks: "Memuat riwayat..." }));
+    kirim({ aksi: "riwayat" }).then(function (h) {
+      kotak.textContent = "";
+      if (!h.ok) { kotak.appendChild(el("p", { kelas: "pesan galat", teks: h.pesan || "Riwayat gagal dimuat." })); return; }
+      if (!h.riwayat.length) { kotak.appendChild(el("p", { kelas: "petunjuk", style: "margin:0", teks: "Belum ada penerbitan." })); return; }
+      var tb = el("tbody");
+      h.riwayat.forEach(function (r, i) {
+        tb.appendChild(el("tr", null, [
+          el("td", { teks: waktuBaca(r.waktu) + (i === 0 ? " (tayang)" : "") }),
+          el("td", { teks: r.penyunting }),
+          el("td", { teks: r.catatan || "–" }),
+          el("td", null, [el("button", { type: "button", kelas: "tombol kecil", teks: "Muat ke editor", onclick: function (e) {
+            var t = e.currentTarget; t.disabled = true;
+            kirim({ aksi: "ambilRiwayat", baris: r.baris }).then(function (h2) {
+              t.disabled = false;
+              if (!h2.ok) { kabar(h2.pesan || "Gagal memuat.", true); return; }
+              muatKeEditor(h2.konten, "versi " + waktuBaca(r.waktu));
+            });
+          } })])
+        ]));
+      });
+      kotak.appendChild(el("table", { kelas: "riwayat" }, [
+        el("thead", null, [el("tr", null, [el("th", { teks: "Waktu" }), el("th", { teks: "Penyunting" }), el("th", { teks: "Catatan" }), el("th", null, [el("span", { kelas: "sr-only", teks: "Aksi" })])])]),
+        tb
+      ]));
+    });
+  }
+  /* ============================================================
+     Modul Monev anggaran
+     Mengimpor Laporan Fa Detail, memeriksanya, lalu menerbitkannya ke Apps Script.
+     Halaman realisasi/ membaca data terbitan dari sana, jadi tidak perlu mengunggah berkas ke GitHub.
+     ============================================================ */
+  var KUNCI_PRATINJAU_REAL = "bagumdki-realisasi-pratinjau";
+  var monev = {
+    dimuat: false, memuat: false,
+    tayang: null, diperbarui: "", penyunting: "",   // data yang sedang tayang
+    siap: null, namaBerkas: "",                      // data hasil impor yang menunggu diterbitkan
+    setuju: false, catatan: "", riwayat: null, sibuk: false, galat: ""
+  };
+  var BULAN_ID = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+  var pustakaSiap = null;
+
+  function salin(o) { return JSON.parse(JSON.stringify(o)); }
+  function rp(n) { return "Rp" + Math.round(Number(n) || 0).toLocaleString("id-ID"); }
+  function persenTeks(a, b) { return b > 0 ? (a / b * 100).toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "%" : "0%"; }
+  function periodeTeks(m) { return m && m.bulan ? BULAN_ID[m.bulan - 1] + (m.tahun ? " " + m.tahun : "") : "tidak diketahui"; }
+  function muatSkrip(src) {
+    return new Promise(function (ok, gagal) {
+      var s = el("script", { src: src });
+      s.onload = ok; s.onerror = function () { gagal(new Error("Gagal memuat " + src)); };
+      document.head.appendChild(s);
+    });
+  }
+  function siapkanPustaka() {
+    if (!pustakaSiap) {
+      pustakaSiap = Promise.all([
+        window.PembacaFa ? 1 : muatSkrip("../realisasi/pembaca-fa.js"),
+        window.XLSX ? 1 : muatSkrip("../realisasi/pustaka/xlsx.full.min.js")
+      ]).catch(function (e) { pustakaSiap = null; throw e; });
+    }
+    return pustakaSiap;
+  }
+
+  $("modul").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-modul]");
+    if (b) pilihModul(b.getAttribute("data-modul"));
+  });
+  function pilihModul(m) {
+    var monevAktif = m === "monev", tahunAktif = m === "tahun", fiturLayar = m === "fitur", berandaAktif = !monevAktif && !tahunAktif && !fiturLayar;
+    $("layarSunting").hidden = !berandaAktif; $("tabBaris").hidden = !berandaAktif;
+    $("layarMonev").hidden = !monevAktif; $("layarTahun").hidden = !tahunAktif; $("layarFitur").hidden = !fiturLayar;
+    $("tombolFitur").setAttribute("aria-pressed", String(fiturLayar));
+    if (fiturLayar) gambarFitur();
+    ["status", "tombolPratinjau", "tombolTerbit"].forEach(function (id) { $(id).hidden = !berandaAktif; });
+    [].forEach.call($("modul").querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-modul") === m)); });
+    if (monevAktif && !monev.dimuat && !monev.memuat) muatMonev();
+    else if (monevAktif && monev.dimuat) gambarMonev();   // saklar fitur bisa berubah sejak terakhir digambar
+    if (tahunAktif && !tahunBaru.memuat) muatTahunBaru();
+  }
+
+  function muatMonev() {
+    monev.memuat = true; monev.galat = "";
+    gambarMonev();
+    Promise.all([kirim({ aksi: "cekRealisasi" }), kirim({ aksi: "riwayatRealisasi" })]).then(function (h) {
+      monev.memuat = false;
+      if (!h[0].ok) { monev.galat = h[0].pesan || "Data realisasi gagal dimuat."; gambarMonev(); return; }
+      monev.dimuat = true;
+      monev.tayang = h[0].data; monev.diperbarui = h[0].diperbarui || ""; monev.penyunting = h[0].penyunting || "";
+      monev.riwayat = h[1].ok ? h[1].riwayat : [];
+      gambarMonev();
+    });
+  }
+
+  /* Konfigurasi dasar (pemetaan unit dan jenis, target, preset): dari data yang tayang di Apps Script;
+     bila belum ada, dari data tertanam di halaman realisasi/; bila itu gagal, dari bawaan pembaca. */
+  function konfigDasar() {
+    if (monev.tayang && monev.tayang.konfig) return Promise.resolve(salin(monev.tayang.konfig));
+    return fetch("../realisasi/index.html").then(function (r) { return r.text(); }).then(function (h) {
+      var m = h.match(/<script id="dataTertanam" type="application\/json">([\s\S]*?)<\/script>/);
+      if (!m) throw new Error("tidak ada data tertanam");
+      return JSON.parse(m[1].replace(/\\u003c/g, "<")).konfig;
+    }).catch(function () { return salin(window.PembacaFa.KONFIG_BAWAAN); });
+  }
+
+  function bacaBerkas(file) {
+    if (!file) return;
+    monev.sibuk = true; monev.galat = ""; gambarMonev();
+    var selesai = function (galat) { monev.sibuk = false; if (galat) monev.galat = galat; gambarMonev(); };
+    siapkanPustaka().then(function () {
+      return new Promise(function (ok, gagal) {
+        var pembaca = new FileReader();
+        pembaca.onerror = function () { gagal(new Error("Berkas tidak dapat dibaca.")); };
+        pembaca.onload = function (e) { ok(e.target.result); };
+        pembaca.readAsArrayBuffer(file);
+      });
+    }).then(function (buf) {
+      var wb = window.XLSX.read(new Uint8Array(buf), { type: "array" });
+      var ws = wb.Sheets[wb.SheetNames[0]];
+      var jangkauan = window.XLSX.utils.decode_range(ws["!ref"]);
+      jangkauan.s.c = 0; jangkauan.s.r = 0;
+      var grid = window.XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null, blankrows: true, range: jangkauan });
+      var mentah = window.PembacaFa.bacaLaporanFa(grid);
+      return konfigDasar().then(function (konfig) {
+        var bulan = mentah.bulan;
+        if (!bulan) { bulan = new Date().getMonth() + 1; mentah.catatan.push("Periode tidak terbaca dari laporan, dipakai bulan berjalan. Periksa pilihan Periode di bawah."); }
+        monev.siap = { mentah: mentah, bulan: bulan, tanggal: new Date().toISOString(), konfig: konfig };
+        monev.namaBerkas = file.name; monev.setuju = false; monev.catatan = "";
+        selesai();
+      });
+    }).catch(function (e) { selesai(e.message || "Berkas gagal diproses."); });
+  }
+
+  /* Hal yang masih menghalangi penerbitan. */
+  function kendala() {
+    var s = monev.siap, g = [];
+    if (!s) return g;
+    var peta = pemetaanBelum();
+    if (peta.ro.length) g.push(peta.ro.length + " rincian output belum dipetakan ke unit pengampu.");
+    if (peta.akun.length) g.push(peta.akun.length + " akun belum dipetakan ke jenis belanja.");
+    if (s.mentah.cocok === false && !monev.setuju) g.push("Total hasil pembacaan tidak sama dengan baris JUMLAH SELURUHNYA pada laporan. Periksa selisihnya, atau centang bahwa selisih dapat diterima.");
+    return g;
+  }
+  function pemetaanBelum() {
+    var s = monev.siap, ro = {}, akun = {};
+    s.mentah.item.forEach(function (x) {
+      if (x.kodeRo && !s.konfig.unit[x.kodeRo]) ro[x.kodeRo] = x.namaRo;
+      if (x.kodeAkun && !s.konfig.jenis[x.kodeAkun]) akun[x.kodeAkun] = x.namaAkun;
+    });
+    return { ro: Object.keys(ro), akun: Object.keys(akun) };
+  }
+
+  function kotakFakta(pasang) {
+    return el("div", { kelas: "fakta" }, pasang.map(function (p) {
+      return el("div", null, [el("small", { teks: p[0] }), el("b", { teks: p[1] })]);
+    }));
+  }
+
+  /* Menggambar ulang panel sambil menjaga posisi gulir dan fokus, supaya memilih unit tidak melompatkan halaman. */
+  function gambarMonev() {
+    var y = window.scrollY, a = document.activeElement;
+    var penanda = a && $("panelMonev").contains(a) ? (a.id ? "#" + a.id : a.getAttribute("aria-label") ? '[aria-label="' + a.getAttribute("aria-label") + '"]' : "") : "";
+    gambarIsiMonev();
+    window.scrollTo(0, y);
+    if (penanda) { var n = $("panelMonev").querySelector(penanda); if (n) n.focus({ preventScroll: true }); }
+  }
+  function gambarIsiMonev() {
+    var p = $("panelMonev");
+    p.textContent = "";
+    p.appendChild(judulBagian("Monev anggaran"));
+    p.appendChild(el("p", { kelas: "petunjuk", teks: "Impor Laporan Ketersediaan Dana Detail (Fa) 16 Segmen dari OMSPAN atau SAKTI, periksa hasilnya, lalu terbitkan. Halaman Monitoring Realisasi Anggaran memakai data baru dalam satu menit, tanpa mengunggah berkas ke GitHub." }));
+    if (monev.galat) p.appendChild(el("p", { kelas: "pesan galat", role: "alert", teks: monev.galat, style: "margin-bottom:14px" }));
+    if (monev.memuat) { p.appendChild(el("p", { kelas: "petunjuk", teks: "Memuat data yang sedang tayang..." })); return; }
+    if (!monev.dimuat) { p.appendChild(el("button", { type: "button", kelas: "tombol", teks: "Coba muat lagi", onclick: muatMonev })); return; }
+
+    /* 1. Data yang tayang */
+    var t = monev.tayang;
+    var tayang = el("div", { kelas: "kotak", style: "margin-bottom:16px" }, [el("h3", { kelas: "sub", teks: "Data yang sedang tayang" })]);
+    if (t) {
+      var tot = t.mentah.total;
+      tayang.appendChild(kotakFakta([
+        ["Periode", periodeTeks(t.mentah)], ["Pagu", rp(tot.pagu)], ["Realisasi", rp(tot.sd)],
+        ["Penyerapan", persenTeks(tot.sd, tot.pagu)], ["Diterbitkan", waktuBaca(monev.diperbarui) + (monev.penyunting ? " oleh " + monev.penyunting : "")]
+      ]));
+      tayang.appendChild(el("div", { kelas: "bagian-judul", style: "margin:12px 0 0" }, [
+        el("button", { type: "button", kelas: "tombol kecil", teks: "Unduh data (.json)", onclick: function () {
+          var a = el("a", { href: URL.createObjectURL(new Blob([JSON.stringify(t)], { type: "application/json" })), download: "data-realisasi-" + new Date().toISOString().slice(0, 10) + ".json" });
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+        } }),
+        el("button", { type: "button", kelas: "tombol kecil", teks: "Unduh ringkasan (.xlsx)", onclick: function () { unduhRingkasan(t); } }),
+        el("a", { kelas: "tombol kecil", href: "../realisasi/", target: "_blank", rel: "noopener", teks: "Buka halaman Monitoring" })
+      ]));
+    } else {
+      tayang.appendChild(el("p", { kelas: "petunjuk", style: "margin:0", teks: "Belum ada data yang diterbitkan lewat dasbor. Halaman Monitoring masih memakai data yang tertanam di berkasnya. Impor laporan di bawah, lalu terbitkan untuk memulai." }));
+    }
+    p.appendChild(tayang);
+    var tekPeng = t ? teksPengingat(t) : "";
+    if (tekPeng) p.insertBefore(el("p", { kelas: "pesan galat", role: "status", style: "margin-bottom:14px", teks: tekPeng }), tayang);
+    if (fiturAktif("tup")) p.appendChild(kotakTup());
+    if (t && fiturAktif("tren")) { p.appendChild(kotakTren(t)); }
+    if (fiturAktif("target")) p.appendChild(kotakTarget());
+
+    /* 2. Impor */
+    var masukan = el("input", { type: "file", id: "berkasFa", accept: ".xlsx,.xls,.xlsm", kelas: "sr-only" });
+    masukan.addEventListener("change", function () { bacaBerkas(masukan.files[0]); });
+    var zona = el("label", { kelas: "zona-impor", "for": "berkasFa" }, [
+      el("b", { teks: monev.sibuk ? "Membaca berkas..." : "Pilih berkas Laporan Fa (.xlsx)" }),
+      el("span", { teks: "atau seret berkasnya ke kotak ini" })
+    ]);
+    ["dragover", "dragenter"].forEach(function (n) { zona.addEventListener(n, function (e) { e.preventDefault(); zona.classList.add("aktif"); }); });
+    ["dragleave", "drop"].forEach(function (n) { zona.addEventListener(n, function (e) { e.preventDefault(); zona.classList.remove("aktif"); }); });
+    zona.addEventListener("drop", function (e) { if (e.dataTransfer.files[0]) bacaBerkas(e.dataTransfer.files[0]); });
+    p.appendChild(el("div", { kelas: "kotak", style: "margin-bottom:16px" }, [el("h3", { kelas: "sub", teks: "Impor laporan" }), zona, masukan]));
+
+    if (monev.siap) gambarSiap(p);
+
+    /* 6. Riwayat */
+    gambarRiwayatMonev(p);
+  }
+
+  /* ---------- Pengajuan TUP dari prognosa unit ----------
+     Unit mengisi outstanding dan prognosa kegiatan di prognosa/ dengan kunci bersama. Di sini admin mengatur pengisian,
+     melihat status tiap unit, dan menghitung usulan TUP: kebutuhan kas (outstanding + prognosa yang dibayar lewat UP/TUP)
+     dikurangi saldo UP yang tersedia. Prognosa yang dibayar LS mengurangi sisa pagu tetapi tidak menambah kebutuhan kas. */
+  var tup = { dimuat: false, memuat: false, data: null, galat: "", sibuk: false, buka: {}, bayar: {} };
+  function muatTup() {
+    tup.memuat = true; tup.galat = "";
+    kirim({ aksi: "prognosaBaca" }).then(function (h) {
+      tup.memuat = false;
+      if (!h.ok) tup.galat = h.pesan || "Data prognosa gagal dimuat.";
+      else { tup.data = h; tup.dimuat = true; }
+      gambarMonev();
+    });
+  }
+  // Rekap per unit: sisa pagu dari data realisasi, outstanding dan prognosa dari isian unit.
+  function rekapTup() {
+    var d = tup.data, isian = {};
+    (d.isian || []).forEach(function (x) { isian[x.unit] = x; });
+    var total = { sisa: 0, out: 0, up: 0, ls: 0 };
+    var baris = (d.pagu.unit || []).map(function (u) {
+      var r = { unit: u.nama, isi: isian[u.nama] || null, sisa: 0, out: 0, up: 0, ls: 0 };
+      u.jenis.forEach(function (j) { r.sisa += j.sisa; });
+      var data = r.isi && r.isi.data;
+      if (data) {
+        (data.outstanding || []).forEach(function (x) { r.out += Number(x.nominal) || 0; });
+        (data.prognosa || []).forEach(function (x) { r[x.bayar === "ls" ? "ls" : "up"] += Number(x.biaya) || 0; });
+      }
+      ["sisa", "out", "up", "ls"].forEach(function (k) { total[k] += r[k]; });
+      return r;
+    });
+    var kebutuhan = total.out + total.up, saldo = Number(d.aturan.saldoUp) || 0;
+    return { baris: baris, total: total, kebutuhan: kebutuhan, usulan: Math.max(0, kebutuhan - saldo) };
+  }
+  function kotakTup() {
+    var k = el("div", { kelas: "kotak tup", style: "margin-bottom:16px" }, [el("h3", { kelas: "sub", teks: "Pengajuan TUP dari prognosa unit" })]);
+    if (!tup.dimuat && !tup.memuat && !tup.galat) setTimeout(muatTup, 0);
+    if (tup.galat) {
+      k.appendChild(el("p", { kelas: "pesan galat", role: "alert", teks: tup.galat + (/aksi tidak dikenal/i.test(tup.galat) ? " Apps Script yang tayang belum memuat fitur prognosa. Perbarui deployment-nya dulu." : "") }));
+      k.appendChild(el("button", { type: "button", kelas: "tombol kecil", style: "margin-top:10px", teks: "Coba muat lagi", onclick: function () { tup.galat = ""; muatTup(); gambarMonev(); } }));
+      return k;
+    }
+    if (!tup.dimuat) { k.appendChild(el("p", { kelas: "petunjuk", style: "margin:0", teks: "Memuat prognosa unit..." })); return k; }
+    var d = tup.data, a = d.aturan;
+    k.appendChild(el("p", { kelas: "petunjuk", teks: "Unit mengisi tagihan outstanding dan prognosa kegiatan di halaman Prognosa dengan kunci prognosa bersama. Usulan TUP = outstanding + prognosa yang dibayar lewat UP/TUP − saldo UP tersedia. Sisa pagu memakai data realisasi " + periodeTeks(d.pagu.periode || {}) + "." }));
+
+    /* Pengaturan pengisian */
+    var terbuka = el("input", { type: "checkbox", id: "tupTerbuka" }); terbuka.checked = a.terbuka;
+    var batas = el("input", { type: "date", id: "tupBatas" }); batas.value = a.batas || "";
+    var sampai = el("input", { type: "date", id: "tupSampai" }); sampai.value = a.sampai || "";
+    var saldo = el("input", { type: "number", id: "tupSaldo", min: "0", step: "1" }); saldo.value = a.saldoUp || "";
+    var judul = el("input", { type: "text", id: "tupJudul", maxlength: "120" }); judul.value = a.judul || "";
+    var kunciBaru = el("input", { type: "password", id: "tupKunci", autocomplete: "new-password", placeholder: "Minimal 10 karakter" });
+    var simpanAturan = function (tambahan) {
+      if (tup.sibuk) return;
+      var isi = { aksi: "prognosaAtur", aturan: { terbuka: terbuka.checked, batas: batas.value, sampai: sampai.value, saldoUp: Number(saldo.value) || 0, judul: judul.value } };
+      Object.keys(tambahan || {}).forEach(function (x) { isi[x] = tambahan[x]; });
+      tup.sibuk = true;
+      kirim(isi).then(function (h) {
+        tup.sibuk = false;
+        if (!h.ok) { kabar(h.pesan || "Pengaturan gagal disimpan.", true); return; }
+        tup.data = h; kabar(isi.kunciBaru ? "Kunci prognosa diganti. Bagikan kunci baru ke unit." : isi.bukaUnit ? "Isian " + isi.bukaUnit + " dibuka kembali." : "Pengaturan prognosa tersimpan.");
+        gambarMonev();
+      });
+    };
+    k.appendChild(el("div", { kelas: "kisi", style: "margin-bottom:12px" }, [
+      el("div", { kelas: "penuh" }, [el("label", { kelas: "centang" }, [terbuka, "Pengisian prognosa terbuka untuk unit"])]),
+      el("label", { kelas: "kolom" }, ["Batas pengisian", el("small", { teks: "Kosong berarti tanpa batas." }), batas]),
+      el("label", { kelas: "kolom" }, ["Kegiatan dihitung sampai", el("small", { teks: "Tanggal rencana kegiatan paling lambat." }), sampai]),
+      el("label", { kelas: "kolom" }, ["Saldo UP tersedia (Rp)", el("small", { teks: "Mengurangi kebutuhan kas menjadi usulan TUP." }), saldo]),
+      el("label", { kelas: "kolom" }, ["Judul halaman", el("small", { teks: "Tampil di halaman Prognosa." }), judul])
+    ]));
+    k.appendChild(el("div", { kelas: "bagian-judul", style: "margin:0 0 16px" }, [
+      el("button", { type: "button", kelas: "tombol utama kecil", teks: tup.sibuk ? "Menyimpan..." : "Simpan pengaturan", onclick: function () {
+        if (sampai.value && batas.value && batas.value > sampai.value) { kabar("Batas pengisian tidak boleh setelah tanggal batas kegiatan.", true); return; }
+        simpanAturan();
+      } }),
+      el("a", { kelas: "tombol kecil", href: "../prognosa/", target: "_blank", rel: "noopener", teks: "Buka halaman Prognosa" })
+    ]));
+    k.appendChild(el("div", { kelas: "kisi", style: "margin-bottom:16px" }, [
+      el("label", { kelas: "kolom" }, ["Kunci prognosa bersama", el("small", { teks: d.kunciDisetel ? "Sudah disetel. Isi untuk mengganti; kunci lama langsung tidak berlaku." : "Belum disetel. Unit belum bisa masuk sebelum kunci dibuat." }), kunciBaru]),
+      el("div", { style: "align-self:end" }, [el("button", { type: "button", kelas: "tombol kecil", teks: d.kunciDisetel ? "Ganti kunci" : "Setel kunci", onclick: function () {
+        if (kunciBaru.value.length < 10) { kabar("Kunci prognosa minimal 10 karakter.", true); kunciBaru.focus(); return; }
+        simpanAturan({ kunciBaru: kunciBaru.value });
+      } })])
+    ]));
+
+    /* Rekap per unit */
+    var r = rekapTup();
+    k.appendChild(kotakFakta([
+      ["Unit terkirim", r.baris.filter(function (b) { return b.isi && b.isi.status === "terkirim"; }).length + " dari " + r.baris.length],
+      ["Outstanding", rp(r.total.out)], ["Prognosa UP/TUP", rp(r.total.up)], ["Kebutuhan kas", rp(r.kebutuhan)],
+      ["Saldo UP", rp(a.saldoUp)], ["Usulan TUP", rp(r.usulan)]
+    ]));
+    var tb = el("tbody");
+    r.baris.forEach(function (b) {
+      var akhir = b.sisa - b.out - b.up - b.ls, st = b.isi ? b.isi.status : "";
+      tb.appendChild(el("tr", null, [
+        el("td", { teks: b.unit }),
+        el("td", null, [el("b", { teks: st === "terkirim" ? "Terkirim" : st === "draf" ? "Draf" : "Belum diisi" }),
+          b.isi ? el("div", { kelas: "petunjuk", style: "margin:0;font-size:12px", teks: (b.isi.pengisi ? b.isi.pengisi + ", " : "") + waktuBaca(b.isi.diperbarui) }) : null]),
+        el("td", { kelas: "angka", teks: rp(b.sisa) }), el("td", { kelas: "angka", teks: rp(b.out) }),
+        el("td", { kelas: "angka", teks: rp(b.up) }), el("td", { kelas: "angka", teks: rp(b.ls) }),
+        el("td", { kelas: "angka", style: akhir < 0 ? "color:var(--merah);font-weight:700" : "", teks: rp(akhir) }),
+        el("td", null, [st === "terkirim" ? el("button", { type: "button", kelas: "tombol kecil", "aria-label": "Buka kunci isian " + b.unit, teks: "Buka kunci", onclick: function () {
+          if (confirm("Buka kunci isian " + b.unit + "? Unit bisa mengubah lalu mengirim ulang.")) simpanAturan({ bukaUnit: b.unit });
+        } }) : null])
+      ]));
+    });
+    var t = r.total;
+    k.appendChild(el("div", { style: "overflow-x:auto;margin-top:12px" }, [el("table", { kelas: "riwayat" }, [
+      el("thead", null, [el("tr", null, ["Unit", "Status", "Sisa pagu", "Outstanding", "Prognosa UP/TUP", "Prognosa LS", "Sisa akhir", ""].map(function (h, i) { return el("th", { scope: "col", kelas: i >= 2 && i <= 6 ? "angka" : "", teks: h }); }))]),
+      tb,
+      el("tfoot", null, [el("tr", null, [el("th", { scope: "row", teks: "Jumlah" }), el("td"), el("td", { kelas: "angka", teks: rp(t.sisa) }), el("td", { kelas: "angka", teks: rp(t.out) }),
+        el("td", { kelas: "angka", teks: rp(t.up) }), el("td", { kelas: "angka", teks: rp(t.ls) }), el("td", { kelas: "angka", teks: rp(t.sisa - t.out - t.up - t.ls) }), el("td")])])
+    ])]));
+    /* Rincian isian per unit: hasil akhir yang diajukan unit, dan tempat bendahara menetapkan cara bayar. */
+    var adaIsian = r.baris.filter(function (b) { return b.isi && b.isi.data; });
+    k.appendChild(el("h4", { kelas: "sub-tup", teks: "Rincian isian per unit" }));
+    k.appendChild(el("p", { kelas: "petunjuk", teks: "Prognosa yang diajukan unit. Cara bayar tiap kegiatan ditetapkan bendahara setelah unit mengirim isiannya; bawaannya UP/TUP." }));
+    if (!adaIsian.length) k.appendChild(el("p", { kelas: "kosong", teks: "Belum ada unit yang menyimpan atau mengirim isian." }));
+    adaIsian.forEach(function (b) { k.appendChild(rincianUnit(b)); });
+    bagianKesesuaian(k, r);
+    k.appendChild(el("div", { kelas: "bagian-judul", style: "margin:12px 0 0" }, [
+      el("button", { type: "button", kelas: "tombol kecil", teks: "Unduh rekap TUP (.xlsx)", onclick: unduhTup }),
+      el("button", { type: "button", kelas: "tombol kecil", teks: "Muat ulang prognosa", onclick: function () { tup.dimuat = false; muatTup(); gambarMonev(); } })
+    ]));
+    return k;
+  }
+  function tanggalPendek(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+    return m ? Number(m[3]) + " " + BULAN_ID[Number(m[2]) - 1].slice(0, 3) + " " + m[1] : "";
+  }
+  // Satu unit dalam bentuk <details>. Keadaan terbuka dan pilihan cara bayar yang belum disimpan disimpan di `tup`,
+  // supaya tidak hilang saat panel Monev digambar ulang.
+  function rincianUnit(b) {
+    var d = b.isi.data, terkirim = b.isi.status === "terkirim", unit = b.unit;
+    var asal = (d.prognosa || []).map(function (x) { return x.bayar === "ls" ? "ls" : "up"; });
+    var pilih = tup.bayar[unit] || asal;
+    var berubah = pilih.some(function (v, i) { return v !== asal[i]; });
+    var jumlahKeg = (d.prognosa || []).length, jumlahOut = (d.outstanding || []).length;
+    var det = el("details", { kelas: "rincian-tup" });
+    if (tup.buka[unit]) det.setAttribute("open", "");
+    det.addEventListener("toggle", function () { tup.buka[unit] = det.open; });
+    det.appendChild(el("summary", null, [el("b", { teks: unit }), " · " + (terkirim ? "Terkirim" : "Draf") + " · " + jumlahOut + " outstanding, " + jumlahKeg + " kegiatan · " + rp(b.out + b.up + b.ls)]));
+    var isi = el("div", { kelas: "rincian-isi" });
+    isi.appendChild(el("p", { kelas: "petunjuk", style: "margin:0 0 10px", teks: (terkirim ? "Dikirim" : "Disimpan sebagai draf") + (b.isi.pengisi ? " oleh " + b.isi.pengisi : "") + ", " + waktuBaca(b.isi.diperbarui) + "." }));
+    if (d.catatan) isi.appendChild(el("p", { kelas: "pesan info", style: "margin:0 0 12px", teks: "Catatan unit: " + d.catatan }));
+
+    if (jumlahOut) {
+      var tbO = el("tbody");
+      d.outstanding.forEach(function (x) { tbO.appendChild(el("tr", null, [el("td", { teks: x.uraian }), el("td", { teks: x.jenis }), el("td", { kelas: "angka", teks: rp(x.nominal) })])); });
+      isi.appendChild(el("div", { style: "overflow-x:auto;margin-bottom:14px" }, [el("table", { kelas: "riwayat" }, [
+        el("caption", { teks: "Tagihan outstanding" }),
+        el("thead", null, [el("tr", null, [el("th", { scope: "col", teks: "Uraian" }), el("th", { scope: "col", teks: "Jenis belanja" }), el("th", { scope: "col", kelas: "angka", teks: "Nominal" })])]),
+        tbO,
+        el("tfoot", null, [el("tr", null, [el("th", { scope: "row", colspan: "2", teks: "Jumlah" }), el("td", { kelas: "angka", teks: rp(b.out) })])])
+      ])]));
+    }
+
+    if (jumlahKeg) {
+      // Ditampilkan menurut rencana tanggal, tetapi pilihan cara bayar tetap mengikuti urutan asli kegiatan.
+      var urut = d.prognosa.map(function (x, i) { return i; }).sort(function (i, j) { return String(d.prognosa[i].tanggal).localeCompare(String(d.prognosa[j].tanggal)) || i - j; });
+      var tbK = el("tbody");
+      urut.forEach(function (i) {
+        var x = d.prognosa[i];
+        var sel = el("select", { "aria-label": "Cara bayar " + x.kegiatan, disabled: !terkirim });
+        [["up", "UP/TUP"], ["ls", "LS"]].forEach(function (o) { sel.appendChild(el("option", { value: o[0], teks: o[1] })); });
+        sel.value = pilih[i];
+        sel.addEventListener("change", function () { var a = (tup.bayar[unit] || asal).slice(); a[i] = sel.value; tup.bayar[unit] = a; gambarMonev(); });
+        tbK.appendChild(el("tr", null, [
+          el("td", { style: "white-space:nowrap", teks: tanggalPendek(x.tanggal) }),
+          el("td", null, [el("b", { teks: x.kegiatan }), x.keterangan ? el("div", { kelas: "petunjuk", style: "margin:0;font-size:13px", teks: x.keterangan }) : null]),
+          el("td", { teks: x.jenis }), el("td", { teks: x.volume || "" }),
+          el("td", { kelas: "angka", teks: rp(x.biaya) }), el("td", null, [sel])
+        ]));
+      });
+      isi.appendChild(el("div", { style: "overflow-x:auto" }, [el("table", { kelas: "riwayat" }, [
+        el("caption", { teks: "Prognosa kegiatan" }),
+        el("thead", null, [el("tr", null, [["Tanggal", ""], ["Kegiatan", ""], ["Jenis belanja", ""], ["Volume", ""], ["Biaya", "angka"], ["Cara bayar", ""]].map(function (h) { return el("th", { scope: "col", kelas: h[1], teks: h[0] }); }))]),
+        tbK,
+        el("tfoot", null, [el("tr", null, [el("th", { scope: "row", colspan: "4", teks: "Jumlah" }), el("td", { kelas: "angka", teks: rp(b.up + b.ls) }), el("td")])])
+      ])]));
+      if (!terkirim) isi.appendChild(el("p", { kelas: "petunjuk", style: "margin:8px 0 0", teks: "Cara bayar bisa ditetapkan setelah unit mengirim isiannya." }));
+      else isi.appendChild(el("div", { kelas: "bagian-judul", style: "margin:10px 0 0" }, [
+        el("button", { type: "button", kelas: "tombol kecil" + (berubah ? " utama" : ""), teks: berubah ? "Simpan cara bayar" : "Cara bayar tersimpan", "aria-disabled": berubah ? null : "true", onclick: function () {
+          if (!berubah || tup.sibuk) return;
+          tup.sibuk = true;
+          kirim({ aksi: "prognosaBayar", unit: unit, bayar: pilih }).then(function (h) {
+            tup.sibuk = false;
+            if (!h.ok) { kabar(h.pesan || "Cara bayar gagal disimpan.", true); return; }
+            tup.data = h; delete tup.bayar[unit];
+            kabar("Cara bayar " + unit + " tersimpan.");
+            gambarMonev();
+          });
+        } }),
+        berubah ? el("button", { type: "button", kelas: "tombol kecil", teks: "Batalkan perubahan", onclick: function () { delete tup.bayar[unit]; gambarMonev(); } }) : null
+      ]));
+    } else isi.appendChild(el("p", { kelas: "petunjuk", style: "margin:0", teks: "Tidak ada prognosa kegiatan." }));
+    det.appendChild(isi);
+    return det;
+  }
+
+  /* Penetapan prognosa dan kesesuaian terhadap realisasi. Penetapan membekukan isian terkirim beserta titik awal realisasinya;
+     kesesuaian dihitung server per unit dan jenis belanja setiap kali data realisasi bulan berikutnya diterbitkan. */
+  var NAMA_STATUS = { rencana: "Belum dilaksanakan", terlaksana: "Terlaksana", bergeser: "Bergeser", batal: "Batal" };
+  function persenKes(v) { return v == null ? "–" : v.toLocaleString("id-ID", { maximumFractionDigits: 1 }) + "%"; }
+  function kelasKes(v) { return v == null ? "" : v >= 90 && v <= 110 ? "color:var(--hijau);font-weight:700" : "color:var(--merah);font-weight:700"; }
+  function bagianKesesuaian(k, r) {
+    var d = tup.data, kes = d.kesesuaian, terkirim = r.baris.filter(function (b) { return b.isi && b.isi.status === "terkirim"; }).length;
+    k.appendChild(el("h4", { kelas: "sub-tup", teks: "Penetapan dan kesesuaian terhadap realisasi" }));
+    k.appendChild(el("p", { kelas: "petunjuk", teks: "Tetapkan prognosa setelah unit mengirim isiannya. Isian terkirim dibekukan bersama realisasi saat ini sebagai titik awal, lalu dibandingkan dengan realisasi setiap kali Laporan Fa bulan berikutnya diterbitkan. Ringkasan per unit tampil di tab Prognosa pada halaman Monitoring Realisasi Anggaran, tanpa nama kegiatan." }));
+    var tetapkan = function () {
+      if (!terkirim) { kabar("Belum ada unit yang mengirim isian.", true); return; }
+      var belum = r.baris.length - terkirim;
+      if (!confirm("Tetapkan prognosa dari " + terkirim + " unit yang sudah mengirim?" + (belum ? " " + belum + " unit lain belum ikut." : "") +
+        " Realisasi " + periodeTeks(d.pagu.periode || {}) + " menjadi titik awal." + (kes ? " Penetapan sebelumnya tetap tersimpan sebagai riwayat." : ""))) return;
+      if (tup.sibuk) return;
+      tup.sibuk = true;
+      kirim({ aksi: "prognosaTetapkan" }).then(function (h) {
+        tup.sibuk = false;
+        if (!h.ok) { kabar(h.pesan || "Prognosa gagal ditetapkan.", true); return; }
+        tup.data = h; kabar("Prognosa ditetapkan."); gambarMonev();
+      });
+    };
+    if (!kes) {
+      k.appendChild(el("div", { kelas: "bagian-judul", style: "margin:0 0 8px" }, [
+        el("button", { type: "button", kelas: "tombol utama kecil", teks: "Tetapkan prognosa", onclick: tetapkan }),
+        el("span", { kelas: "petunjuk", style: "margin:0", teks: terkirim + " dari " + r.baris.length + " unit sudah mengirim." })
+      ]));
+      return;
+    }
+    var awal = periodeTeks(kes.periodeAwal || {}), kini = periodeTeks(kes.periodeKini || {});
+    k.appendChild(kotakFakta([
+      ["Ditetapkan", waktuBaca(kes.ditetapkan)], ["Titik awal", awal], ["Data realisasi", kini],
+      ["Target s.d. " + kini, kes.berjalan ? rp(kes.total.target) : "–"], ["Realisasi tambahan", rp(kes.total.realisasi)], ["Kesesuaian", persenKes(kes.total.kesesuaian)]
+    ]));
+    if (!kes.berjalan) k.appendChild(el("p", { kelas: "pesan info", style: "margin:12px 0 0", teks: "Data realisasi masih periode titik awal (" + awal + "). Kesesuaian dihitung setelah Laporan Fa bulan berikutnya diterbitkan." }));
+    var tb = el("tbody");
+    kes.unit.forEach(function (u) {
+      var j = u.jumlah;
+      tb.appendChild(el("tr", null, [
+        el("td", { teks: u.nama }), el("td", { kelas: "angka", teks: rp(u.total) }), el("td", { kelas: "angka", teks: kes.berjalan ? rp(u.target) : "–" }),
+        el("td", { kelas: "angka", teks: rp(u.realisasi) }), el("td", { kelas: "angka", style: kelasKes(u.kesesuaian), teks: persenKes(u.kesesuaian) }),
+        el("td", { teks: j.terlaksana + " terlaksana, " + j.bergeser + " bergeser, " + j.batal + " batal dari " + j.n })
+      ]));
+    });
+    k.appendChild(el("div", { style: "overflow-x:auto;margin-top:12px" }, [el("table", { kelas: "riwayat" }, [
+      el("thead", null, [el("tr", null, [["Unit", ""], ["Prognosa", "angka"], ["Target s.d. " + kini, "angka"], ["Realisasi tambahan", "angka"], ["Kesesuaian", "angka"], ["Pelaksanaan kegiatan", ""]].map(function (h) { return el("th", { scope: "col", kelas: h[1], teks: h[0] }); }))]),
+      tb
+    ])]));
+    k.appendChild(el("p", { kelas: "petunjuk", style: "margin:8px 0 12px;font-size:13px", teks: "Kesesuaian = realisasi tambahan sejak titik awal ÷ target s.d. akhir bulan data. 90 sampai 110 persen dianggap sesuai. Realisasi tambahan mencakup semua belanja unit pada jenis belanja itu, termasuk yang tidak masuk prognosa." }));
+    kes.unit.forEach(function (u) {
+      var det = el("details", { kelas: "rincian-tup" }), kunci = "kes|" + u.nama;
+      if (tup.buka[kunci]) det.setAttribute("open", "");
+      det.addEventListener("toggle", function () { tup.buka[kunci] = det.open; });
+      det.appendChild(el("summary", null, [el("b", { teks: u.nama }), " · pelaksanaan " + u.jumlah.n + " kegiatan"]));
+      var tbK = el("tbody");
+      (u.kegiatan || []).slice().sort(function (a, b) { return String(a.tanggal).localeCompare(String(b.tanggal)); }).forEach(function (x) {
+        var ket = x.status === "terlaksana" ? (x.tanggalStatus ? tanggalPendek(x.tanggalStatus) + ", " : "") + rp(x.nominal)
+          : x.status === "bergeser" ? "ke " + tanggalPendek(x.tanggalStatus) : "";
+        tbK.appendChild(el("tr", null, [
+          el("td", { style: "white-space:nowrap", teks: tanggalPendek(x.tanggal) }), el("td", { teks: x.kegiatan }), el("td", { kelas: "angka", teks: rp(x.biaya) }),
+          el("td", { style: x.status === "batal" ? "color:var(--merah);font-weight:700" : x.status === "terlaksana" ? "color:var(--hijau);font-weight:700" : "", teks: NAMA_STATUS[x.status] || x.status }),
+          el("td", { teks: ket }), el("td", { teks: x.catatan || "" })
+        ]));
+      });
+      var jenis = el("tbody");
+      u.jenis.forEach(function (j) {
+        var v = j.target > 0 ? Math.round(j.realisasi / j.target * 1000) / 10 : null;
+        jenis.appendChild(el("tr", null, [el("td", { teks: j.nama }), el("td", { kelas: "angka", teks: rp(j.total) }), el("td", { kelas: "angka", teks: kes.berjalan ? rp(j.target) : "–" }),
+          el("td", { kelas: "angka", teks: rp(j.realisasi) }), el("td", { kelas: "angka", style: kelasKes(v), teks: persenKes(v) })]));
+      });
+      det.appendChild(el("div", { kelas: "rincian-isi" }, [
+        el("div", { style: "overflow-x:auto;margin-bottom:14px" }, [el("table", { kelas: "riwayat" }, [el("caption", { teks: "Per jenis belanja" }),
+          el("thead", null, [el("tr", null, [["Jenis belanja", ""], ["Prognosa", "angka"], ["Target", "angka"], ["Realisasi tambahan", "angka"], ["Kesesuaian", "angka"]].map(function (h) { return el("th", { scope: "col", kelas: h[1], teks: h[0] }); }))]), jenis])]),
+        el("div", { style: "overflow-x:auto" }, [el("table", { kelas: "riwayat" }, [el("caption", { teks: "Pelaksanaan kegiatan (diisi unit)" }),
+          el("thead", null, [el("tr", null, ["Rencana", "Kegiatan", "Biaya", "Status", "Pelaksanaan", "Catatan"].map(function (h, i) { return el("th", { scope: "col", kelas: i === 2 ? "angka" : "", teks: h }); }))]), tbK])])
+      ]));
+      k.appendChild(det);
+    });
+    k.appendChild(el("div", { kelas: "bagian-judul", style: "margin:12px 0 0" }, [
+      el("button", { type: "button", kelas: "tombol kecil", teks: "Tetapkan ulang", onclick: tetapkan }),
+      el("a", { kelas: "tombol kecil", href: "../realisasi/", target: "_blank", rel: "noopener", teks: "Buka halaman Monitoring" })
+    ]));
+  }
+
+  // Rekap untuk bahan rincian rencana penggunaan TUP: ringkasan per unit, daftar outstanding, dan daftar prognosa kegiatan.
+  function unduhTup() {
+    siapkanPustaka().then(function () {
+      var X = window.XLSX, r = rekapTup(), a = tup.data.aturan, wb = X.utils.book_new();
+      var ringkas = [["Unit", "Status", "Pengisi", "Sisa pagu", "Outstanding", "Prognosa UP/TUP", "Prognosa LS", "Sisa akhir"]];
+      r.baris.forEach(function (b) {
+        ringkas.push([b.unit, b.isi ? b.isi.status : "belum diisi", b.isi ? b.isi.pengisi : "", b.sisa, b.out, b.up, b.ls, b.sisa - b.out - b.up - b.ls]);
+      });
+      ringkas.push([], ["Kebutuhan kas (outstanding + prognosa UP/TUP)", "", "", r.kebutuhan], ["Saldo UP tersedia", "", "", Number(a.saldoUp) || 0], ["Usulan TUP", "", "", r.usulan],
+        ["Kegiatan dihitung sampai", "", "", a.sampai]);
+      var out = [["Unit", "Jenis belanja", "Uraian", "Nominal"]], prog = [["Unit", "Jenis belanja", "Kegiatan", "Rencana tanggal", "Volume", "Perkiraan biaya", "Cara bayar", "Keterangan"]];
+      r.baris.forEach(function (b) {
+        var d = b.isi && b.isi.data; if (!d) return;
+        (d.outstanding || []).forEach(function (x) { out.push([b.unit, x.jenis, x.uraian, Number(x.nominal) || 0]); });
+        (d.prognosa || []).forEach(function (x) { prog.push([b.unit, x.jenis, x.kegiatan, x.tanggal, x.volume, Number(x.biaya) || 0, x.bayar === "ls" ? "LS" : "UP/TUP", x.keterangan]); });
+      });
+      X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(ringkas), "Rekap unit");
+      X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(out), "Outstanding");
+      X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(prog), "Prognosa kegiatan");
+      X.writeFile(wb, "rekap-tup-" + new Date().toISOString().slice(0, 10) + ".xlsx");
+    }).catch(function (e) { kabar(e.message || "Rekap gagal dibuat.", true); });
+  }
+
+  function gambarSiap(p) {
+    var s = monev.siap, m = s.mentah, tot = m.total;
+
+    /* 3. Hasil pembacaan */
+    var hasil = el("div", { kelas: "kotak", style: "margin-bottom:16px" }, [el("h3", { kelas: "sub", teks: "Hasil pembacaan " + monev.namaBerkas })]);
+    var pilihBulan = el("select", { id: "periodeFa", "aria-label": "Periode" });
+    BULAN_ID.forEach(function (n, i) { pilihBulan.appendChild(el("option", { value: String(i + 1), teks: n })); });
+    pilihBulan.value = String(s.bulan);
+    pilihBulan.addEventListener("change", function () { s.bulan = Number(pilihBulan.value); m.bulan = s.bulan; gambarMonev(); });
+    var ro = {};
+    m.item.forEach(function (x) { ro[x.kodeRo] = 1; });
+    hasil.appendChild(kotakFakta([
+      ["Periode laporan", periodeTeks(m)], ["Jumlah item", m.item.length.toLocaleString("id-ID")], ["Rincian output", String(Object.keys(ro).length)],
+      ["Pagu", rp(tot.pagu)], ["Blokir", rp(tot.blokir)], ["Realisasi sampai bulan ini", rp(tot.sd)], ["Penyerapan", persenTeks(tot.sd, tot.pagu)]
+    ]));
+    hasil.appendChild(el("label", { kelas: "kolom", style: "max-width:240px;margin-top:12px" }, ["Periode yang ditampilkan", pilihBulan]));
+
+    /* rekonsiliasi */
+    if (m.kontrol) {
+      var cocok = m.cocok;
+      hasil.appendChild(el("p", { kelas: "pesan " + (cocok ? "baik" : "galat"), style: "margin-top:12px", role: cocok ? "status" : "alert", teks: cocok
+        ? "Rekonsiliasi cocok: total pagu dan realisasi sama dengan baris JUMLAH SELURUHNYA pada laporan."
+        : "Rekonsiliasi tidak cocok. Selisih pagu " + rp(m.selisih.pagu) + ", selisih realisasi " + rp(m.selisih.sd) + " terhadap baris JUMLAH SELURUHNYA." }));
+    } else {
+      hasil.appendChild(el("p", { kelas: "pesan info", style: "margin-top:12px", teks: "Baris JUMLAH SELURUHNYA tidak ditemukan, jadi hasil tidak bisa dicocokkan dengan total laporan." }));
+    }
+    if (m.cocok === false) {
+      var cb = el("input", { type: "checkbox", id: "setujuSelisih" });
+      cb.checked = monev.setuju;
+      cb.addEventListener("change", function () { monev.setuju = cb.checked; gambarMonev(); });
+      hasil.appendChild(el("label", { kelas: "centang", style: "margin-top:10px", "for": "setujuSelisih" }, [cb, "Selisih sudah saya periksa dan dapat diterima"]));
+    }
+    (m.catatan || []).forEach(function (c) { hasil.appendChild(el("p", { kelas: "pesan info", style: "margin-top:8px", teks: c })); });
+
+    /* perbandingan dengan data tayang */
+    var t = monev.tayang;
+    if (t) {
+      var lama = {}, baru = {};
+      t.mentah.item.forEach(function (x) { lama[x.kodeRo] = x.namaRo; });
+      m.item.forEach(function (x) { baru[x.kodeRo] = x.namaRo; });
+      var ro_baru = Object.keys(baru).filter(function (k) { return !(k in lama); });
+      var ro_hilang = Object.keys(lama).filter(function (k) { return !(k in baru); });
+      var dSd = tot.sd - t.mentah.total.sd, dPagu = tot.pagu - t.mentah.total.pagu;
+      var teksBanding = "Dibanding data yang tayang (" + periodeTeks(t.mentah) + "): realisasi " + (dSd >= 0 ? "naik " : "turun ") + rp(Math.abs(dSd)) +
+        ", pagu " + (dPagu === 0 ? "tidak berubah" : (dPagu > 0 ? "naik " : "turun ") + rp(Math.abs(dPagu))) + ".";
+      if (ro_baru.length) teksBanding += " Rincian output baru: " + ro_baru.join(", ") + ".";
+      if (ro_hilang.length) teksBanding += " Tidak lagi ada: " + ro_hilang.join(", ") + ".";
+      hasil.appendChild(el("p", { kelas: "petunjuk", style: "margin:12px 0 0", teks: teksBanding }));
+    }
+    p.appendChild(hasil);
+
+    /* 4. Pemetaan */
+    var belum = pemetaanBelum();
+    var pemetaan = el("details", { kelas: "kotak", style: "margin-bottom:16px" });
+    if (belum.ro.length || belum.akun.length || monev.petaBuka) pemetaan.setAttribute("open", "");
+    pemetaan.addEventListener("toggle", function () { monev.petaBuka = pemetaan.open; });
+    pemetaan.appendChild(el("summary", { kelas: "sub", teks: "Pemetaan unit dan jenis belanja" + (belum.ro.length + belum.akun.length ? " (ada yang belum dipetakan)" : "") }));
+    pemetaan.appendChild(el("p", { kelas: "petunjuk", style: "margin:8px 0 12px", teks: "Rincian output baru akibat revisi DIPA harus dipetakan ke unit pengampu, dan akun baru ke jenis belanja. Target penyerapan dan ambang tidak diubah di sini." }));
+    var unitPilihan = s.konfig.urutanUnit, jenisPilihan = s.konfig.urutanJenis;
+    function tabelPeta(judul, kodeNama, petaKonfig, pilihan, kolomKode) {
+      var tb = el("tbody");
+      Object.keys(kodeNama).sort(function (x, y) {
+        var bx = petaKonfig[x] ? 1 : 0, by = petaKonfig[y] ? 1 : 0;   // yang belum dipetakan tampil paling atas
+        return bx - by || (x < y ? -1 : x > y ? 1 : 0);
+      }).forEach(function (kode) {
+        var sel = el("select", { "aria-label": judul + " " + kode, style: "min-width:220px" }, [el("option", { value: "", teks: "Pilih..." })]);
+        pilihan.forEach(function (u) { sel.appendChild(el("option", { value: u, teks: u })); });
+        sel.value = petaKonfig[kode] || "";
+        if (!sel.value) sel.classList.add("salah");
+        sel.addEventListener("change", function () {
+          if (sel.value) petaKonfig[kode] = sel.value; else delete petaKonfig[kode];
+          gambarMonev();
+        });
+        tb.appendChild(el("tr", null, [el("td", { teks: kode }), el("td", { teks: kodeNama[kode] }), el("td", null, [sel])]));
+      });
+      return el("div", { style: "overflow-x:auto;margin-bottom:12px" }, [el("table", { kelas: "riwayat" }, [
+        el("thead", null, [el("tr", null, [el("th", { teks: kolomKode }), el("th", { teks: "Nama" }), el("th", { teks: judul })])]), tb])]);
+    }
+    var daftarRo = {}, daftarAkun = {};
+    m.item.forEach(function (x) { if (x.kodeRo) daftarRo[x.kodeRo] = x.namaRo; if (x.kodeAkun) daftarAkun[x.kodeAkun] = x.namaAkun; });
+    pemetaan.appendChild(tabelPeta("Unit pengampu", daftarRo, s.konfig.unit, unitPilihan, "Kode RO"));
+    pemetaan.appendChild(tabelPeta("Jenis belanja", daftarAkun, s.konfig.jenis, jenisPilihan, "Akun"));
+    p.appendChild(pemetaan);
+
+    /* 5. Terbitkan */
+    var halang = kendala();
+    var catatan = el("input", { type: "text", id: "catatanMonev", maxlength: "200", placeholder: "Misalnya: realisasi sampai 23 Oktober" });
+    catatan.value = monev.catatan;
+    catatan.addEventListener("input", function () { monev.catatan = catatan.value; });
+    var terbit = el("button", { type: "button", kelas: "tombol utama", id: "tombolTerbitMonev", teks: "Terbitkan data", disabled: halang.length > 0 || keadaan.uji });
+    terbit.addEventListener("click", terbitkanMonev);
+    var aksi = el("div", { kelas: "kotak", style: "margin-bottom:16px" }, [
+      el("h3", { kelas: "sub", teks: "Terbitkan" }),
+      halang.length ? el("div", { kelas: "pesan galat", style: "margin-bottom:12px" }, [el("strong", { teks: "Belum bisa diterbitkan:" }),
+        el("ul", { kelas: "daftar-galat" }, halang.map(function (g) { return el("li", { teks: g }); }))]) : null,
+      el("label", { kelas: "kolom", "for": "catatanMonev", style: "margin-bottom:12px" }, ["Catatan penerbitan (boleh dikosongkan)", catatan]),
+      el("div", { kelas: "bagian-judul", style: "margin:0" }, [
+        el("button", { type: "button", kelas: "tombol", teks: "Pratinjau di halaman Monitoring", onclick: function () {
+          simpanLokal(KUNCI_PRATINJAU_REAL, monev.siap);
+          window.open("../realisasi/?pratinjau=1", "pratinjau-realisasi");
+        } }),
+        terbit,
+        el("button", { type: "button", kelas: "tombol bahaya", teks: "Batalkan impor", onclick: function () {
+          if (!confirm("Buang hasil impor ini? Data yang tayang tidak berubah.")) return;
+          monev.siap = null; gambarMonev();
+        } })
+      ])
+    ]);
+    p.appendChild(aksi);
+  }
+
+  function terbitkanMonev() {
+    var s = monev.siap;
+    if (!s || kendala().length) return;
+    var tot = s.mentah.total;
+    if (!confirm("Terbitkan data " + periodeTeks(s.mentah) + "?\n\nPagu " + rp(tot.pagu) + "\nRealisasi " + rp(tot.sd) + " (" + persenTeks(tot.sd, tot.pagu) + ")\n\nHalaman Monitoring langsung memakai data ini.")) return;
+    var tombol = $("tombolTerbitMonev");
+    tombol.disabled = true; tombol.textContent = "Menerbitkan...";
+    s.tren = gabungTren(s);
+    kirim({ aksi: "simpanRealisasi", data: s, penyunting: keadaan.nama, catatan: monev.catatan, dasar: monev.diperbarui }).then(function (h) {
+      if (h.bentrok) {
+        alert(h.pesan);
+        monev.tayang = h.data; monev.diperbarui = h.diperbarui; gambarMonev();
+        return;
+      }
+      if (!h.ok) { tombol.disabled = false; tombol.textContent = "Terbitkan data"; kabar(h.pesan || "Gagal menerbitkan.", true); return; }
+      s.tanggal = h.diperbarui;
+      monev.tayang = s; monev.diperbarui = h.diperbarui; monev.penyunting = keadaan.nama;
+      monev.siap = null; monev.setuju = false; monev.catatan = "";
+      hapusLokal(KUNCI_PRATINJAU_REAL);
+      kabar("Terbit. Halaman Monitoring memakai data baru dalam satu menit.");
+      pasangPengingat(s); monev.konfigEdit = null;
+      kirim({ aksi: "riwayatRealisasi" }).then(function (r) { if (r.ok) monev.riwayat = r.riwayat; gambarMonev(); });
+      gambarMonev();
+    });
+  }
+
+
+  /* ---------- Ringkasan, tren, target, ekspor, dan pengingat Monev ---------- */
+  function kosongRp() { return { pagu: 0, blokir: 0, lalu: 0, ini: 0, sd: 0 }; }
+  function tambahRp(a, b) { Object.keys(a).forEach(function (k) { a[k] += Number(b[k]) || 0; }); return a; }
+  function statusRp(x, target, ambang) {
+    if (x.pagu <= 0) return "Tidak dianggarkan";
+    var p = x.sd / x.pagu;
+    if (p >= target) return "Di atas target";
+    if (ambang > 0 && p >= target - ambang) return "Mendekati target";
+    return "Perlu percepatan";
+  }
+  // Pengolahan yang sama dengan halaman Monitoring (hitung), untuk tren dan ekspor.
+  function ringkas(d) {
+    var k = d.konfig, bulan = d.bulan || d.mentah.bulan || 1, idx = Math.min(3, Math.max(0, Math.ceil(bulan / 3) - 1));
+    var total = kosongRp(), kel = { "51": kosongRp(), "52": kosongRp(), "53": kosongRp() }, unit = {}, ro = {};
+    d.mentah.item.forEach(function (x) {
+      tambahRp(total, x);
+      var kd = String(x.kodeAkun || "").slice(0, 2);
+      if (kel[kd]) tambahRp(kel[kd], x);
+      var u = k.unit[x.kodeRo] || "Belum dipetakan";
+      tambahRp(unit[u] || (unit[u] = kosongRp()), x);
+      var o = ro[x.kodeRo] || (ro[x.kodeRo] = Object.assign(kosongRp(), { kode: x.kodeRo, nama: x.namaRo, unit: u }));
+      tambahRp(o, x);
+    });
+    var paguKel = 0, tt = 0, at = 0;
+    Object.keys(kel).forEach(function (c) { paguKel += kel[c].pagu; });
+    Object.keys(kel).forEach(function (c) {
+      kel[c].target = (k.target[c] || [0, 0, 0, 0])[idx]; kel[c].ambang = (k.ambang[c] || [0, 0, 0, 0])[idx];
+      tt += kel[c].pagu * kel[c].target; at += kel[c].pagu * kel[c].ambang;
+    });
+    var targetT = paguKel > 0 ? tt / paguKel : 0, ambangT = paguKel > 0 ? at / paguKel : 0;
+    return { total: total, kel: kel, unit: unit, ro: ro, bulan: bulan, tw: idx + 1, targetT: targetT, ambangT: ambangT };
+  }
+  function titikTren(d) {
+    var r = ringkas(d);
+    return { bulan: r.bulan, tahun: d.mentah.tahun || null, pagu: r.total.pagu, blokir: r.total.blokir, sd: r.total.sd, target: Math.round(r.targetT * 10000) / 10000, ambang: Math.round(r.ambangT * 10000) / 10000 };
+  }
+  // Titik tren per bulan: yang sudah tayang dipertahankan, titik periode ini ditambah atau diganti.
+  function gabungTren(d) {
+    var peta = {}, kunci = function (x) { return (x.tahun || 0) * 100 + x.bulan; };
+    var lama = monev.tayang && Array.isArray(monev.tayang.tren) ? monev.tayang.tren : [];
+    lama.forEach(function (x) { peta[kunci(x)] = x; });
+    if (monev.tayang && !lama.length) { var t0 = titikTren(monev.tayang); peta[kunci(t0)] = t0; }
+    var t = titikTren(d); peta[kunci(t)] = t;
+    return Object.keys(peta).map(Number).sort(function (a, b) { return a - b; }).map(function (k) { return peta[k]; });
+  }
+
+  // Pengingat: laporan Fa bulan lalu biasanya tersedia mulai tanggal 5. Bila data yang tayang lebih lama, pengingat muncul.
+  function teksPengingat(d, kini) {
+    kini = kini || new Date();
+    if (kini.getDate() < 5) return "";
+    var perlu = kini.getFullYear() * 12 + kini.getMonth();          // bulan lalu (indeks 0 = Januari)
+    var punya = d && d.mentah && d.mentah.bulan ? (d.mentah.tahun || kini.getFullYear()) * 12 + (d.mentah.bulan - 1) : -1;
+    if (punya >= perlu) return "";
+    var b = (kini.getMonth() + 11) % 12, th = kini.getMonth() === 0 ? kini.getFullYear() - 1 : kini.getFullYear();
+    return "Data realisasi yang tayang masih " + (d && d.mentah && d.mentah.bulan ? periodeTeks(d.mentah) : "data bawaan") + ". Saatnya mengimpor Laporan Fa " + BULAN_ID[b] + " " + th + ".";
+  }
+  function pasangPengingat(d) {
+    var n = $("pengingat");
+    if (!n) { n = el("div", { id: "pengingat", kelas: "pengingat", role: "status", hidden: true }); document.querySelector(".alat-admin").insertAdjacentElement("afterend", n); }
+    var teks = teksPengingat(d), tanda = "layanan-pengingat-" + new Date().getFullYear() + "-" + new Date().getMonth();
+    var ditutup = false; try { ditutup = !!sessionStorage.getItem(tanda); } catch (e) { /* abaikan */ }
+    n.textContent = "";
+    n.hidden = !teks || ditutup;
+    if (n.hidden) return;
+    n.appendChild(el("span", { teks: teks }));
+    n.appendChild(el("button", { type: "button", kelas: "tombol kecil utama", teks: "Buka Monev anggaran", onclick: function () { pilihModul("monev"); } }));
+    n.appendChild(el("button", { type: "button", kelas: "tombol kecil", teks: "Tutup", onclick: function () { try { sessionStorage.setItem(tanda, "1"); } catch (e) { /* abaikan */ } n.hidden = true; } }));
+  }
+  /* ---------- Pergantian tahun anggaran (modul Tahun baru) ----------
+     Daftar periksa awal tahun anggaran. Sebagian butir diperiksa otomatis dari server (data realisasi, arsip prognosa)
+     dan dari isi beranda (teks yang menyebut tahun lalu); sisanya dicentang admin dan disimpan di peramban ini saja.
+     Mulai Desember daftar ini menyiapkan tahun anggaran berikutnya. */
+  var tahunBaru = { memuat: false, data: null, galat: "", sibuk: false };
+  function taSasaran(kini) { kini = kini || new Date(); return kini.getMonth() === 11 ? kini.getFullYear() + 1 : kini.getFullYear(); }
+  function centangTahun(ta) { try { return JSON.parse(bacaLokal("layanan-tahun-baru-" + ta) || "{}") || {}; } catch (e) { return {}; } }
+
+  // Informasi, tautan, dan pop up yang masih tayang tetapi menyebut tahun sebelum tahun anggaran sasaran.
+  function isiUsang(konten, ta) {
+    var hasil = [], k = konten || {};
+    function periksa(daftar, tab, jenis, teks) {
+      (daftar || []).forEach(function (x, i) {
+        if (!x || x.tampil === false || K.statusJadwal(x) === "lewat") return;
+        var tahun = (teks(x).match(/\b20\d\d\b/g) || []).map(Number).filter(function (t) { return t < ta; });
+        if (!tahun.length) return;
+        hasil.push({ tab: tab, jenis: jenis, judul: String(x.judul || x.label || "(tanpa judul)").replace(/[*_]/g, ""), tahun: Math.max.apply(null, tahun), selesai: x.selesai || "" });
+      });
+    }
+    periksa(k.info, "info", "Informasi", function (x) { return [x.label, x.judul, x.isi].join(" "); });
+    periksa(k.tautan, "tautan", "Tautan", function (x) { return [x.judul, x.uraian, x.alamat].join(" "); });
+    periksa(k.pemberitahuan, "pemberitahuan", "Pop up", function (x) { return [x.judul, x.isi].join(" "); });
+    return hasil;
+  }
+
+  function muatTahunBaru() {
+    tahunBaru.memuat = true; tahunBaru.galat = "";
+    gambarTahunBaru();
+    kirim({ aksi: "tahunBaruCek" }).then(function (h) {
+      tahunBaru.memuat = false;
+      if (!h.ok) {
+        tahunBaru.galat = h.pesan === "Aksi tidak dikenal"
+          ? "Kode Apps Script yang tayang belum memuat fitur Tahun baru. Tempel apps-script/AdminBeranda.gs terbaru lalu deploy versi baru (Kelola deployment > ikon pensil > Versi baru)."
+          : (h.pesan || "Status tahun anggaran gagal dimuat.");
+      } else tahunBaru.data = h;
+      gambarTahunBaru();
+    });
+  }
+
+  // Status butir otomatis. Dipakai daftar periksa dan pengingat di bilah atas.
+  function butirTahunBaru(d, ta, kini) {
+    kini = kini || new Date();
+    var lalu = ta - 1, sudahMasuk = kini.getFullYear() >= ta;
+    var arsipBeres = d && (d.arsipPrognosa.indexOf(lalu) >= 0 || (!d.isianPrognosa && !d.prognosaDitetapkan));
+    var usang = isiUsang(keadaan.konten, ta);
+    var tup = fiturAktif("tup");
+    return [
+      { id: "realisasi", judul: "Terbitkan data realisasi TA " + ta,
+        isi: "Impor Laporan Fa pertama tahun " + ta + " di Monev anggaran. Halaman Monitoring dan sisa pagu Prognosa baru memakai pagu TA " + ta + " setelah data ini terbit. Sampai saat itu halaman masih menampilkan data TA " + lalu + ".",
+        otomatis: true, beres: !!(d && d.tahunRealisasi === ta),
+        status: d ? (d.tahunRealisasi ? "Data yang tayang: " + (d.bulanRealisasi ? BULAN_ID[d.bulanRealisasi - 1] + " " : "") + d.tahunRealisasi + "." : "Belum ada data terbitan.") : "",
+        tombol: ["Buka Monev anggaran", function () { pilihModul("monev"); }] },
+      { id: "target", judul: "Periksa target dan ambang penyerapan",
+        isi: "Sesuaikan target per triwulan dan toleransi belanja pegawai dengan ketentuan Ditjen Perbendaharaan untuk TA " + ta + ". Acuan terakhir yang dipakai halaman Monitoring: PER-5/PB/2024 dan ND-145/PB.2/2026. Ubah di kotak Target pada Monev anggaran.",
+        tombol: ["Buka Monev anggaran", function () { pilihModul("monev"); }] },
+      { id: "arsip", judul: "Arsipkan prognosa TA " + lalu,
+        isi: "Isian, penetapan, dan status kegiatan prognosa TA " + lalu + " dipindah ke tab arsip berakhiran " + lalu + " di spreadsheet, lalu pengisian prognosa ditutup. Tidak ada data yang dihapus. Lakukan setelah pengajuan TUP TA " + lalu + " selesai.",
+        otomatis: true, beres: !!arsipBeres,
+        status: d ? (d.arsipPrognosa.indexOf(lalu) >= 0 ? "Arsip " + lalu + " sudah ada." : (d.isianPrognosa || d.prognosaDitetapkan) ? d.isianPrognosa + " unit punya isian" + (d.prognosaDitetapkan ? ", prognosa sudah ditetapkan." : ".") : "Tidak ada isian prognosa.") : "",
+        tombol: d && !arsipBeres ? ["Arsipkan prognosa " + lalu, function () { arsipkanPrognosa(lalu); }, !sudahMasuk, sudahMasuk ? "" : "Tersedia mulai 1 Januari " + ta + "."] : null, lewati: !tup },
+      { id: "prognosa", judul: "Atur prognosa TA " + ta,
+        isi: "Setel tanggal batas pengisian, batas kegiatan, dan saldo UP baru di kotak Pengajuan TUP pada Monev anggaran sebelum membuka pengisian untuk unit.",
+        tombol: ["Buka Monev anggaran", function () { pilihModul("monev"); }], lewati: !tup },
+      { id: "perjadin", judul: "Periksa sumber data Monitoring E-Perjadin",
+        isi: "Halaman Perjadin dan daftar ST di Prognosa membaca CSV tab E-Perjadin yang diterbitkan (Publish to web). Bila TA " + ta + " memakai tab atau spreadsheet baru, terbitkan tab itu sebagai CSV, lalu ganti SUMBER_CSV_PERJADIN di konten.js. Pasang juga apps-script/TautanBukti.gs di spreadsheet itu dan sesuaikan ID_TAB dengan gid tab barunya." },
+      { id: "isi", judul: "Tinjau isi beranda yang menyebut tahun lalu",
+        isi: usang.length ? "Isi berikut masih tayang dan menyebut tahun sebelum " + ta + ". Perbarui teksnya, beri tanggal tayang sampai, atau sembunyikan." : "Tidak ada informasi, tautan, atau pop up tayang yang menyebut tahun sebelum " + ta + ".",
+        otomatis: true, beres: !usang.length, usang: usang },
+      { id: "akun", judul: "Periksa akun, domain, dan kunci",
+        isi: "Pastikan akun GitHub dan Google pemilik Apps Script masih bisa diakses pengelola, dan ganti kunci admin serta kunci prognosa bila ada pergantian pengelola. Rinciannya di PANDUAN-SERAH-TERIMA.md." }
+    ].filter(function (b) { return !b.lewati; });
+  }
+
+  function arsipkanPrognosa(tahun) {
+    if (!confirm("Arsipkan prognosa TA " + tahun + "?\n\nTab Prognosa, PrognosaTetap, dan StatusPrognosa diganti namanya menjadi \"... " + tahun + "\", lalu pengisian prognosa ditutup dan aturannya dikosongkan. Data tidak dihapus, tetapi tidak tampil lagi di dasbor maupun halaman Prognosa.")) return;
+    tahunBaru.sibuk = true; gambarTahunBaru();
+    kirim({ aksi: "tahunBaruPrognosa", tahun: tahun, penyunting: keadaan.nama }).then(function (h) {
+      tahunBaru.sibuk = false;
+      if (!h.ok) { kabar(h.pesan || "Arsip gagal.", true); gambarTahunBaru(); return; }
+      tahunBaru.data = h; monev.dimuat = false;   // kotak Pengajuan TUP di Monev perlu dimuat ulang
+      kabar("Prognosa TA " + tahun + " sudah diarsipkan.");
+      gambarTahunBaru(); periksaTahunBaru();
+    });
+  }
+
+  function gambarTahunBaru() {
+    var p = $("panelTahun"), ta = taSasaran(), centang = centangTahun(ta);
+    p.textContent = "";
+    p.appendChild(judulBagian("Tahun anggaran " + ta));
+    p.appendChild(el("p", { kelas: "petunjuk", teks: "Daftar persiapan pergantian tahun anggaran. Butir bertanda otomatis diperiksa dari data yang tayang; butir lain dicentang sendiri setelah dikerjakan (centangnya tersimpan di peramban ini). Mulai Desember daftar ini menyiapkan tahun anggaran berikutnya." }));
+    if (tahunBaru.galat) p.appendChild(el("p", { kelas: "pesan galat", role: "alert", style: "margin-bottom:14px", teks: tahunBaru.galat }));
+    if (tahunBaru.memuat) { p.appendChild(el("p", { kelas: "petunjuk", teks: "Memuat status tahun anggaran..." })); return; }
+    var d = tahunBaru.data, daftar = butirTahunBaru(d, ta);
+    var ol = el("ol", { kelas: "periksa" });
+    daftar.forEach(function (b, i) {
+      var beres = b.otomatis ? b.beres : !!centang[b.id];
+      var aksi = el("div", { kelas: "aksi" });
+      if (b.status) aksi.appendChild(el("span", { kelas: "petunjuk", style: "margin:0", teks: b.status }));
+      if (b.tombol) {
+        aksi.appendChild(el("button", { type: "button", kelas: "tombol kecil" + (b.id === "arsip" ? " utama" : ""), teks: tahunBaru.sibuk && b.id === "arsip" ? "Mengarsipkan..." : b.tombol[0], disabled: !!b.tombol[2] || tahunBaru.sibuk, onclick: b.tombol[1] }));
+        if (b.tombol[3]) aksi.appendChild(el("span", { kelas: "petunjuk", style: "margin:0", teks: b.tombol[3] }));
+      }
+      if (!b.otomatis) {
+        var c = el("input", { type: "checkbox" }); c.checked = !!centang[b.id];
+        c.addEventListener("change", function () { centang[b.id] = c.checked; simpanLokal("layanan-tahun-baru-" + ta, centang); gambarTahunBaru(); periksaTahunBaru(); });
+        aksi.appendChild(el("label", null, [c, "Sudah dikerjakan"]));
+      }
+      var isi = [el("span", { kelas: "tanda", "aria-hidden": "true", teks: beres ? "✓" : String(i + 1) }),
+        el("h4", { teks: b.judul + (beres ? " (beres)" : "") }), el("p", { teks: b.isi })];
+      if (b.usang && b.usang.length) {
+        isi.push(el("ul", { kelas: "usang" }, b.usang.map(function (u) {
+          return el("li", null, [u.jenis + ": " + u.judul + " (menyebut " + u.tahun + ") ",
+            el("button", { type: "button", kelas: "tombol kecil", teks: "Sunting", onclick: function () { pilihModul("beranda"); keadaan.tab = u.tab; gambarTab(); gambarPanel(); } })]);
+        })));
+      }
+      if (aksi.childNodes.length) isi.push(aksi);
+      ol.appendChild(el("li", { kelas: beres ? "beres" : "" }, isi));
+    });
+    var sisa = daftar.filter(function (b) { return !(b.otomatis ? b.beres : centang[b.id]); }).length;
+    p.appendChild(el("p", { kelas: "pesan " + (sisa ? "info" : "baik"), role: "status", style: "margin-bottom:14px", teks: sisa ? sisa + " dari " + daftar.length + " butir belum beres." : "Semua persiapan TA " + ta + " sudah beres." }));
+    p.appendChild(ol);
+    p.appendChild(el("div", { kelas: "bagian-judul", style: "margin:14px 0 0" }, [el("button", { type: "button", kelas: "tombol kecil", teks: "Periksa ulang", onclick: muatTahunBaru })]));
+  }
+
+  // Bilah pengingat 1 Desember sampai akhir Februari, selama butir otomatis belum beres.
+  function periksaTahunBaru() {
+    if (keadaan.uji || keadaan.peran !== "admin") return;
+    if (!fiturAktif("tahunBaru")) { var lama = $("pengingatTahun"); if (lama) lama.hidden = true; return; }
+    var kini = new Date(), bulan = kini.getMonth();
+    if (!(bulan === 11 || bulan <= 1)) return;
+    var ta = taSasaran(kini), tanda = "layanan-pengingat-ta-" + ta;
+    var ditutup = false; try { ditutup = !!sessionStorage.getItem(tanda); } catch (e) { /* abaikan */ }
+    function pasang(d) {
+      var n = $("pengingatTahun");
+      if (!n) { n = el("div", { id: "pengingatTahun", kelas: "pengingat", role: "status", hidden: true }); document.querySelector(".alat-admin").insertAdjacentElement("afterend", n); }
+      var sisa = butirTahunBaru(d, ta, kini).filter(function (b) { return b.otomatis && !b.beres; }).length;
+      n.textContent = ""; n.hidden = ditutup || !sisa;
+      if (n.hidden) return;
+      n.appendChild(el("span", { teks: bulan === 11 ? "Tahun anggaran " + ta + " dimulai 1 Januari. Lihat daftar persiapannya." : "Persiapan tahun anggaran " + ta + " belum beres (" + sisa + " butir otomatis)." }));
+      n.appendChild(el("button", { type: "button", kelas: "tombol kecil utama", teks: "Buka Tahun baru", onclick: function () { pilihModul("tahun"); } }));
+      n.appendChild(el("button", { type: "button", kelas: "tombol kecil", teks: "Tutup", onclick: function () { try { sessionStorage.setItem(tanda, "1"); } catch (e) { /* abaikan */ } n.hidden = true; } }));
+    }
+    if (tahunBaru.data) { pasang(tahunBaru.data); return; }
+    kirim({ aksi: "tahunBaruCek" }).then(function (h) { if (h.ok) { tahunBaru.data = h; pasang(h); } });
+  }
+
+  /* ---------- Saklar fitur ----------
+     Admin mematikan bagian yang tidak dipakai. Daftarnya disimpan di Apps Script (aksi aturFitur), jadi berlaku untuk
+     semua admin dan juga untuk halaman publik (Prognosa dan Monitoring). Tidak ada data yang dihapus. */
+  var FITUR = [
+    { grup: "Monev anggaran", id: "tup", nama: "Pengajuan TUP dan prognosa unit",
+      ket: "Kotak Pengajuan TUP di Monev anggaran, halaman Prognosa untuk unit, tab Prognosa di halaman Monitoring, dan butir prognosa di Tahun baru. Bila dimatikan, unit tidak bisa masuk ke halaman Prognosa." },
+    { grup: "Monev anggaran", id: "tren", nama: "Tren penyerapan", ket: "Grafik tren di Monev anggaran dan kartu tren di halaman Monitoring. Titik tren tetap tercatat setiap penerbitan." },
+    { grup: "Monev anggaran", id: "target", nama: "Editor target dan ambang", ket: "Hanya kotak pengubah target yang disembunyikan. Target yang sudah tersimpan tetap dipakai halaman Monitoring." },
+    { grup: "Dasbor", id: "tahunBaru", nama: "Modul Tahun baru", ket: "Tombol Tahun baru di panel kiri dan pengingat pergantian tahun anggaran (Desember sampai Februari)." }
+  ];
+  var fiturDraf = null, fiturSibuk = false;
+
+  // Menyembunyikan tombol, tab, dan pengingat sesuai saklar. Dipanggil saat masuk dan setelah saklar disimpan.
+  function terapkanFitur() {
+    var tb = document.querySelector('#modul button[data-modul="tahun"]');
+    if (tb) tb.hidden = !fiturAktif("tahunBaru");
+    if (!tabTampak().some(function (t) { return t[0] === keadaan.tab; })) keadaan.tab = "umum";
+    if (keadaan.konten) { gambarTab(); if (!$("layarSunting").hidden) gambarPanel(); }
+    if (!fiturAktif("tahunBaru")) { var n = $("pengingatTahun"); if (n) n.hidden = true; }
+    if (!$("layarMonev").hidden && monev.dimuat) gambarMonev();
+  }
+
+  function gambarFitur() {
+    var p = $("panelFitur");
+    if (!fiturDraf) fiturDraf = keadaan.fiturMati.slice();
+    p.textContent = "";
+    p.appendChild(judulBagian("Fitur"));
+    p.appendChild(el("p", { kelas: "petunjuk", teks: "Matikan bagian yang tidak dipakai supaya dasbor lebih ringkas. Fitur yang dimatikan hanya disembunyikan: datanya tetap tersimpan dan bisa dinyalakan lagi kapan saja. Pengaturan ini berlaku untuk semua admin." }));
+    function baris(id, nama, ket) {
+      var c = el("input", { type: "checkbox" }); c.checked = fiturDraf.indexOf(id) < 0;
+      var li = el("li", { kelas: c.checked ? "" : "mati" }, [el("label", null, [c, el("b", { teks: nama + (c.checked ? "" : " (mati)") }), ket ? el("small", { teks: ket }) : null])]);
+      c.addEventListener("change", function () {
+        fiturDraf = fiturDraf.filter(function (x) { return x !== id; });
+        if (!c.checked) fiturDraf.push(id);
+        gambarFitur();
+      });
+      return li;
+    }
+    var grup = {};
+    FITUR.forEach(function (f) { (grup[f.grup] = grup[f.grup] || []).push(f); });
+    Object.keys(grup).forEach(function (g) {
+      p.appendChild(el("h3", { kelas: "saklar-grup", teks: g }));
+      p.appendChild(el("ul", { kelas: "saklar" }, grup[g].map(function (f) { return baris(f.id, f.nama, f.ket); })));
+    });
+    p.appendChild(el("h3", { kelas: "saklar-grup", teks: "Tab di bagian Beranda" }));
+    p.appendChild(el("ul", { kelas: "saklar" }, TAB.filter(function (t) { return t[0] !== "umum"; }).map(function (t) { return baris("tab-" + t[0], t[1], null); })));
+    p.appendChild(el("p", { kelas: "petunjuk", style: "margin-top:10px", teks: "Tab Umum selalu tampil. Tab yang dimatikan hanya disembunyikan dari dasbor; isinya tetap ikut diterbitkan." }));
+    var sama = fiturDraf.slice().sort().join() === keadaan.fiturMati.slice().sort().join();
+    p.appendChild(el("div", { kelas: "bagian-judul", style: "margin:16px 0 0" }, [
+      el("button", { type: "button", kelas: "tombol utama", disabled: sama || fiturSibuk, teks: fiturSibuk ? "Menyimpan..." : "Simpan pengaturan fitur", onclick: simpanFitur }),
+      el("button", { type: "button", kelas: "tombol", disabled: sama || fiturSibuk, teks: "Batalkan perubahan", onclick: function () { fiturDraf = keadaan.fiturMati.slice(); gambarFitur(); } })
+    ]));
+  }
+
+  function simpanFitur() {
+    fiturSibuk = true; gambarFitur();
+    kirim({ aksi: "aturFitur", mati: fiturDraf, penyunting: keadaan.nama }).then(function (h) {
+      fiturSibuk = false;
+      if (!h.ok) {
+        kabar(h.pesan === "Aksi tidak dikenal" ? "Kode Apps Script yang tayang belum memuat saklar fitur. Deploy versi terbaru AdminBeranda.gs dulu." : (h.pesan || "Pengaturan fitur gagal disimpan."), true);
+        gambarFitur(); return;
+      }
+      keadaan.fiturMati = h.fiturMati || []; fiturDraf = keadaan.fiturMati.slice();
+      kabar("Pengaturan fitur tersimpan.");
+      terapkanFitur(); gambarFitur();
+    });
+  }
+  $("tombolFitur").addEventListener("click", function () { pilihModul($("layarFitur").hidden ? "fitur" : "beranda"); });
+
+  // Diperiksa diam-diam sekali setelah admin masuk, supaya pengingat muncul tanpa membuka Monev.
+  function periksaPengingat() {
+    if (keadaan.uji || keadaan.peran !== "admin") return;
+    kirim({ aksi: "cekRealisasi" }).then(function (h) { if (h.ok) pasangPengingat(h.data); });
+  }
+
+  // Grafik tren di dasbor: batang persentase per bulan dengan titik target.
+  function kotakTren(d) {
+    // Hanya tahun anggaran data yang tayang; titik tahun sebelumnya tetap tersimpan di data tren.
+    var ta = Number(d && d.mentah && d.mentah.tahun) || 0;
+    var tren = (d && Array.isArray(d.tren) ? d.tren : []).filter(function (x) { return !ta || !x.tahun || Number(x.tahun) === ta; });
+    var kotak = el("div", { kelas: "kotak", style: "margin-bottom:16px" }, [el("h3", { kelas: "sub", teks: "Tren penyerapan" + (ta ? " TA " + ta : "") })]);
+    if (tren.length < 2) { kotak.appendChild(el("p", { kelas: "petunjuk", style: "margin:0", teks: "Tren tampil setelah dua bulan diterbitkan lewat dasbor. Titik bulan ini tercatat otomatis saat Anda menerbitkan data." })); return kotak; }
+    var rows = tren.slice(-12);
+    kotak.appendChild(el("div", { kelas: "grafik", role: "img", "aria-label": "Persentase realisasi per bulan, " + rows.map(function (x) { return BULAN_ID[x.bulan - 1] + " " + persenTeks(x.sd, x.pagu); }).join(", ") },
+      rows.map(function (x) { var p = x.pagu > 0 ? x.sd / x.pagu : 0; return el("i", { style: "height:" + Math.max(2, Math.round(p * 100)) + "%", title: BULAN_ID[x.bulan - 1] + " " + (x.tahun || "") + ": " + persenTeks(x.sd, x.pagu) + (x.target ? " (target " + (x.target * 100).toLocaleString("id-ID", { maximumFractionDigits: 1 }) + "%)" : "") }); })));
+    kotak.appendChild(el("div", { kelas: "sumbu" }, [el("span", { teks: BULAN_ID[rows[0].bulan - 1] + " " + (rows[0].tahun || "") }), el("span", { teks: BULAN_ID[rows[rows.length - 1].bulan - 1] + " " + (rows[rows.length - 1].tahun || "") })]));
+    return kotak;
+  }
+
+  // Editor target dan ambang per kelompok belanja dan triwulan. Mengubah objek konfig secara langsung.
+  function editorTarget(konfig, ubah) {
+    var tb = el("tbody");
+    ["51", "52", "53"].forEach(function (c) {
+      var baris = el("tr", null, [el("td", { teks: c + " " + (konfig.namaKelompok[c] || "") })]);
+      ["target", "ambang"].forEach(function (jenis) {
+        [0, 1, 2, 3].forEach(function (i) {
+          var nilai = (konfig[jenis][c] || [0, 0, 0, 0])[i];
+          var m = el("input", { type: "number", min: "0", max: "100", step: "0.5", value: String(Math.round(nilai * 1000) / 10), "aria-label": (jenis === "target" ? "Target " : "Ambang ") + (konfig.namaKelompok[c] || c) + " triwulan " + (i + 1) });
+          m.addEventListener("input", function () {
+            var v = Math.min(100, Math.max(0, Number(m.value) || 0)) / 100;
+            konfig[jenis][c] = (konfig[jenis][c] || [0, 0, 0, 0]).slice(); konfig[jenis][c][i] = v;
+            ubah();
+          });
+          baris.appendChild(el("td", null, [m]));
+        });
+      });
+      tb.appendChild(baris);
+    });
+    var kepala = el("tr", null, [el("th", { teks: "Kelompok belanja" })]);
+    ["Target", "Ambang"].forEach(function (j) { ["I", "II", "III", "IV"].forEach(function (t) { kepala.appendChild(el("th", { teks: j + " TW " + t })); }); });
+    return el("div", { style: "overflow-x:auto" }, [el("table", { kelas: "riwayat target" }, [el("thead", null, [kepala]), tb])]);
+  }
+  function kotakTarget() {
+    var kotak = el("div", { kelas: "kotak", style: "margin-bottom:16px" }, [el("h3", { kelas: "sub", teks: "Target dan ambang" })]);
+    var sumber = monev.siap ? monev.siap.konfig : (monev.tayang ? (monev.konfigEdit || (monev.konfigEdit = salin(monev.tayang.konfig))) : null);
+    if (!sumber) { kotak.appendChild(el("p", { kelas: "petunjuk", style: "margin:0", teks: "Target bisa diubah setelah data pertama diterbitkan lewat dasbor." })); return kotak; }
+    kotak.appendChild(el("p", { kelas: "petunjuk", teks: monev.siap
+      ? "Dalam persen dari pagu. Perubahan di sini ikut diterbitkan bersama data impor di bawah."
+      : "Dalam persen dari pagu. Ambang adalah selisih di bawah target yang masih berstatus Mendekati target. Perubahan baru berlaku setelah diterbitkan." }));
+    var terbit = el("button", { type: "button", kelas: "tombol utama", id: "tombolTerbitTarget", teks: "Terbitkan perubahan target", disabled: true });
+    var perbarui = function () { terbit.disabled = monev.siap || keadaan.uji || JSON.stringify(sumber) === JSON.stringify(monev.tayang.konfig); };
+    kotak.appendChild(editorTarget(sumber, perbarui));
+    if (!monev.siap) {
+      terbit.addEventListener("click", function () {
+        if (!confirm("Terbitkan perubahan target dan ambang? Status di halaman Monitoring langsung mengikuti.")) return;
+        var data = salin(monev.tayang); data.konfig = salin(sumber); data.tren = gabungTren(data);
+        terbit.disabled = true; terbit.textContent = "Menerbitkan...";
+        kirim({ aksi: "simpanRealisasi", data: data, penyunting: keadaan.nama, catatan: "Ubah target dan ambang", dasar: monev.diperbarui }).then(function (h) {
+          if (h.bentrok) { alert(h.pesan); monev.tayang = h.data; monev.diperbarui = h.diperbarui; monev.konfigEdit = null; gambarMonev(); return; }
+          if (!h.ok) { terbit.textContent = "Terbitkan perubahan target"; perbarui(); kabar(h.pesan || "Gagal menerbitkan.", true); return; }
+          data.tanggal = h.diperbarui; monev.tayang = data; monev.diperbarui = h.diperbarui; monev.penyunting = keadaan.nama; monev.konfigEdit = null;
+          kabar("Target diterbitkan.");
+          kirim({ aksi: "riwayatRealisasi" }).then(function (r) { if (r.ok) monev.riwayat = r.riwayat; gambarMonev(); });
+          gambarMonev();
+        });
+      });
+      kotak.appendChild(el("div", { style: "margin-top:12px" }, [terbit]));
+      perbarui();
+    }
+    return kotak;
+  }
+
+  // Ekspor ringkasan bulanan ke Excel: satu berkas, empat lembar. Angka tetap angka, persen berformat persen.
+  function unduhRingkasan(d) {
+    siapkanPustaka().then(function () {
+      var X = window.XLSX, r = ringkas(d), k = d.konfig, per = periodeTeks(d.mentah);
+      var tw = ["I", "II", "III", "IV"][r.tw - 1];
+      var wb = X.utils.book_new();
+      function lembar(nama, aoa, lebar, pct, uang) {
+        var ws = X.utils.aoa_to_sheet(aoa);
+        ws["!cols"] = lebar.map(function (w) { return { wch: w }; });
+        var rng = X.utils.decode_range(ws["!ref"]);
+        for (var R = 0; R <= rng.e.r; R++) for (var C = 0; C <= rng.e.c; C++) {
+          var c = ws[X.utils.encode_cell({ r: R, c: C })];
+          if (!c || c.t !== "n") continue;
+          if (pct.indexOf(C) >= 0) c.z = "0.00%"; else if (uang.indexOf(C) >= 0) c.z = "#,##0";
+        }
+        X.utils.book_append_sheet(wb, ws, nama);
+      }
+      var pt = r.total.pagu > 0 ? r.total.sd / r.total.pagu : 0;
+      lembar("Ringkasan", [
+        ["Ringkasan realisasi anggaran", ""], ["Satker", (k.satker && k.satker.nama) + " (" + (k.satker && k.satker.kode) + ")"], ["Periode", "s.d. " + per],
+        ["Pagu", r.total.pagu], ["Blokir", r.total.blokir], ["Realisasi s.d. bulan ini", r.total.sd], ["Realisasi bulan ini", r.total.ini],
+        ["Sisa pagu (pagu dikurangi blokir dan realisasi)", r.total.pagu - r.total.blokir - r.total.sd],
+        ["Penyerapan", pt], ["Target tertimbang triwulan " + tw, r.targetT], ["Selisih terhadap target (poin)", pt - r.targetT],
+        ["Status", statusRp(r.total, r.targetT, r.ambangT)]
+      ], [48, 36], [], [1]);
+      // Persen dan selisih memakai format persen; nilai uang format ribuan.
+      var ws0 = wb.Sheets["Ringkasan"];
+      [3, 4, 5, 6, 7].forEach(function (i) { var c = ws0["B" + (i + 1)]; if (c) c.z = "#,##0"; });
+      [8, 9, 10].forEach(function (i) { var c = ws0["B" + (i + 1)]; if (c) c.z = "0.00%"; });
+      var judul = ["Pagu", "Blokir", "Realisasi s.d.", "% real.", "Sisa"];
+      var baris = function (x) { return [x.pagu, x.blokir, x.sd, x.pagu > 0 ? x.sd / x.pagu : 0, x.pagu - x.blokir - x.sd]; };
+      lembar("Kelompok belanja", [["Kelompok", "Target", "Ambang"].concat(judul).concat(["Status"])].concat(Object.keys(r.kel).map(function (c) {
+        var x = r.kel[c]; return [c + " " + (k.namaKelompok[c] || ""), x.target, x.ambang].concat(baris(x)).concat([statusRp(x, x.target, x.ambang)]);
+      })), [30, 10, 10, 18, 16, 18, 10, 18, 20], [1, 2, 6], [3, 4, 5, 7]);
+      lembar("Unit pengampu", [["Unit pengampu"].concat(judul).concat(["Status"])].concat(Object.keys(r.unit).sort().map(function (u) {
+        var x = r.unit[u]; return [u].concat(baris(x)).concat([statusRp(x, r.targetT, r.ambangT)]);
+      })), [34, 18, 16, 18, 10, 18, 20], [4], [1, 2, 3, 5]);
+      lembar("Rincian output", [["Kode RO", "Rincian output", "Unit pengampu"].concat(judul).concat(["Status"])].concat(Object.keys(r.ro).sort().map(function (c) {
+        var x = r.ro[c]; return [x.kode, x.nama, x.unit].concat(baris(x)).concat([statusRp(x, r.targetT, r.ambangT)]);
+      })), [12, 50, 30, 18, 16, 18, 10, 18, 20], [6], [3, 4, 5, 7]);
+      var buf = X.write(wb, { bookType: "xlsx", type: "array" });
+      var a = el("a", { href: URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })), download: "ringkasan-realisasi-" + (d.mentah.tahun || "") + "-" + ("0" + r.bulan).slice(-2) + ".xlsx" });
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    }).catch(function (e) { kabar("Ekspor gagal: " + (e.message || e), true); });
+  }
+
+  function gambarRiwayatMonev(p) {
+    var kotak = el("div", { kelas: "kotak" }, [el("h3", { kelas: "sub", teks: "Riwayat penerbitan data" })]);
+    p.appendChild(kotak);
+    var r = monev.riwayat || [];
+    if (!r.length) { kotak.appendChild(el("p", { kelas: "petunjuk", style: "margin:0", teks: "Belum ada penerbitan lewat dasbor." })); return; }
+    var tb = el("tbody");
+    r.forEach(function (x, i) {
+      tb.appendChild(el("tr", null, [
+        el("td", { teks: waktuBaca(x.waktu) + (i === 0 ? " (tayang)" : "") }),
+        el("td", { teks: x.periode || "–" }),
+        el("td", { teks: x.penyunting }),
+        el("td", { teks: x.catatan || "–" }),
+        el("td", null, [el("button", { type: "button", kelas: "tombol kecil", teks: "Muat ke pratinjau", onclick: function (e) {
+          var b = e.currentTarget; b.disabled = true;
+          kirim({ aksi: "ambilRiwayatRealisasi", baris: x.baris }).then(function (h) {
+            b.disabled = false;
+            if (!h.ok) { kabar(h.pesan || "Gagal memuat.", true); return; }
+            if (monev.siap && !confirm("Hasil impor yang belum diterbitkan akan diganti. Lanjutkan?")) return;
+            h.data.tanggal = new Date().toISOString();
+            monev.siap = h.data; monev.namaBerkas = "versi " + waktuBaca(x.waktu); monev.setuju = true; monev.catatan = "Memulihkan versi " + waktuBaca(x.waktu);
+            gambarMonev();
+            kabar("Versi lama dimuat. Periksa, lalu terbitkan bila sudah sesuai.");
+          });
+        } })])
+      ]));
+    });
+    kotak.appendChild(el("div", { style: "overflow-x:auto" }, [el("table", { kelas: "riwayat" }, [
+      el("thead", null, [el("tr", null, ["Waktu", "Periode", "Penyunting", "Catatan"].map(function (n) { return el("th", { teks: n }); }).concat([el("th", null, [el("span", { kelas: "sr-only", teks: "Aksi" })])]))]),
+      tb])]));
+  }
+
+})();
+</script>
+</body>
+</html>

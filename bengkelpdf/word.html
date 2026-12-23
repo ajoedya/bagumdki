@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' blob: data: https://script.google.com https://script.googleusercontent.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDF ke Word · Olah PDF</title>
+<meta name="description" content="Mengubah isi PDF menjadi berkas .docx yang bisa disunting di Word.">
+<!-- Pratinjau tautan (WhatsApp dan media sosial). Gambarnya JPG karena tidak semua aplikasi membaca WebP. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Layanan Bagian Umum Kanwil DJKN DKI Jakarta">
+<meta property="og:title" content="PDF ke Word · Olah PDF">
+<meta property="og:description" content="Mengubah isi PDF menjadi berkas .docx yang bisa disunting di Word.">
+<meta property="og:url" content="https://ajoedya.github.io/bagumdki/bengkelpdf/word">
+<meta property="og:image" content="https://ajoedya.github.io/bagumdki/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="id_ID">
+<meta name="twitter:card" content="summary_large_image">
+<script src="tema.js"></script>
+<script src="../konten.js"></script>
+<script src="../banner.js"></script>
+<script src="banner-bengkel.js"></script>
+<link rel="stylesheet" href="pustaka/huruf/public-sans.css">
+<link rel="stylesheet" href="gaya.css">
+<style>
+/* Gaya tambahan khusus halaman ini, sengaja diberi awalan pw- agar tidak bentrok dengan gaya.css */
+.pw-opsi{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px 18px;margin:10px 0 4px}
+.pw-opsi label{display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:1.35;cursor:pointer}
+.pw-opsi input{margin-top:3px;flex:none}
+.pw-opsi small{display:block;color:var(--tinta-lembut);font-size:13.5px;font-weight:400;line-height:1.45}
+.pw-hasil{list-style:none;padding:0;margin:12px 0 0}
+.pw-hasil li{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:9px 0;border-top:1px solid rgba(128,128,128,.28)}
+.pw-hasil .pw-nama{flex:1 1 220px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pw-hasil .pw-rinci{font-size:13.5px;color:var(--tinta-lembut)}
+.pw-unduh{display:inline-block;padding:5px 12px;border-radius:6px;border:1px solid currentColor;text-decoration:none;font-size:13px;font-weight:600}
+.pw-gagal{font-size:13px;opacity:.9}
+.pw-catatan{font-size:14px;line-height:1.5;margin:6px 0 0;color:var(--tinta-lembut)}
+.pw-catatan li{margin:2px 0}
+details.pw-lipat{margin:10px 0}
+details.pw-lipat summary{cursor:pointer;font-weight:600;font-size:14px}
+</style>
+<link rel="stylesheet" href="../dasar.css">
+<link rel="stylesheet" href="../desain/rangka-rk.css">
+</head>
+<body class="halaman-alat">
+
+<header class="kop">
+  <div class="kop-isi">
+    <a class="merek-27" href="../">Bagian Umum<small>KANWIL DJKN DKI JAKARTA</small></a>
+    <a class="rk-kembali" href="./"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 18l-6-6 6-6"></path></svg>Olah PDF</a>
+    <p class="kop-label">Perkakas 04</p>
+    <h1>PDF ke Word</h1>
+    <ol class="rk-langkah" aria-label="Langkah pengerjaan"><li><button type="button" aria-disabled="false">Pilih berkas</button></li><li><button type="button" aria-disabled="true">Atur pengenalan elemen</button></li><li><button type="button" aria-disabled="true">Atur pengenalan elemen</button></li></ol>
+  </div>
+</header>
+<div class="rk-alat-atas"></div>
+
+<div class="bungkus">
+  <div class="rk-keterangan" role="note"><p class="rk-keterangan-label">Tentang perkakas ini</p><p>Mengubah isi PDF menjadi berkas .docx yang bisa disunting di Word.</p></div>
+
+  <section>
+    <div class="kabar catatan">
+      <b>Hasilnya perkiraan, bukan tiruan persis.</b> Alat ini membaca teks beserta posisi, perataan, jarak baris, ukuran, tebal, miring, garis bawah, warna, tautan, judul, daftar bernomor, tabel bergaris maupun tabel tanpa garis, kolom berganda, gambar, serta grafik vektor. Halaman hasil pindaian dibaca dengan OCR, yang bisa salah baca pada pindaian buram atau miring. Tata letak yang sangat rumit dan formulir isian tetap tidak dapat dipulihkan secara utuh.
+    </div>
+
+    <p class="nomor">Langkah 1</p>
+    <h2>Pilih berkas</h2>
+    <div class="jatuhan" id="jatuhan" tabindex="0" role="button" aria-label="Pilih berkas PDF">
+      <strong>Seret satu atau beberapa berkas PDF ke sini</strong>
+      <span>atau klik untuk memilih, bisa dipilih berkali-kali</span>
+    </div>
+    <input type="file" id="berkas" accept="application/pdf" multiple class="sembunyi">
+    <div id="kabar" class="kabar"></div>
+  </section>
+
+  <section id="bagianDaftar" class="sembunyi">
+    <p class="nomor">Langkah 2</p>
+    <h2>Atur pengenalan elemen</h2>
+    <details class="pw-lipat" id="lipatOpsi">
+      <summary>Pilihan pengenalan elemen, klik untuk membuka</summary>
+      <div class="pw-opsi">
+        <label><input type="checkbox" id="optParagraf" checked><span>Gabungkan baris menjadi paragraf<small>Tanpa ini tiap baris PDF menjadi satu paragraf terpisah dan sulit disunting</small></span></label>
+        <label><input type="checkbox" id="optJudul" checked><span>Kenali judul dan subjudul<small>Dipetakan ke gaya Heading 1 sampai 4 sehingga muncul di panel navigasi Word</small></span></label>
+        <label><input type="checkbox" id="optDaftar" checked><span>Kenali daftar bernomor dan berbutir<small>Penanda aslinya dipertahankan, indentasi dibuat menggantung</small></span></label>
+        <label><input type="checkbox" id="optTabelGaris" checked><span>Kenali tabel dari garis<small>Termasuk sel yang digabung mendatar maupun menurun</small></span></label>
+        <label><input type="checkbox" id="optTabelSpasi" checked><span>Kenali tabel tanpa garis<small>Berdasarkan kolom yang sejajar, dibuat tanpa garis tepi</small></span></label>
+        <label><input type="checkbox" id="optKolom" checked><span>Kenali kolom berganda<small>Dijadikan kolom Word sungguhan sehingga urutan baca tidak melompat antarkolom</small></span></label>
+        <label><input type="checkbox" id="optGambar" checked><span>Sertakan gambar<small>Gambar diambil dari hasil render halaman sehingga JPEG, gambar bertopeng, dan gambar berputar ikut terbaca</small></span></label>
+        <label><input type="checkbox" id="optVektor" checked><span>Tangkap grafik vektor<small>Logo, bagan, dan diagram garis disimpan sebagai gambar</small></span></label>
+        <label><input type="checkbox" id="optOcr" checked><span>Kenali teks pada hasil pindaian (OCR)<small>Halaman pindaian dibaca dengan Tesseract di peramban. Mesin dan data bahasanya, beberapa MB, diunduh saat pertama dipakai, dan prosesnya beberapa detik per halaman</small></span></label>
+        <label><input type="checkbox" id="optKopKaki" checked><span>Pindahkan kop dan kaki halaman<small>Teks berulang di tepi atas dan bawah dijadikan header dan footer Word, nomor halaman menjadi ruas PAGE</small></span></label>
+        <label><input type="checkbox" id="optWarna" checked><span>Kenali warna, garis bawah, dan coretan<small>Warna teks diambil dengan mencuplik piksel hasil render</small></span></label>
+        <label><input type="checkbox" id="optTaut" checked><span>Kenali tautan<small>Anotasi tautan PDF beserta alamat surel dan URL yang tertulis di teks</small></span></label>
+        <label><input type="checkbox" id="optPemisah" checked><span>Pertahankan pemisah halaman<small>Setiap halaman PDF dimulai di halaman baru</small></span></label>
+        <label><input type="checkbox" id="optZip"><span>Bungkus semua hasil dalam satu ZIP<small>Berguna kalau peramban memblokir unduhan berkali-kali</small></span></label>
+      </div>
+    </details>
+
+    <p class="nomor">Langkah 3</p>
+    <h2>Konversi menjadi .docx</h2>
+    <ul class="daftar" id="daftar"></ul>
+    <div class="baris-tombol">
+      <button class="tombol" id="konversi">Konversi semua ke Word</button>
+      <button class="tombol sekunder" id="kosongkan">Kosongkan daftar</button>
+    </div>
+    <p class="petunjuk">Hasil konversi selalu ditampilkan sebagai tautan unduhan di bawah, jadi kalau unduhan otomatis diblokir peramban, berkasnya masih bisa diambil dengan menekan tombol Unduh.</p>
+  </section>
+
+  <section id="bagianHasil" class="sembunyi">
+    <h2>Hasil</h2>
+    <ul class="pw-hasil" id="hasil"></ul>
+    <div id="kabarHasil" class="kabar"></div>
+  </section>
+
+  <footer>
+    <span>Bagian Umum Kanwil DJKN DKI Jakarta</span>
+    <span class="kredit">Claude <svg class="kredit-hati" viewBox="0 0 24 24" width="14" height="14" role="img" aria-label="cinta"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 5 6.4 5c2 0 3.6 1.1 4.6 2.6l1 1.4 1-1.4C14 6.1 15.6 5 17.6 5 21 5 23.1 8.4 21.6 11.8 19.5 16.4 12 21 12 21z"/></svg></span>
+  </footer>
+</div>
+
+<script src="pustaka/pdfjs/pdf.min.js"></script>
+<script src="bersama.js"></script>
+<script src="word.js"></script>
+</body>
+</html>
