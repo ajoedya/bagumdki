@@ -1,14 +1,14 @@
 # Layanan Bagian Umum Kanwil DJKN DKI Jakarta
 
 Situs statis (HTML, CSS, JS murni, tanpa *build step*) yang terbit lewat GitHub Pages di
-`https://ajoedya.github.io/bagumdki/`. Perubahan di `main` langsung tayang.
+`https://umum.in/` (domainnya dicatat di berkas `CNAME`, jangan dihapus). Perubahan di `main` langsung tayang.
 
 Kode ini diturunkan dari situs layanan kantor lain pada Desember 2026 dan dimulai tanpa data. Yang harus disambungkan
 sebelum semua fitur jalan: `ALAMAT_SKRIP` dan `SUMBER_CSV_PERJADIN` di `konten.js` (kosong berarti belum disambungkan;
 halaman menampilkan keadaan kosong), serta `ID_TAB` di `apps-script/TautanBukti.gs`. Langkahnya ada di
 `PANDUAN-SERAH-TERIMA.md`. Riwayat git sebelum pemindahan tidak ikut, jadi rujukan "ada di riwayat git" di bawah
-merujuk ke repo asalnya. Kunci localStorage berawalan `bagumdki-` supaya tidak bercampur dengan situs lain di
-`ajoedya.github.io`. Unit pengampu ada di `urutanUnit` (`realisasi/index.html` dan `realisasi/pembaca-fa.js`) dan
+merujuk ke repo asalnya. Kunci localStorage berawalan `bagumdki-` supaya tidak bercampur dengan situs lain bila
+alamatnya berbagi domain. Unit pengampu ada di `urutanUnit` (`realisasi/index.html` dan `realisasi/pembaca-fa.js`) dan
 `PETA_KELOMPOK` (`prognosa/index.html`); ketiganya harus sama.
 
 ## Peta repo

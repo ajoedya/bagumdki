@@ -2,7 +2,7 @@
 
 Dashboard pemantauan penyerapan anggaran Kanwil DJKN DKI Jakarta. Tahun anggaran yang tampil mengikuti data Laporan Fa terbitan terakhir. Halaman ini menampilkan pagu, realisasi, dan sisa anggaran satker, lalu membandingkan capaiannya dengan target penyerapan triwulanan.
 
-**Buka di [ajoedya.github.io/bagumdki/realisasi](https://ajoedya.github.io/bagumdki/realisasi/)**.
+**Buka di [umum.in/realisasi](https://umum.in/realisasi/)**.
 
 Dashboard bisa dibuka di peramban komputer maupun ponsel, tanpa perlu memasang aplikasi atau masuk dengan akun.
 

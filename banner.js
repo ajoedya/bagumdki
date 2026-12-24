@@ -18,7 +18,7 @@
   if (window.BannerBersama) return;
 
   var KUNCI_SIMPAN = "bagumdki-konten";
-  var ALAMAT_SITUS = "https://ajoedya.github.io/bagumdki/";
+  var ALAMAT_SITUS = "https://umum.in/";
 
   // Folder beranda. Di situs: folder induk dari halaman ini (berkas ini ada di akar situs).
   // Dari berkas lokal (file:), atau bila skrip disisipkan langsung ke halaman: alamat situs publik.

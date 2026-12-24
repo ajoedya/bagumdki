@@ -40,7 +40,7 @@ Tiga berkas `tema.js`, `gaya.css`, dan `bersama.js` adalah tulang punggungnya. K
 
 ## 2. Menerbitkan pertama kali
 
-> **Catatan per Oktober 2026.** Olah PDF kini menjadi folder `bengkelpdf/` di dalam repo `bagumdki` dan terbit di `https://ajoedya.github.io/bagumdki/bengkelpdf/`. Pembaruan cukup dilakukan dengan mengubah berkas di folder itu. Langkah di bawah hanya diperlukan bila situs ini kelak diterbitkan ulang sebagai repo tersendiri.
+> **Catatan per Oktober 2026.** Olah PDF kini menjadi folder `bengkelpdf/` di dalam repo `bagumdki` dan terbit di `https://umum.in/bengkelpdf/`. Pembaruan cukup dilakukan dengan mengubah berkas di folder itu. Langkah di bawah hanya diperlukan bila situs ini kelak diterbitkan ulang sebagai repo tersendiri.
 
 1. Kumpulkan seluruh berkas pada tabel di atas dalam satu folder di komputer, lalu cocokkan ulang daftarnya.
 2. Buka `github.com`, buat akun bila belum punya, lalu klik tanda tambah di pojok kanan atas dan pilih **New repository**.

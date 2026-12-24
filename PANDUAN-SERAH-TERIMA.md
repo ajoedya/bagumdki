@@ -1,6 +1,6 @@
 # Panduan serah terima Layanan Bagian Umum
 
-Panduan ini untuk pengelola berikutnya situs Layanan Bagian Umum Kanwil DJKN DKI Jakarta (`ajoedya.github.io/bagumdki`). Isinya: apa saja yang membuat situs ini berjalan, akses yang harus diserahkan, pekerjaan rutin, dan cara memulihkan bila ada yang putus.
+Panduan ini untuk pengelola berikutnya situs Layanan Bagian Umum Kanwil DJKN DKI Jakarta (`umum.in`). Isinya: apa saja yang membuat situs ini berjalan, akses yang harus diserahkan, pekerjaan rutin, dan cara memulihkan bila ada yang putus.
 
 Repo ini terbuka untuk umum. **Jangan menulis kunci, kata sandi, alamat spreadsheet, atau nama akun pribadi di berkas ini.** Catat semua itu di dokumen serah terima internal kantor.
 
@@ -21,6 +21,7 @@ Situs ini dimulai tanpa data. Kerjakan sekali, berurutan:
 | Bagian | Fungsinya | Bila putus |
 |---|---|---|
 | Repo GitHub `bagumdki` | Seluruh halaman situs. Setiap perubahan di cabang `main` langsung tayang lewat GitHub Pages | Situs tidak bisa diperbarui. Halaman yang sudah tayang tetap jalan |
+| Domain `umum.in` | Alamat situs. Catatan DNS-nya mengarah ke GitHub Pages, dan namanya tertulis di berkas `CNAME` serta di Settings > Pages | Situs tidak bisa dibuka lewat alamat itu bila domain tidak diperpanjang |
 | Spreadsheet penyimpan beserta Apps Script `AdminBeranda.gs` | Isi beranda, pop up, data realisasi, prognosa, statistik, daftar penyunting, dan log. Dasbor admin menyimpan ke sini | Beranda memakai isi cadangan di `konten.js`. Dasbor admin, Monitoring Realisasi (data terbaru), dan Prognosa tidak bisa dipakai |
 | Spreadsheet Monitoring E-Perjadin beserta `TautanBukti.gs` | Data status pembayaran surat tugas. Tab E-Perjadin diterbitkan sebagai CSV (Publish to web) | Halaman Perjadin kosong dan daftar ST di Prognosa tidak muncul |
 | Olah PDF (`bengkelpdf/`) | Seluruhnya berjalan di peramban, tanpa server | Tidak bergantung pada akun mana pun selain repo |
@@ -34,6 +35,7 @@ Catat di dokumen internal siapa pemilik setiap akses berikut dan kapan diserahka
 | Akses | Cara menyerahkan |
 |---|---|
 | Repo GitHub | Tambahkan pengelola baru sebagai *collaborator* (Settings > Collaborators), atau pindahkan repo ke akun organisasi kantor (Settings > Transfer). Setelah dipindah, periksa Settings > Pages: sumbernya cabang `main` |
+| Domain `umum.in` | Serahkan akses ke akun penyedia domain, atau pindahkan kepemilikannya, dan catat tanggal perpanjangannya |
 | Spreadsheet penyimpan dan Apps Script | Bagikan spreadsheet sebagai editor kepada pengelola baru. Aplikasi web berjalan **sebagai pemilik deployment**, jadi bila akun pemilik tidak aktif lagi, ikuti langkah di bagian 5 |
 | Spreadsheet Monitoring E-Perjadin | Bagikan sebagai editor kepada pengelola baru. Pemicu `TautanBukti.gs` berjalan atas nama akun yang memasangnya, jadi pasang ulang pemicunya dari akun pengelola baru (fungsi `pasangPemicu`) |
 | Kunci admin | Ganti lewat menu spreadsheet **Dasbor Beranda > Setel kunci admin**. Kunci lama langsung tidak berlaku |

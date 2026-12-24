@@ -2,7 +2,7 @@
 
 Kumpulan perkakas PDF untuk pekerjaan sehari-hari di kantor, buatan Kanwil DJKN DKI Jakarta. Seluruh pengolahan berjalan di peramban pengguna, jadi **berkas tidak pernah diunggah ke server mana pun**.
 
-**Buka situsnya di [ajoedya.github.io/bagumdki/bengkelpdf](https://ajoedya.github.io/bagumdki/bengkelpdf/)**
+**Buka situsnya di [umum.in/bengkelpdf](https://umum.in/bengkelpdf/)**
 
 ![Beranda Olah PDF](dokumentasi/beranda.jpg)
 
@@ -10,15 +10,15 @@ Kumpulan perkakas PDF untuk pekerjaan sehari-hari di kantor, buatan Kanwil DJKN 
 
 | No | Perkakas | Kegunaan |
 |---|---|---|
-| 01 | [Gabung/Pecah](https://ajoedya.github.io/bagumdki/bengkelpdf/gabung-pecah) | Menggabungkan beberapa PDF, mengurutkan, memutar, dan memberi nomor halaman, lalu menyimpannya sebagai satu berkas, mengambil halaman tertentu, atau memecahnya satu berkas per halaman |
-| 02 | [Edit Konten PDF](https://ajoedya.github.io/bagumdki/bengkelpdf/koreksi) | Mengetik langsung di halaman dengan gaya huruf aslinya, menyunting satu paragraf dengan alir ulang dan perataan, mengganti, memutar, atau memotong gambar, menandai dengan stabilo, coretan, dan catatan, mengenali teks pindaian lewat OCR, serta menyisipkan teks, gambar, dan bentuk |
-| 03 | [Watermark](https://ajoedya.github.io/bagumdki/bengkelpdf/tanda-air) | Membubuhkan tulisan seperti SALINAN atau KONSEP |
-| 04 | [PDF dan Gambar](https://ajoedya.github.io/bagumdki/bengkelpdf/gambar) | Mengubah halaman PDF menjadi JPG, atau menyusun gambar menjadi PDF |
-| 05 | [PDF ke Word](https://ajoedya.github.io/bagumdki/bengkelpdf/word) | Mengubah PDF menjadi dokumen Word yang bisa disunting, termasuk hasil pindaian lewat OCR |
-| 06 | [Penanda TTE](https://ajoedya.github.io/bagumdki/bengkelpdf/penanda) | Membubuhkan penanda tulisan tanda tangan elektronik |
-| 07 | [Ubah Ukuran Kertas](https://ajoedya.github.io/bagumdki/bengkelpdf/pengubah-uk) | Menyesuaikan ukuran halaman, misalnya ke A4 atau F4 |
-| 08 | [Kompres PDF](https://ajoedya.github.io/bagumdki/bengkelpdf/kompres) | Memperkecil ukuran berkas dengan teks tetap utuh dan bisa dicari |
-| 09 | [Kunci PDF](https://ajoedya.github.io/bagumdki/bengkelpdf/kunci) | Memberi kata sandi (AES-256) dan membatasi izin cetak, salin, atau ubah, atau membuka kunci berkas yang kata sandinya diketahui |
+| 01 | [Gabung/Pecah](https://umum.in/bengkelpdf/gabung-pecah) | Menggabungkan beberapa PDF, mengurutkan, memutar, dan memberi nomor halaman, lalu menyimpannya sebagai satu berkas, mengambil halaman tertentu, atau memecahnya satu berkas per halaman |
+| 02 | [Edit Konten PDF](https://umum.in/bengkelpdf/koreksi) | Mengetik langsung di halaman dengan gaya huruf aslinya, menyunting satu paragraf dengan alir ulang dan perataan, mengganti, memutar, atau memotong gambar, menandai dengan stabilo, coretan, dan catatan, mengenali teks pindaian lewat OCR, serta menyisipkan teks, gambar, dan bentuk |
+| 03 | [Watermark](https://umum.in/bengkelpdf/tanda-air) | Membubuhkan tulisan seperti SALINAN atau KONSEP |
+| 04 | [PDF dan Gambar](https://umum.in/bengkelpdf/gambar) | Mengubah halaman PDF menjadi JPG, atau menyusun gambar menjadi PDF |
+| 05 | [PDF ke Word](https://umum.in/bengkelpdf/word) | Mengubah PDF menjadi dokumen Word yang bisa disunting, termasuk hasil pindaian lewat OCR |
+| 06 | [Penanda TTE](https://umum.in/bengkelpdf/penanda) | Membubuhkan penanda tulisan tanda tangan elektronik |
+| 07 | [Ubah Ukuran Kertas](https://umum.in/bengkelpdf/pengubah-uk) | Menyesuaikan ukuran halaman, misalnya ke A4 atau F4 |
+| 08 | [Kompres PDF](https://umum.in/bengkelpdf/kompres) | Memperkecil ukuran berkas dengan teks tetap utuh dan bisa dicari |
+| 09 | [Kunci PDF](https://umum.in/bengkelpdf/kunci) | Memberi kata sandi (AES-256) dan membatasi izin cetak, salin, atau ubah, atau membuka kunci berkas yang kata sandinya diketahui |
 
 ## Privasi
 
