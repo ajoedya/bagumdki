@@ -54,7 +54,7 @@ var ZONA_WAKTU = "Asia/Jakarta";  // tanggal statistik dan log mengikuti WIB
 var POTONG = 45000;             // panjang teks per sel (batas sel Google Sheets 50.000 karakter)
 // Versi kode dan fitur yang dikenali. Dasbor admin membacanya lewat doGet (aksi=versi) untuk memastikan
 // deployment yang tayang sudah memakai kode ini. Naikkan tanggalnya setiap kali kode diubah.
-var VERSI_SKRIP = "2026-12-23a";
+var VERSI_SKRIP = "2026-12-24a";
 var FITUR_SKRIP = ["pemberitahuan", "pengumuman-jendela", "pengumuman-klik", "prognosa", "prognosa-kesesuaian", "tahun-baru", "saklar-fitur"];
 // Prognosa kegiatan dan pengajuan TUP (prognosa/). Isian per unit di tab Prognosa; aturan dan kunci bersama seksi di Properti Skrip.
 var TAB_PROGNOSA = "Prognosa";
@@ -505,6 +505,9 @@ function periksa_(k) {
       // Umumin 2027: nama tujuan pengganti tebakan otomatis, dan tanda layanan utama.
       var tj = teks_(x.tujuan, 40); if (tj) o.tujuan = tj;
       if (x.utama) o.utama = true;
+      // Rincian layanan di panel kanan beranda. saat, siap, dan terkait berisi satu butir per baris.
+      if (IKON_KELOMPOK_.indexOf(x.ikon) >= 0) o.ikon = x.ikon;
+      [["tombol", 40], ["saat", 600], ["siap", 600], ["terkait", 600]].forEach(function (f) { var v = teks_(x[f[0]], f[1]); if (v.trim()) o[f[0]] = v; });
       var gb = gayaButir_(x.gaya); if (gb) o.gaya = gb;
       jadwal_(o, x);
       return o;
@@ -533,7 +536,7 @@ function periksa_(k) {
    Hanya angka dalam batas, kode warna #rrggbb, dan kunci huruf dari daftar putih yang lolos,
    jadi tidak ada teks bebas yang bisa masuk ke CSS beranda. Daftar ini harus sama dengan ELEMEN dan HURUF di konten.js. */
 var GAYA_ELEMEN_ = { judul: true, subjudul: true, deskripsi: true, label: true, bagian: true, tj: true, tu: true, ij: true, ii: true, kaki: true };
-var GAYA_PANEL_ = { judul: true, subjudul: true, deskripsi: true, label: true };
+var GAYA_PANEL_ = { subjudul: true, label: true };
 var GAYA_HURUF_ = { "public-sans": true, "inter": true, "source-sans": true, "atkinson": true, "lora": true, "sistem": true };
 var GAYA_TEBAL_ = { "400": true, "500": true, "600": true, "700": true, "800": true };
 function angkaGaya_(v, min, maks) { v = Number(v); return isFinite(v) ? Math.min(maks, Math.max(min, Math.round(v * 100) / 100)) : 1; }

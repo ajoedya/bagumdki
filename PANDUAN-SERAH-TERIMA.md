@@ -45,6 +45,7 @@ Catat di dokumen internal siapa pemilik setiap akses berikut dan kapan diserahka
 ### Setiap bulan
 
 - Mulai tanggal 5, impor Laporan Ketersediaan Dana Detail (Fa) 16 Segmen bulan lalu di dasbor admin > Monev anggaran, periksa rekonsiliasinya, lalu terbitkan. Dasbor menampilkan pengingat bila data yang tayang sudah tertinggal. Pengingat surel bisa dipasang lewat menu **Dasbor Beranda > Pasang pengingat impor bulanan**.
+- Bila syarat atau alur sebuah layanan berubah, perbarui kolom **Dipakai saat** dan **Yang perlu disiapkan** di dasbor admin, tab Tautan.
 - Perbarui informasi dan pop up di beranda bila ada kabar baru. Beri tanggal **Tayang sampai** supaya kabar lama hilang sendiri.
 
 ### Setiap pergantian tahun anggaran (Desember sampai Februari)

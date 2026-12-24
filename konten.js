@@ -22,13 +22,16 @@ window.SUMBER_CSV_PERJADIN = "";
 
 window.ALAMAT_SKRIP = "";
 
+/* Tautan memuat rincian untuk panel kanan beranda: ikon, tombol (tulisan tombol), saat, siap, dan terkait
+   (satu baris satu butir; terkait berisi judul layanan lain). Yang "tampil": false adalah draf: tinggal diisi alamatnya
+   lalu ditampilkan lewat dasbor admin. */
 window.KONTEN_BAWAAN = {
   "versi": 1,
   "umum": {
     "label": "Layanan / Bagian Umum / Kanwil DJKN DKI Jakarta",
-    "judul": "Layanan Bagian Umum",
+    "judul": "Layanan apa yang Anda perlukan?",
     "subjudul": "untuk urusan kantor yang lebih mudah.",
-    "deskripsi": "Perjalanan dinas, keuangan, dan perkakas kerja pegawai Kanwil DJKN DKI Jakarta dalam satu halaman.",
+    "deskripsi": "",
     "keteranganAtas": "KANWIL DJKN DKI JAKARTA",
     "keteranganBawah": "Layanan sederhana untuk pekerjaan yang lebih mudah.",
     "kaki": "Bagian Umum Kanwil DJKN DKI Jakarta",
@@ -45,15 +48,14 @@ window.KONTEN_BAWAAN = {
     { "id": "perkakas", "nama": "Perkakas", "judulBagian": "Perkakas", "arsip": false, "tampil": true }
   ],
   "tautan": [
-    { "tampil": true, "kelompok": "perjadin", "judul": "Monitoring E-Perjadin",
-      "uraian": "Pantau pencairan SPD dan catatan koreksi dari staf PPK, PPK, atau bendahara.",
-      "alamat": "perjadin/", "kunci": "perjadin perjalanan dinas spd pencairan pantau koreksi ppk bendahara surat tugas st status pembayaran" },
-    { "tampil": true, "kelompok": "keuangan", "judul": "Sisa Dana",
-      "uraian": "Cek dana yang masih tersedia sebelum mengusulkan kegiatan.",
-      "alamat": "realisasi/", "kunci": "keuangan saldo sisa dana pagu anggaran realisasi" },
-    { "tampil": true, "kelompok": "perkakas", "judul": "Olah PDF",
-      "uraian": "Edit teks, gabung, pecah, dan beri tanda air pada PDF.",
-      "alamat": "bengkelpdf/", "kunci": "olah bengkel perkakas pdf kunci sandi password protect edit teks gabung pecah watermark tanda air kompres word naskah" }
+    {"tampil": true, "kelompok": "perjadin", "judul": "Monitoring E-Perjadin", "uraian": "Pantau pembayaran surat tugas Anda.", "alamat": "perjadin/", "kunci": "perjadin perjalanan dinas spd pencairan pantau koreksi ppk bendahara surat tugas st status pembayaran", "ikon": "aktivitas", "tombol": "", "saat": "Berkas sudah dikirim dan Anda menunggu pembayaran\nAda catatan koreksi yang perlu diperbaiki", "siap": "Nama pegawai atau nomor surat tugas", "terkait": "Data dukung perjadin\nPemutakhiran rekening"},
+    {"tampil": false, "kelompok": "perjadin", "judul": "Templat ND usulan perjadin", "uraian": "Nota dinas usulan yang tinggal diisi.", "alamat": "", "kunci": "nota dinas nd template templat usulan perjalanan dinas", "ikon": "dokumen", "tombol": "Unduh templat", "saat": "Kegiatan sudah disetujui atasan\nSurat tugas belum terbit", "siap": "Nama peserta, tujuan, dan tanggal\nDasar penugasan, misalnya undangan", "terkait": "Sisa dana\nData dukung perjadin"},
+    {"tampil": false, "kelompok": "perjadin", "judul": "Data dukung perjadin", "uraian": "Format suket kehadiran, SKTJM, dan surat pernyataan.", "alamat": "", "kunci": "sktjm suket kehadiran presensi surat pernyataan spj", "ikon": "arsip", "tombol": "Buka folder data dukung", "saat": "Sebelum berangkat, untuk membawa formatnya\nSetelah pulang, saat menyusun SPJ", "siap": "Nomor dan tanggal surat tugas", "terkait": "Monitoring E-Perjadin\nOlah PDF"},
+    {"tampil": true, "kelompok": "keuangan", "judul": "Sisa dana", "uraian": "Sisa pagu menurut unit dan jenis belanja.", "alamat": "realisasi/", "kunci": "keuangan saldo sisa dana pagu anggaran realisasi", "ikon": "dompet", "tombol": "Lihat sisa dana", "saat": "Sebelum mengusulkan kegiatan\nSaat menyusun prognosa", "siap": "Tidak ada, langsung bisa dibuka", "terkait": "Prognosa kegiatan\nTemplat ND usulan perjadin"},
+    {"tampil": false, "kelompok": "keuangan", "judul": "Pemutakhiran rekening", "uraian": "Perbarui rekening penerima pembayaran.", "alamat": "", "kunci": "rekening bank honor pembayaran", "ikon": "ceklis", "tombol": "Perbarui rekening", "saat": "Rekening berganti atau tidak aktif\nBaru pindah ke unit ini", "siap": "Nomor rekening\nFoto halaman depan buku tabungan", "terkait": "Monitoring E-Perjadin"},
+    {"tampil": false, "kelompok": "keuangan", "judul": "Capaian output", "uraian": "Pengisian capaian keluaran tiap bidang.", "alamat": "", "kunci": "caput capaian output keluaran ro", "ikon": "grafik", "tombol": "Isi capaian output", "saat": "Setiap akhir bulan\nSetelah kegiatan selesai", "siap": "Jumlah keluaran yang selesai\nPenjelasan bila belum tercapai", "terkait": "Sisa dana"},
+    {"tampil": true, "kelompok": "perkakas", "judul": "Olah PDF", "uraian": "Gabung, pecah, sunting, dan perkecil PDF di peramban.", "alamat": "bengkelpdf/", "kunci": "olah bengkel perkakas pdf kunci sandi password protect edit teks gabung pecah watermark tanda air kompres word naskah", "ikon": "kunci-pas", "tombol": "", "saat": "Menyatukan berkas SPJ\nBerkas ditolak karena terlalu besar", "siap": "Berkas PDF di perangkat Anda. Berkas tidak diunggah ke server", "terkait": "Data dukung perjadin"},
+    {"tampil": false, "kelompok": "perkakas", "judul": "Prognosa kegiatan", "uraian": "Isian rencana kegiatan untuk pengajuan TUP.", "alamat": "prognosa/", "kunci": "prognosa tup rencana kegiatan usulan", "ikon": "kalender", "tombol": "Isi prognosa", "saat": "Saat Bagian Umum membuka masa pengisian", "siap": "Kunci prognosa dari Bagian Umum\nRencana kegiatan dan perkiraan biayanya", "terkait": "Sisa dana"}
   ],
   "banner": {
     "koleksi": "2026-12-jakarta",
@@ -223,9 +225,9 @@ window.Konten = (function () {
      Dipakai beranda untuk membangun <style id="gayaDinamis"> dan dasbor admin untuk formulir serta peringatan kontras.
      Hanya angka dan kode warna heks yang lolos, jadi hasilnya aman dipasang sebagai CSS. */
   var ELEMEN = [
-    { id: "judul",     nama: "Judul besar",              panel: true,  sel: "h1 .judul-utama",   wajar: "32 px" },
+    { id: "judul",     nama: "Judul besar",              panel: false, sel: "h1 .judul-utama",   wajar: "32 px" },
     { id: "subjudul",  nama: "Subjudul emas",            panel: true,  sel: "#isiSubjudul",      wajar: "22 px" },
-    { id: "deskripsi", nama: "Deskripsi panel",          panel: true,  sel: ".panel-deskripsi",  wajar: "15 px" },
+    { id: "deskripsi", nama: "Deskripsi panel",          panel: false, sel: ".panel-deskripsi",  wajar: "15 px" },
     { id: "label",     nama: "Label kecil",              panel: true,  sel: ".panel .label",     wajar: "12 px" },
     { id: "bagian",    nama: "Judul bagian",             panel: false, sel: ".bagian h2",        wajar: "12 px" },
     { id: "tj",        nama: "Judul kartu tautan",       panel: false, sel: ".uraian strong",    wajar: "16 px" },
@@ -234,21 +236,21 @@ window.Konten = (function () {
     { id: "ii",        nama: "Isi kotak informasi",      panel: false, sel: ".info p:last-child", wajar: "14 px" },
     { id: "kaki",      nama: "Teks kaki halaman",        panel: false, sel: ".kaki",             wajar: "14 px" }
   ];
-  /* Elemen Umumin 2027 (pratinjau desain beranda baru). Id sama dengan ELEMEN supaya simpanan gaya dan daftar putih
-     gaya_ di Apps Script tetap berlaku; yang berbeda hanya selektor, ukuran bawaan, dan letaknya. Di Umumin 2027
-     pengumuman (kaca navy) dan kepala kartu kelompok (navy) sama di kedua mode, jadi diperlakukan seperti teks panel (satu warna).
-     latar: warna latar untuk pemeriksaan kontras, bila bukan navy panel (#3a5973 = kaca pengumuman di atas foto terang). */
+  /* Elemen beranda yang sekarang. Id sama dengan ELEMEN supaya simpanan gaya dan daftar putih gaya_ di Apps Script tetap
+     berlaku; yang berbeda hanya selektor (di desain/beranda.css), ukuran bawaan, dan letaknya. panel harus sama dengan ELEMEN,
+     dan daftar id berpanel sama dengan GAYA_PANEL_ di Apps Script.
+     latar: warna latar untuk pemeriksaan kontras bila bukan putih. */
   var ELEMEN_2027 = [
-    { id: "judul",     nama: "Judul panel",              panel: true,  sel: ".panel h1",              wajar: "26 px" },
-    { id: "deskripsi", nama: "Deskripsi panel",          panel: true,  sel: ".panel-deskripsi",       wajar: "14 px" },
-    { id: "ij",        nama: "Judul pengumuman",         panel: true,  sel: ".panel .info-judul",     wajar: "15 px", latar: "#3a5973" },
-    { id: "ii",        nama: "Isi pengumuman",           panel: true,  sel: ".panel .info-isi",       wajar: "14 px", latar: "#3a5973" },
-    { id: "bagian",    nama: "Judul kartu kelompok",     panel: true,  sel: ".kelompok-nama",         wajar: "17 px" },
-    { id: "tj",        nama: "Judul layanan",            panel: false, sel: ".layanan-judul",         wajar: "16 px" },
-    { id: "tu",        nama: "Uraian layanan",           panel: false, sel: ".layanan-uraian",        wajar: "14 px" },
-    { id: "kaki",      nama: "Teks kaki halaman",        panel: false, sel: ".kaki",                  wajar: "14 px" }
+    { id: "judul",     nama: "Judul beranda",            panel: false, sel: ".beranda h1",            wajar: "40 px" },
+    { id: "deskripsi", nama: "Deskripsi beranda",        panel: false, sel: ".beranda-deskripsi",     wajar: "16 px" },
+    { id: "bagian",    nama: "Nama kelompok",            panel: false, sel: ".daftar .daftar-grup",   wajar: "14 px" },
+    { id: "tj",        nama: "Nama layanan",             panel: false, sel: ".daftar-butir:not(.aktif) .daftar-nama", wajar: "16 px" },
+    { id: "tu",        nama: "Uraian dan rincian layanan", panel: false, sel: ".rinci-isi .rinci-teks", wajar: "16 px" },
+    { id: "ij",        nama: "Judul pengumuman",         panel: false, sel: ".info .info-judul",      wajar: "16 px", latar: "#fff6e1" },
+    { id: "ii",        nama: "Isi pengumuman",           panel: false, sel: ".info .info-isi",        wajar: "14 px", latar: "#fff6e1" },
+    { id: "kaki",      nama: "Teks kaki halaman",        panel: false, sel: ".beranda .kaki",         wajar: "14 px" }
   ];
-  // Kepekatan kartu kaca di panel Umumin 2027. Hanya pilihan dari daftar ini yang tersimpan (sama dengan gaya_ di Apps Script).
+  // Kepekatan kartu kaca di panel Monitoring E-Perjadin. Hanya pilihan dari daftar ini yang tersimpan (sama dengan gaya_ di Apps Script).
   var KACA = [["sedang", "Sedang (bawaan)"], ["pekat", "Pekat"]];
   /* Ikon kartu kelompok Umumin 2027 (garis, kotak 24). Kode ikon harus sama dengan IKON_KELOMPOK_ di Apps Script.
      Kelompok tanpa pilihan ikon memakai IKON_OTOMATIS menurut kodenya, lalu ikon kisi. */
@@ -289,6 +291,8 @@ window.Konten = (function () {
     for (var i = 0; i < IKON_KELOMPOK.length; i++) if (IKON_KELOMPOK[i][0] === kode) return IKON_KELOMPOK[i][2];
     return IKON_KELOMPOK[IKON_KELOMPOK.length - 1][2];
   }
+  // Isi <svg> ikon sebuah layanan: pilihan admin (daftar yang sama), atau ikut ikon kelompoknya.
+  function ikonLayanan(t, k) { return t && t.ikon ? ikonKelompok({ ikon: t.ikon }) : ikonKelompok(k); }
   var HURUF = {
     "public-sans": { nama: "Public Sans (bawaan)", tumpukan: '"Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif', gf: "" },
     "inter":       { nama: "Inter", tumpukan: '"Inter", system-ui, -apple-system, "Segoe UI", sans-serif', gf: "Inter:wght@400;500;600;700;800" },
@@ -420,7 +424,7 @@ window.Konten = (function () {
         if (b.warnaGelap) css += ':root[data-mode="gelap"] ' + k + " " + selJ + "{color:" + b.warnaGelap + "}\n";
       });
     };
-    if (konten && d27) { butir(konten.tautan, "gx-t", "tj", "tu", ".layanan-judul"); butir(konten.info, "gx-i", "ij", "ii", ".info-judul"); }
+    if (konten && d27) { butir(konten.tautan, "gx-t", "tj", "tu", ".daftar-butir:not(.aktif) .daftar-nama"); butir(konten.info, "gx-i", "ij", "ii", ".info-judul"); }
     else if (konten) { butir(konten.tautan, "gx-t", "tj", "tu", ".uraian strong"); butir(konten.info, "gx-i", "ij", "ii", "strong"); }
     return css;
   }
@@ -431,7 +435,7 @@ window.Konten = (function () {
     return daftar.length ? "https://fonts.googleapis.com/css2?" + daftar.map(function (f) { return "family=" + f; }).join("&") + "&display=swap" : "";
   }
 
-  return { ELEMEN: ELEMEN, ELEMEN_2027: ELEMEN_2027, KACA: KACA, IKON_KELOMPOK: IKON_KELOMPOK, ikonKelompok: ikonKelompok, namaTujuan: namaTujuan, TINGGI_FOTO: TINGGI_FOTO, tinggiFoto: tinggiFoto, HURUF: HURUF, PRESET_TEMA: PRESET_TEMA, TEBAL: TEBAL, UTAMA_BAWAAN: UTAMA_BAWAAN, AKSEN_BAWAAN: AKSEN_BAWAAN,
+  return { ELEMEN: ELEMEN, ELEMEN_2027: ELEMEN_2027, KACA: KACA, IKON_KELOMPOK: IKON_KELOMPOK, ikonKelompok: ikonKelompok, ikonLayanan: ikonLayanan, namaTujuan: namaTujuan, TINGGI_FOTO: TINGGI_FOTO, tinggiFoto: tinggiFoto, HURUF: HURUF, PRESET_TEMA: PRESET_TEMA, TEBAL: TEBAL, UTAMA_BAWAAN: UTAMA_BAWAAN, AKSEN_BAWAAN: AKSEN_BAWAAN,
     rapikanGaya: rapikanGaya, rapikanButir: rapikanButir, punyaGaya: punyaGaya, periksaGaya: periksaGaya, cssGaya: cssGaya, alamatHuruf: alamatHuruf, kontras: kontras,
     isiTeks: isiTeks, polos: polos, alamatAman: alamatAman, bannerRingan: bannerRingan, luar: luar, salin: salin, rapikan: rapikan, slug: slug, statusJadwal: statusJadwal, dalamJadwal: dalamJadwal, hariIni: hariIni,
     PEMBERITAHUAN: PEMBERITAHUAN, rapikanButirPemberitahuan: rapikanButirPemberitahuan };

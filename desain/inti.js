@@ -1,5 +1,5 @@
 /* ============================================================
-   Umumin 2027, inti beranda. Dipakai beranda (index.html di akar) dan Perjadin.
+   Inti beranda. Dipakai beranda (index.html di akar) dan Perjadin.
    Membaca isi beranda (simpanan peramban, lalu KONTEN_BAWAAN, lalu isi terbaru dari Apps Script yang disimpan
    untuk kunjungan berikutnya), lalu mengisi wadah yang ditandai atribut data-*:
      data-isi="judul|subjudul|deskripsi|label|keteranganAtas|keteranganBawah|kaki"  teks umum
@@ -7,9 +7,11 @@
      data-gerbang        tombol Gerbang Internal
      data-banner         elemen berlatar foto banner (siang atau malam mengikuti mode)
      data-info           daftar pengumuman; data-info-bagian disembunyikan bila kosong
-     data-layanan        semua kelompok dan layanannya
-     data-arsip          kelompok arsip, dilipat dalam <details> (bila wadah ini tidak ada, arsip ikut di data-layanan)
-     data-cari, data-status, data-kosong   pencarian
+     data-layanan        daftar layanan per kelompok (tombol); kelompok arsip dilipat di bawahnya
+     data-rinci          panel rincian layanan terpilih: saat dipakai, yang disiapkan, tombol buka, layanan terkait
+     data-kosong         pesan bila belum ada layanan yang tampil
+     data-cari, data-hasil, data-status   pencarian beserta daftar hasilnya
+   Layanan terakhir yang dipilih diingat di peramban dan dipasang di alamat (#sisa-dana) supaya bisa dibagikan.
    Gaya dari tab Tampilan admin (ukuran, ketebalan, warna teks, huruf, kepekatan kaca) dipasang bila <body data-gaya>.
    Statistik kunjungan dan klik hanya dikirim bila <body data-statistik> (beranda tayang), dan pop up bersama
    dipakai bila popup.js dimuat.
@@ -41,14 +43,11 @@
     peringatan: svg('<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>'),
     luar: svg('<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>')
   };
-  // Ikon kelompok dipilih di tab Kelompok admin; daftarnya ada di Konten.IKON_KELOMPOK.
-  function ikonKelompok(k) { return svg(K.ikonKelompok(k)); }
 
   // Tujuan tautan disebut terang-terangan, supaya pegawai tahu apa yang akan terbuka.
   // Nama dari admin (t.tujuan) menimpa tebakan Konten.namaTujuan.
   function tujuan(t, alamat) { return K.polos(t.tujuan || "") || K.namaTujuan(alamat); }
   function tayang(x) { return x && x.tampil !== false && K.dalamJadwal(x); }
-  // Selama masih pratinjau, tautan ke aplikasi di situs ini diarahkan ke prototipe Umumin 2027-nya.
 
   /* ---------- Teks umum, tanggal, gerbang ---------- */
   function gambarUmum() {
@@ -86,10 +85,10 @@
         var a = el("article", "info" + (x.sematkan ? " disemat" : ""));
         if (K.punyaGaya(x)) a.classList.add("gx-i" + konten.info.indexOf(x));
         var topik = K.polos(x.label || "").replace(/^\[|\]$/g, "");
-        // Ikon segitiga tanda seru di kanan kop (hiasan).
+        // Ikon segitiga tanda seru (hiasan).
         var ikon = el("span", "info-ikon"); ikon.innerHTML = IKON.peringatan; a.appendChild(ikon);
-        // Kop dan judul selalu tampil; rincian (isi) terlipat dan dibuka dengan mengeklik kartu.
-        var rinci = x.isi ? el("details", "info-rinci") : null;
+        // Isi pendek langsung tampil. Isi panjang terlipat dan dibuka dengan mengeklik judulnya.
+        var rinci = x.isi && x.isi.length > 160 && x.judul ? el("details", "info-rinci") : null;
         var kepala = rinci ? el("summary", "info-ringkas") : a;
         if (topik || x.sematkan) {
           var t = el("span", "info-topik");
@@ -106,8 +105,8 @@
           rinci.appendChild(kepala);
           rinci.appendChild(K.isiTeks(el("p", "info-isi"), x.isi));
           a.appendChild(rinci);
-        }
-        // Lewat dari batas, pengumuman masuk lipatan supaya panel tidak memanjang.
+        } else if (x.isi) a.appendChild(K.isiTeks(el("p", "info-isi"), x.isi));
+        // Lewat dari batas, pengumuman masuk lipatan supaya daftar tidak memanjang.
         if (i >= batas) {
           if (!lipat) {
             lipat = el("details", "info-lain");
@@ -121,80 +120,185 @@
     });
   }
 
-  /* ---------- Kelompok dan layanan ---------- */
+  /* ---------- Daftar layanan dan panel rincian (beranda) ---------- */
+  var panel = $("[data-rinci]"), dua = panel && panel.parentNode, kini = "", tertutup = false, hashDibaca = false;
+  var sempit = window.matchMedia ? window.matchMedia("(max-width: 767px)") : { matches: false };
+  function kode(t) { return K.slug(K.polos(t.judul)); }   // juga penanda klik untuk tab Statistik
+  function baris(x) { return String(x || "").split(/\r?\n/).map(function (v) { return v.trim(); }).filter(Boolean); }
   function daftarKelompok() {
     var tautan = konten.tautan.filter(function (t) { return tayang(t) && K.alamatAman(t.alamat); });
     return konten.kelompok.filter(function (k) { return k.tampil !== false; }).map(function (k) {
       return { k: k, isi: tautan.filter(function (t) { return t.kelompok === k.id; }) };
     }).filter(function (g) { return g.isi.length; });
   }
+  // Semua layanan yang tampil, urut seperti di daftar.
+  function daftarLayanan() {
+    return daftarKelompok().reduce(function (h, g) { return h.concat(g.isi.map(function (t) { return { t: t, k: g.k, id: kode(t) }; })); }, []);
+  }
+  function layanan(id) { return daftarLayanan().filter(function (x) { return x.id === id; })[0]; }
+  // Alamat lompatan: #sisa-dana membuka layanannya, #perjadin (kode kelompok) membuka layanan pertama di kelompok itu.
+  function dariHash() {
+    var h = "";
+    try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) { return ""; }
+    if (!h) return "";
+    var x = layanan(h) || daftarLayanan().filter(function (l) { return l.k.id === h; })[0];
+    return x ? x.id : "";
+  }
   function gambarLayanan() {
-    var data = daftarKelompok();
-    var wadahArsip = $("[data-arsip]");
-    if (wadahArsip) wadahArsip.textContent = "";
-    semua("[data-layanan]").forEach(function (wadah) {
-      wadah.textContent = "";
-      data.forEach(function (g, urut) {
-        var k = g.k, lipat = k.arsip && wadahArsip, s = el("section", "kelompok" + (k.arsip ? " arsip" : "") + " w" + (urut % 3));
-        // Kode kelompok jadi alamat lompatan (misalnya #perjadin), sama dengan beranda lama.
-        var bentrok = document.getElementById(k.id);
-        s.id = bentrok && bentrok.closest && !bentrok.closest("[data-layanan], [data-arsip]") ? "k-" + k.id : k.id; s.dataset.kelompok = k.id; s.setAttribute("aria-labelledby", "j-" + k.id);
-        var h = el(lipat ? "summary" : "h2", "kelompok-judul"); h.id = "j-" + k.id;
-        var ik = el("span", "kelompok-ikon"); ik.innerHTML = ikonKelompok(k); h.appendChild(ik);
-        h.appendChild(el("span", "kelompok-nama", K.polos(k.judulBagian || k.nama)));
-        h.appendChild(el("span", "kelompok-jumlah", g.isi.length + " layanan"));
-        // Arsip dilipat: tidak setara dengan layanan aktif, tetapi tetap bisa dibuka dan ikut pencarian.
-        if (lipat) { var d = el("details", "arsip-lipat"); d.appendChild(h); s.appendChild(d); s._lipat = d; }
-        else s.appendChild(h);
-        var ul = el("ul", "layanan-daftar");
-        g.isi.forEach(function (t) {
-          var alamat = K.alamatAman(t.alamat), luar = K.luar(alamat), a = el("a", "layanan");
-          a.dataset.id = K.slug(K.polos(t.judul));   // penanda klik untuk tab Statistik, sama dengan beranda lama
-          a.href = alamat;
-          if (K.punyaGaya(t)) a.classList.add("gx-t" + konten.tautan.indexOf(t));
-          if (luar) { a.target = "_blank"; a.rel = "noopener"; }
-          var ikb = el("span", "layanan-ikon"); ikb.innerHTML = ikonKelompok(k); a.appendChild(ikb);
-          var j = el("span", "layanan-judul"); K.isiTeks(j, t.judul); a.appendChild(j);
-          if (luar) j.appendChild(el("span", "sr-only", " (membuka tab baru)"));
-          if (t.uraian) a.appendChild(K.isiTeks(el("span", "layanan-uraian"), t.uraian));
-          if (t.utama) { a.classList.add("utama"); j.appendChild(el("span", "layanan-utama", "Utama")); }
-          var tj = el("span", "layanan-tujuan"); tj.appendChild(el("span", "layanan-tujuan-nama", tujuan(t, alamat)));
-          var ip = el("span", "layanan-panah"); ip.innerHTML = luar ? IKON.luar : IKON.kanan; tj.appendChild(ip);
-          a.appendChild(tj);
-          a.appendChild(el("span", "layanan-kelompok", K.polos(k.nama)));
-          var li = el("li");
-          li.dataset.cari = [k.nama, t.judul, t.uraian, t.kunci].map(function (x) { return K.polos(x || ""); }).join(" ").toLowerCase();
-          li.appendChild(a); ul.appendChild(li);
-        });
-        (lipat ? s._lipat : s).appendChild(ul);
-        (lipat ? wadahArsip : wadah).appendChild(s);
+    var wadah = $("[data-layanan]");
+    if (!wadah || !panel) return;
+    var data = daftarKelompok(), semuaLayanan = daftarLayanan();
+    dua.appendChild(panel);   // dikeluarkan dulu dari daftar, supaya tidak ikut terhapus
+    if (!hashDibaca) { hashDibaca = true; kini = dariHash() || baca("bagumdki-layanan") || ""; }
+    if (!layanan(kini)) {
+      var awal = semuaLayanan.filter(function (x) { return x.t.utama; })[0] || semuaLayanan[0];
+      kini = awal ? awal.id : "";
+    }
+    semua("[data-kosong]").forEach(function (n) { n.hidden = !!semuaLayanan.length; });
+    dua.hidden = !semuaLayanan.length && $("[data-info-bagian]").hidden;
+    wadah.textContent = "";
+    var arsip = null;
+    data.forEach(function (g) {
+      var s = el("section"), h = el("h2", "daftar-grup", K.polos(g.k.judulBagian || g.k.nama)), ul = el("ul");
+      s.appendChild(h);
+      g.isi.forEach(function (t) {
+        var li = el("li"), b = el("button", "daftar-butir"), ik = el("span");
+        if (K.punyaGaya(t)) li.classList.add("gx-t" + konten.tautan.indexOf(t));
+        b.type = "button"; b.dataset.pilih = kode(t); b.setAttribute("aria-controls", "rinci");
+        ik.innerHTML = svg(K.ikonLayanan(t, g.k)); b.appendChild(ik.firstChild);
+        b.appendChild(K.isiTeks(el("span", "daftar-nama"), t.judul));
+        if (t.utama) b.appendChild(el("span", "daftar-utama", "Utama"));
+        li.appendChild(b); ul.appendChild(li);
       });
+      s.appendChild(ul);
+      // Kelompok arsip dilipat di bawah daftar, tetapi tetap ikut pencarian.
+      if (g.k.arsip) {
+        if (!arsip) { arsip = el("details", "arsip-lipat"); arsip.appendChild(el("summary", "", "Arsip")); }
+        arsip.appendChild(s);
+      } else wadah.appendChild(s);
     });
+    if (arsip) wadah.appendChild(arsip);
+    gambarRinci();
+  }
+  function butirDaftar(judul, isi) {
+    var d = el("div"), ul = el("ul", "rinci-teks");
+    d.appendChild(el("h3", "", judul));
+    isi.forEach(function (x) { ul.appendChild(K.isiTeks(el("li"), x)); });
+    d.appendChild(ul);
+    return d;
+  }
+  function gambarRinci() {
+    var x = layanan(kini);
+    panel.hidden = !x;
+    if (!x) return;
+    var t = x.t, alamat = K.alamatAman(t.alamat), luar = K.luar(alamat), w = $("[data-rinci-isi]");
+    panel.className = "rinci" + (K.punyaGaya(t) ? " gx-t" + konten.tautan.indexOf(t) : "");
+    K.isiTeks($("#rinciNama"), t.judul);
+    K.isiTeks($("[data-rinci-uraian]"), t.uraian);
+    w.textContent = "";
+    if (t.uraian) w.appendChild(K.isiTeks(el("p", "rinci-uraian-hp rinci-teks"), t.uraian));
+    var saat = baris(t.saat), siap = baris(t.siap);
+    if (saat.length || siap.length) {
+      var d = el("div", "rinci-dua");
+      if (saat.length) d.appendChild(butirDaftar("Dipakai saat", saat));
+      if (siap.length) d.appendChild(butirDaftar("Yang perlu disiapkan", siap));
+      w.appendChild(d);
+    }
+    var aksi = el("div", "rinci-aksi"), a = el("a", "layanan", K.polos(t.tombol || "") || "Buka " + K.polos(t.judul));
+    a.href = alamat; a.dataset.id = x.id;
+    if (luar) {
+      a.target = "_blank"; a.rel = "noopener";
+      var i = el("span"); i.innerHTML = IKON.luar; a.appendChild(i.firstChild);
+    }
+    aksi.appendChild(a);
+    // Tujuan di luar situs disebut terang-terangan; nama dari admin juga tampil untuk halaman di situs ini.
+    if (luar || K.polos(t.tujuan || "")) aksi.appendChild(el("span", "rinci-tujuan", tujuan(t, alamat) + (luar ? ", terbuka di tab baru" : "")));
+    w.appendChild(aksi);
+    var terkait = baris(t.terkait).map(function (j) { return layanan(K.slug(K.polos(j))); }).filter(function (y) { return y && y.id !== x.id; });
+    if (terkait.length) {
+      var s = el("div", "rinci-terkait"), ul = el("ul");
+      s.appendChild(el("h3", "", "Sering dipakai bersama"));
+      terkait.forEach(function (y) {
+        var li = el("li"), b = el("button"); b.type = "button"; b.dataset.pilih = y.id;
+        b.appendChild(K.isiTeks(el("span"), y.t.judul)); b.insertAdjacentHTML("beforeend", IKON.kanan);
+        li.appendChild(b); ul.appendChild(li);
+      });
+      s.appendChild(ul); w.appendChild(s);
+    }
+    tempatkanPanel();
+  }
+  // Layar lebar: panel di kolom kanan. Layar sempit: panel tepat di bawah layanan yang dipilih, dan bisa ditutup.
+  function tempatkanPanel() {
+    if (!panel) return;
+    var buka = !(sempit.matches && tertutup), b = null;
+    semua(".daftar-butir").forEach(function (n) {
+      var ya = n.dataset.pilih === kini && buka;
+      n.classList.toggle("aktif", ya); n.setAttribute("aria-expanded", String(ya));
+      if (n.dataset.pilih === kini) b = n;
+    });
+    if (b && b.closest("details")) b.closest("details").open = true;
+    panel.hidden = !b || !buka;
+    if (sempit.matches && b) b.parentNode.appendChild(panel); else dua.appendChild(panel);
+  }
+  function pilih(id, dariPengguna) {
+    if (!layanan(id)) return;
+    kini = id; tertutup = false; gambarRinci();
+    if (!dariPengguna) return;
+    if (!pratinjau) { tulis("bagumdki-layanan", id); try { history.replaceState(null, "", "#" + id); } catch (e) { /* abaikan */ } }
+    var b = $('.daftar-butir[data-pilih="' + id + '"]');
+    b.focus({ preventScroll: true }); b.scrollIntoView({ block: "nearest" });
+  }
+  if (panel) {
+    dua.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-pilih]");
+      if (!b) return;
+      if (sempit.matches && b.classList.contains("aktif")) { tertutup = true; tempatkanPanel(); return; }
+      pilih(b.dataset.pilih, true);
+    });
+    if (sempit.addEventListener) sempit.addEventListener("change", tempatkanPanel);
+    window.addEventListener("hashchange", function () { var id = dariHash(); if (id) pilih(id); });
   }
 
-  /* ---------- Pencarian ---------- */
-  var input = $("[data-cari]");
+  /* ---------- Pencarian: hasil tampil di bawah kotak cari ---------- */
+  var input = $("[data-cari]"), hasil = $("[data-hasil]");
+  function tutupHasil() { hasil.hidden = true; $("[data-status]").textContent = ""; }
   function cari() {
-    if (!input) return;
-    var q = input.value.trim().toLowerCase(), kata = q.split(/\s+/).filter(Boolean), cocok = 0, total = 0;
-    semua("[data-layanan] li, [data-arsip] li").forEach(function (li) {
-      total++;
-      var ya = kata.every(function (k) { return li.dataset.cari.indexOf(k) >= 0; });
-      li.hidden = !ya; if (ya) cocok++;
+    if (!input || !hasil) return;
+    var kata = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    if (!kata.length) { tutupHasil(); return; }
+    var cocok = daftarLayanan().filter(function (x) {
+      var teks = [x.k.nama, x.t.judul, x.t.uraian, x.t.kunci, x.t.saat, x.t.siap].map(function (v) { return K.polos(v || ""); }).join(" ").toLowerCase();
+      return kata.every(function (k) { return teks.indexOf(k) >= 0; });
     });
-    semua("[data-layanan] .kelompok, [data-arsip] .kelompok").forEach(function (s) { s.hidden = !s.querySelector("li:not([hidden])"); });
-    // Lipatan arsip terbuka sendiri bila ada layanan arsip yang cocok, dan tertutup lagi saat pencarian dikosongkan.
-    semua("[data-arsip] details").forEach(function (d) { if (q) d.open = !!d.querySelector("li:not([hidden])"); else if (d.dataset.dibukaCari) d.open = false; d.dataset.dibukaCari = q && d.open ? "1" : ""; });
-    semua("[data-status]").forEach(function (n) { n.textContent = !q ? total + " layanan tersedia" : cocok ? cocok + " dari " + total + " layanan cocok" : "Tidak ada yang cocok"; });
-    semua("[data-kosong]").forEach(function (n) { n.hidden = cocok > 0; if (!cocok) n.textContent = "Tidak ada layanan yang cocok dengan “" + input.value.trim() + "”. Coba kata lain, misalnya SPD, rekening, atau PDF."; });
-    document.body.classList.toggle("sedang-cari", !!q);
+    hasil.textContent = "";
+    cocok.forEach(function (x) {
+      var b = el("button"); b.type = "button"; b.dataset.pilih = x.id;
+      b.appendChild(K.isiTeks(el("b"), x.t.judul));
+      if (x.t.uraian) b.appendChild(K.isiTeks(el("small"), x.t.uraian));
+      hasil.appendChild(b);
+    });
+    if (!cocok.length) hasil.appendChild(el("p", "", "Tidak ada layanan yang cocok. Coba kata lain, misalnya SPD, rekening, atau PDF."));
+    hasil.hidden = false;
+    $("[data-status]").textContent = cocok.length ? cocok.length + " layanan cocok" : "Tidak ada layanan yang cocok";
   }
-  if (input) {
+  if (input && hasil) {
     input.addEventListener("input", cari);
-    input.addEventListener("keydown", function (e) { if (e.key === "Escape" && input.value) { input.value = ""; cari(); } });
-    if (input.form) input.form.addEventListener("submit", function (e) { e.preventDefault(); cari(); });
+    input.addEventListener("focus", cari);
+    input.form.addEventListener("submit", function (e) { e.preventDefault(); var b = $("[data-hasil] button"); if (b && !hasil.hidden) b.click(); });
+    hasil.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-pilih]");
+      if (b) { input.value = ""; tutupHasil(); pilih(b.dataset.pilih, true); }
+    });
+    input.form.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") { if (!hasil.hidden) { e.preventDefault(); input.focus(); tutupHasil(); } return; }
+      if ((e.key !== "ArrowDown" && e.key !== "ArrowUp") || hasil.hidden) return;
+      e.preventDefault();
+      var urut = [input].concat(semua("button", hasil)), n = urut.indexOf(document.activeElement) + (e.key === "ArrowDown" ? 1 : -1);
+      urut[Math.max(0, Math.min(urut.length - 1, n))].focus();
+    });
+    input.form.addEventListener("focusout", function (e) { if (!e.relatedTarget || !input.form.contains(e.relatedTarget)) setTimeout(function () { if (!input.form.contains(document.activeElement)) tutupHasil(); }, 150); });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "/" && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) { e.preventDefault(); input.focus(); }
+      if (e.key === "/" && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && !document.querySelector("dialog[open]")) { e.preventDefault(); input.focus(); }
     });
   }
 
@@ -239,18 +343,12 @@
   }
 
   function gambar() {
-    pasangGaya(); gambarUmum(); gambarInfo(); gambarLayanan(); pasangBanner(); cari();
+    pasangGaya(); gambarUmum(); gambarInfo(); gambarLayanan(); pasangBanner();
     if (window.Popup) Popup.perbarui(konten);
   }
   // Halaman ini mengelola isinya sendiri (cache: false) dan mengirimnya ke Popup tiap kali digambar.
   if (window.Popup) Popup.mulai({ halaman: HALAMAN, akar: AKAR, cache: false, pratinjau: pratinjau });
   gambar();
-  // Lompatan alamat (#perjadin) dijalankan lagi setelah kartu tergambar.
-  if (location.hash.length > 1) {
-    var tuju = document.getElementById(decodeURIComponent(location.hash.slice(1)));
-    if (tuju) tuju.scrollIntoView();
-  }
-
   // Pratinjau ikut berubah selama dasbor admin terbuka di tab atau bingkai lain.
   if (pratinjau) {
     window.addEventListener("storage", function (e) {

@@ -27,71 +27,62 @@
 <script src="konten.js"></script>
 <link rel="stylesheet" href="bengkelpdf/pustaka/huruf/public-sans.css">
 <link rel="stylesheet" href="desain/inti.css">
-<link rel="stylesheet" href="desain/umumin.css">
-<!-- Hiasan Natal (bintang emas, salju, kereta Sinterklas), tampil sendiri 1 Desember sampai 6 Januari. -->
+<link rel="stylesheet" href="desain/beranda.css">
+<!-- Hiasan Natal di kop panel rincian (bintang emas, salju, kereta Sinterklas), tampil sendiri 1 Desember sampai 6 Januari. -->
 <link rel="stylesheet" href="natal.css">
 <link rel="stylesheet" href="popup.css">
 <script src="popup.js"></script>
 </head>
-<body data-gaya data-statistik data-batik="ceplok">
-<!-- Beranda Umumin 2027: panel navy berpengumuman di kiri, kartu kelompok layanan di kanan.
-     Tata letak dan skripnya ada di desain/ (inti.js, inti.css, umumin.css). Beranda lama ada di riwayat git. -->
+<body class="beranda" data-gaya data-statistik>
+<!-- Beranda berpola daftar dan rincian (split pane): daftar layanan di kiri, rincian layanan terpilih di kanan.
+     Isinya digambar desain/inti.js, tata letaknya di desain/beranda.css. -->
 <a class="lewati" href="#konten">Lewati ke daftar layanan</a>
 
-<div class="rangka">
-  <!-- Panel navy: merek, judul, pengumuman, gerbang, dan foto banner di dasar panel. -->
-  <aside class="panel">
-    <div class="panel-foto" data-banner></div>
-    <div class="panel-tabir" aria-hidden="true"></div>
-    <a class="merek" href="./">Bagian Umum<small data-isi="keteranganAtas">KANWIL DJKN DKI JAKARTA</small></a>
-    <div class="panel-judul">
-      <h1 data-isi="judul"></h1>
-      <p class="panel-deskripsi" data-isi="deskripsi"></p>
+<header class="atas wadah">
+  <a class="merek" href="./">Bagian Umum<small>Kanwil DJKN DKI Jakarta</small></a>
+  <form class="cari" role="search">
+    <label for="cari">Cari layanan</label>
+    <div class="cari-kotak">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" id="cari" data-cari autocomplete="off" placeholder="Cari layanan, misalnya SPD">
+      <kbd aria-hidden="true">/</kbd>
     </div>
-    <section class="pengumuman" data-info-bagian aria-labelledby="judulPengumuman" hidden>
-      <h2 id="judulPengumuman">Pengumuman</h2>
-      <div class="pengumuman-daftar" data-info></div>
-    </section>
-    <a class="gerbang" data-gerbang href="#" target="_blank" rel="noopener" hidden></a>
-  </aside>
+    <div class="hasil-cari" data-hasil hidden></div>
+    <p class="sr-only" data-status role="status"></p>
+  </form>
+  <button type="button" class="saklar-tema" data-tombol-mode aria-pressed="false" aria-label="Ganti ke tampilan gelap" title="Tampilan gelap">
+    <svg class="ikon-bulan" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+    <svg class="ikon-matahari" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+  </button>
+</header>
 
-  <div class="kanan">
-    <header class="bilah">
-      <form class="cari" role="search">
-        <label for="cari">Cari layanan</label>
-        <div class="cari-kotak">
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input type="search" id="cari" data-cari autocomplete="off" placeholder="Contoh: SPD, rekening, SKTJM" aria-describedby="statusCari">
-          <kbd aria-hidden="true">/</kbd>
-        </div>
-      </form>
-      <p class="tanggal" data-tanggal></p>
-      <button type="button" class="saklar-tema" data-tombol-mode aria-pressed="false" aria-label="Ganti ke tampilan gelap" title="Tampilan gelap">
-        <svg class="ikon-bulan" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
-        <svg class="ikon-matahari" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-      </button>
-    </header>
-    <p class="status-cari" id="statusCari" data-status role="status" aria-live="polite"></p>
-
-    <!-- Papan kartu bersusun: tiap kelompok layanan satu kartu. -->
-    <main id="konten">
-      <h2 class="sr-only">Semua layanan</h2>
-      <div class="papan" data-layanan></div>
-      <!-- Arsip dilipat di bawah papan, bukan kartu. -->
-      <div class="arsip-wadah" data-arsip></div>
-      <p class="kosong" data-kosong hidden></p>
-      <!-- Di layar sempit pengumuman pindah ke bawah daftar layanan, supaya kotak cari tetap dekat dengan atas halaman. -->
-      <section class="pengumuman-hp" data-info-bagian aria-labelledby="judulPengumumanHp" hidden>
-        <h2 id="judulPengumumanHp">Pengumuman</h2>
-        <div data-info></div>
+<main id="konten" class="wadah" tabindex="-1">
+  <h1 data-isi="judul"></h1>
+  <p class="beranda-deskripsi" data-isi="deskripsi" hidden></p>
+  <p class="kosong" data-kosong hidden>Belum ada layanan yang tampil. Tautan layanan diatur di dasbor admin.</p>
+  <div class="dua">
+    <div>
+      <nav class="daftar" data-layanan aria-label="Daftar layanan"></nav>
+      <section class="pengumuman" data-info-bagian aria-labelledby="judulPengumuman" hidden>
+        <h2 class="sr-only" id="judulPengumuman">Pengumuman</h2>
+        <div class="pengumuman-daftar" data-info></div>
       </section>
-    </main>
-
-    <footer class="kaki"><span data-isi="kaki"></span><span class="kredit">Claude</span></footer>
+      <a class="gerbang" data-gerbang href="#" target="_blank" rel="noopener" hidden></a>
+    </div>
+    <!-- Panel rincian. Kopnya tetap (foto dan hiasan Natal menempel di sana); teks dan isinya diganti tiap kali layanan dipilih. -->
+    <section class="rinci" id="rinci" data-rinci aria-labelledby="rinciNama" hidden>
+      <div class="rinci-kop">
+        <div class="panel-foto" data-banner></div>
+        <div class="panel-tabir" aria-hidden="true"></div>
+        <h2 id="rinciNama"></h2>
+        <p data-rinci-uraian></p>
+      </div>
+      <div class="rinci-isi" data-rinci-isi></div>
+    </section>
   </div>
-</div>
+  <footer class="kaki"><span data-isi="kaki"></span><span class="kredit">Claude</span></footer>
+</main>
 <script src="desain/inti.js"></script>
-<script src="desain/panel-foto.js"></script>
 <script src="natal.js"></script>
 </body>
 </html>

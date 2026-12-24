@@ -1,4 +1,4 @@
-/* Hiasan Natal untuk panel navy beranda (aside.panel): bintang besar bergaris emas yang berpendar di
+/* Hiasan Natal untuk kop navy panel rincian di beranda (.rinci-kop, tidak tampil di layar sempit): bintang besar bergaris emas yang berpendar di
    pojok kanan atas, bintang kecil berkelip, salju, dan sesekali siluet Sinterklas naik kereta rusa
    yang melintas sekilas di langit panel.
    Tampil sendiri 1 Desember sampai 6 Januari menurut jam pengunjung. ?natal=1 untuk mencoba di luar
@@ -127,7 +127,8 @@
       clearTimeout(waktu);
       if (document.hidden) { jadwal(); return; }
       var L = w.clientWidth, lebar = L < 500 ? 72 : 96, kanan = Math.random() < .5;
-      var y = (L < 500 ? 46 : 70) + Math.random() * (L < 500 ? 40 : 90);
+      // Kop beranda pendek, jadi kereta dijaga tetap di dalam langitnya.
+      var y = Math.min(w.clientHeight - 90, (L < 500 ? 46 : 70) + Math.random() * (L < 500 ? 40 : 90));
       d.style.width = lebar + "px"; d.style.top = y.toFixed(0) + "px";
       var dari = kanan ? -lebar - 10 : L + 10, ke = kanan ? L + 10 : -lebar - 10, balik = kanan ? 1 : -1;
       var langkah = [];
@@ -148,7 +149,7 @@
   function pasang(aktif) {
     while (lepas.length) lepas.pop()();
     document.documentElement.classList.toggle("natal-aktif", !!aktif);
-    var w = document.querySelector("aside.panel");
+    var w = document.querySelector(".rinci-kop, aside.panel");
     if (!aktif || !w) return;
     lepas.push(salju(w), bintang(w), santa(w));
   }

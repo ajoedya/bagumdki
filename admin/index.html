@@ -580,7 +580,8 @@ table.target td:first-child, table.target th:first-child { text-align: left; }
       var nama = "Tautan \"" + (K.polos(t.judul) || "tanpa judul " + (i + 1)) + "\"";
       if (!t.judul.trim()) galat.push(nama + ": judul masih kosong.");
       if (!kode[t.kelompok]) galat.push(nama + ": kelompoknya tidak ditemukan.");
-      cekAlamat(t.alamat, nama);
+      // Tautan yang disembunyikan boleh disimpan sebagai draf tanpa alamat.
+      if (t.tampil !== false || String(t.alamat || "").trim()) cekAlamat(t.alamat, nama);
       if (t.mulai && t.selesai && t.selesai < t.mulai) galat.push(nama + ": tanggal selesai lebih awal daripada tanggal mulai.");
     });
     ["siang", "malam"].forEach(function (w) {
@@ -767,19 +768,19 @@ table.target td:first-child, table.target th:first-child { text-align: left; }
   function panelUmum(p) {
     var u = keadaan.konten.umum;
     p.appendChild(judulBagian("Teks beranda"));
-    p.appendChild(el("p", { kelas: "petunjuk", teks: "Teks di panel biru sebelah kiri beranda, tombol Gerbang, dan kaki halaman. " + KET_PENANDA }));
+    p.appendChild(el("p", { kelas: "petunjuk", teks: "Judul dan deskripsi beranda, tombol Gerbang, dan kaki halaman. " + KET_PENANDA }));
     p.appendChild(el("div", { kelas: "kotak kisi" }, [
       kolom("Label kecil di atas judul", u, "label", { maks: 120, ket: "Tidak tampil di beranda saat ini." }),
       kolom("Judul", u, "judul", { maks: 120 }),
       kolom("Subjudul (warna emas)", u, "subjudul", { maks: 160, penuh: true, ket: "Tidak tampil di beranda saat ini." }),
-      kolom("Deskripsi", u, "deskripsi", { jenis: "area", maks: 400, penuh: true }),
-      kolom("Keterangan di atas banner", u, "keteranganAtas", { maks: 60, ket: "Baris kecil di bawah nama Bagian Umum di panel kiri." }),
+      kolom("Deskripsi", u, "deskripsi", { jenis: "area", maks: 400, penuh: true, ket: "Tampil di bawah judul. Kosongkan bila tidak perlu." }),
+      kolom("Keterangan di atas banner", u, "keteranganAtas", { maks: 60, ket: "Baris kecil di bawah nama Bagian Umum di Monitoring E-Perjadin." }),
       kolom("Slogan di atas banner", u, "keteranganBawah", { maks: 160, ket: "Tidak tampil di beranda saat ini." }),
       kolom("Kaki halaman", u, "kaki", { maks: 200, penuh: true, ket: "Kaki beranda. Halaman Perjadin, Realisasi, dan Olah PDF punya kaki sendiri." })
     ]));
     p.appendChild(judulBagian("Tombol Gerbang"));
     p.appendChild(el("div", { kelas: "kotak kisi" }, [
-      el("div", { kelas: "penuh" }, [centang("Tampilkan tombol di samping kolom pencarian", u.gerbang, "tampil")]),
+      el("div", { kelas: "penuh" }, [centang("Tampilkan tombol di bawah daftar layanan", u.gerbang, "tampil")]),
       kolom("Teks tombol", u.gerbang, "teks", { maks: 60 }),
       kolom("Alamat", u.gerbang, "alamat", { alamat: true, contoh: "https://..." })
     ]));
@@ -889,10 +890,10 @@ table.target td:first-child, table.target th:first-child { text-align: left; }
     p.appendChild(judulBagian("Kotak informasi", [el("button", { type: "button", kelas: "tombol utama", teks: "+ Tambah informasi", onclick: function () {
       d.unshift({ tampil: true, label: "[Kategori]", judul: "", isi: "" }); berubah(); gambarTab();
     } })]));
-    p.appendChild(el("p", { kelas: "petunjuk", teks: "Informasi tampil sebagai pengumuman di panel kiri beranda (di HP, di bawah daftar layanan). Yang disematkan tampil paling atas, sisanya mengikuti urutan daftar ini. " + KET_PENANDA }));
+    p.appendChild(el("p", { kelas: "petunjuk", teks: "Informasi tampil sebagai pengumuman di bawah daftar layanan beranda. Isi lebih dari 160 huruf dilipat dan terbuka saat diklik. Yang disematkan tampil paling atas, sisanya mengikuti urutan daftar ini. " + KET_PENANDA }));
     var u = keadaan.konten.umum;
     p.appendChild(el("div", { kelas: "kotak kisi" }, [
-      kolom("Pengumuman terbuka di panel", u, "infoPanel", { jenis: "pilih", pilihan: [["1", "1"], ["2", "2"], ["3", "3 (bawaan)"], ["4", "4"], ["5", "5"], ["6", "6"]],
+      kolom("Pengumuman yang langsung tampil", u, "infoPanel", { jenis: "pilih", pilihan: [["1", "1"], ["2", "2"], ["3", "3 (bawaan)"], ["4", "4"], ["5", "5"], ["6", "6"]],
         ket: "Sisanya dilipat di bawah tombol Pengumuman lain.", ubah: function (v) { u.infoPanel = Number(v) || 3; } })
     ]));
     if (!d.length) { p.appendChild(el("div", { kelas: "kosong", teks: "Belum ada informasi. Kotak informasi tidak tampil di beranda." })); return; }
@@ -912,9 +913,10 @@ table.target td:first-child, table.target th:first-child { text-align: left; }
   /* ---------- Tab Kelompok ---------- */
   // Pemilih ikon kartu kelompok (Umumin 2027). Ubin yang tercentang adalah ikon yang tampil sekarang,
   // termasuk ikon otomatis menurut kode bila admin belum memilih.
-  function pilihIkon(g) {
-    var kini = K.ikonKelompok(g), nama = "ikon-" + Math.random().toString(36).slice(2, 8);
-    var fs = el("fieldset", { kelas: "pilih-ikon" }, [el("legend", { teks: "Ikon kartu" })]);
+  function pilihIkon(g, kini, judul) {
+    kini = kini || K.ikonKelompok(g);
+    var nama = "ikon-" + Math.random().toString(36).slice(2, 8);
+    var fs = el("fieldset", { kelas: "pilih-ikon" }, [el("legend", { teks: judul || "Ikon kelompok" })]);
     K.IKON_KELOMPOK.forEach(function (ik) {
       var r = el("input", { type: "radio", name: nama, value: ik[0], "aria-label": ik[1] });
       r.checked = ik[2] === kini;
@@ -933,7 +935,7 @@ table.target td:first-child, table.target th:first-child { text-align: left; }
       while (k.kelompok.some(function (g) { return g.id === id; })) id += "-baru";
       k.kelompok.push({ id: id, nama: "", judulBagian: "", arsip: false, tampil: true }); berubah(); gambarTab();
     } })]));
-    p.appendChild(el("p", { kelas: "petunjuk", teks: "Tiap kelompok menjadi satu kartu berikon di beranda. Kelompok tanpa tautan yang tampil otomatis tidak ditampilkan. Kode dipakai sebagai alamat lompatan (misalnya bagumdki/#perjadin)." }));
+    p.appendChild(el("p", { kelas: "petunjuk", teks: "Tiap kelompok menjadi satu bagian di daftar layanan beranda. Ikonnya dipakai layanan yang tidak punya ikon sendiri. Kelompok tanpa tautan yang tampil otomatis tidak ditampilkan. Kode dipakai sebagai alamat lompatan (misalnya bagumdki/#perjadin)." }));
     var wadah = el("div", { kelas: "daftar" });
     k.kelompok.forEach(function (g, i) {
       var jumlah = k.tautan.filter(function (t) { return t.kelompok === g.id; }).length;
@@ -955,7 +957,7 @@ table.target td:first-child, table.target th:first-child { text-align: left; }
           k.tautan.forEach(function (t) { if (t.kelompok === kodeLama) t.kelompok = baru; });
           kodeLama = baru;
         } }),
-        el("div", { kelas: "kolom penuh" }, [centang("Kelompok arsip", g, "arsip"), el("small", { kelas: "ket-blok", teks: "Dilipat di bawah papan kartu beranda." }), el("small", { kelas: "ket-blok", teks: jumlah + " tautan" })]),
+        el("div", { kelas: "kolom penuh" }, [centang("Kelompok arsip", g, "arsip"), el("small", { kelas: "ket-blok", teks: "Dilipat di bawah daftar layanan beranda." }), el("small", { kelas: "ket-blok", teks: jumlah + " tautan" })]),
         pilihIkon(g)
       ]);
       wadah.appendChild(kt);
@@ -997,7 +999,7 @@ table.target td:first-child, table.target th:first-child { text-align: left; }
     var urutan = k.tautan.map(function (t, i) { return i; }).sort(function (a, b) {
       return (urutKelompok.indexOf(k.tautan[a].kelompok) - urutKelompok.indexOf(k.tautan[b].kelompok)) || (a - b);
     });
-    var nomor = 0;
+    var nomor = 0, areaTerkait = [];
     urutan.forEach(function (i) {
       var t = k.tautan[i];
       var tampilBeranda = t.tampil && k.kelompok.some(function (g) { return g.id === t.kelompok && g.tampil; });
@@ -1005,18 +1007,47 @@ table.target td:first-child, table.target th:first-child { text-align: left; }
       if (saring !== "semua" && t.kelompok !== saring) return;
       var namaKel = (pilihan.filter(function (p2) { return p2[0] === t.kelompok; })[0] || [0, "?"])[1];
       // Umumin 2027 menyebut tujuan tautan. Kosong berarti nama otomatis dari alamat (tampil sebagai contoh).
-      var kolomTujuan = kolom("Nama tujuan", t, "tujuan", { maks: 40, contoh: K.namaTujuan(K.alamatAman(t.alamat)), ket: "Tampil di bawah uraian. Kosongkan untuk memakai nama otomatis." });
+      var kolomTujuan = kolom("Nama tujuan", t, "tujuan", { maks: 40, contoh: K.namaTujuan(K.alamatAman(t.alamat)), ket: "Tampil di samping tombol buka. Kosongkan untuk memakai nama otomatis." });
+      // Layanan terkait ditulis dengan judulnya. Judul yang tidak dikenal disebut supaya salah ketik cepat ketahuan.
+      var catatanTerkait = el("small", { kelas: "ket-blok", role: "status" });
+      var periksaTerkait = function () {
+        var asing = String(t.terkait || "").split(/\r?\n/).map(function (v) { return v.trim(); }).filter(function (v) {
+          return v && !k.tautan.some(function (y) { return y !== t && K.slug(K.polos(y.judul)) === K.slug(K.polos(v)); });
+        });
+        catatanTerkait.textContent = asing.length ? "Belum ada layanan berjudul: " + asing.join(", ") + "." : "";
+      };
+      var kolomTerkait = kolom("Sering dipakai bersama", t, "terkait", { jenis: "area", maks: 600, ket: "Judul layanan lain, satu baris satu judul.", ubah: periksaTerkait });
+      kolomTerkait.appendChild(catatanTerkait); periksaTerkait();
+      areaTerkait.push({ t: t, area: kolomTerkait.querySelector("textarea"), periksa: periksaTerkait });
+      // Setelah judul selesai diganti, layanan lain yang menyebut judul lama ikut memakai judul baru.
+      var judulLama = t.judul;
+      var kolomJudul = kolom("Judul", t, "judul", { maks: 120, ubah: function (v) { kt._nama.textContent = K.polos(v) || "(tanpa judul)"; } });
+      kolomJudul.querySelector("input").addEventListener("change", function () {
+        var baru = t.judul.trim(), lama = String(judulLama || "").trim();
+        if (!baru) return;
+        judulLama = baru;
+        if (lama) k.tautan.forEach(function (y) {
+          if (y.terkait) y.terkait = String(y.terkait).split(/\r?\n/).map(function (b) { return b.trim() === lama ? baru : b; }).join("\n");
+        });
+        areaTerkait.forEach(function (a) { a.area.value = a.t.terkait || ""; a.periksa(); });
+        berubah();
+      });
       var kt = kartu(K.polos(t.judul), tampilBeranda ? (nomor < 10 ? "0" : "") + nomor : "–", t,
         [el("span", { kelas: "lencana", teks: namaKel })].concat(kendaliKartu(k.tautan, i, { nama: "tautan \"" + (K.polos(t.judul) || "tanpa judul") + "\"", sama: function (x) { return x.kelompok === t.kelompok; } })), [
-        kolom("Judul", t, "judul", { maks: 120, ubah: function (v) { kt._nama.textContent = K.polos(v) || "(tanpa judul)"; } }),
+        kolomJudul,
         kolom("Kelompok", t, "kelompok", { jenis: "pilih", pilihan: pilihan, ubah: function () { gambarPanel(); } }),
         kolom("Uraian singkat", t, "uraian", { maks: 300, penuh: true }),
         kolom("Alamat", t, "alamat", { alamat: true, maks: 1000, contoh: "https://... atau perjadin/", penuh: true, ubah: function (v) {
           // Contoh di kolom Nama tujuan mengikuti alamat yang sedang diketik.
           var m = kolomTujuan.querySelector("input"); if (m) m.placeholder = K.namaTujuan(K.alamatAman(v.trim()));
         } }),
+        kolom("Dipakai saat", t, "saat", { jenis: "area", maks: 600, ket: "Satu baris satu butir. Kosongkan bila tidak perlu." }),
+        kolom("Yang perlu disiapkan", t, "siap", { jenis: "area", maks: 600, ket: "Satu baris satu butir. Kosongkan bila tidak perlu." }),
+        kolomTerkait,
+        kolom("Tulisan tombol", t, "tombol", { maks: 40, contoh: "Buka " + (K.polos(t.judul) || "layanan"), ket: "Kosongkan untuk memakai Buka dan judul layanan." }),
+        pilihIkon(t, K.ikonLayanan(t, k.kelompok.filter(function (g) { return g.id === t.kelompok; })[0]), "Ikon layanan"),
         kolomTujuan,
-        el("div", { kelas: "kolom" }, [centang("Layanan utama", t, "utama"), el("small", { kelas: "ket-blok", teks: "Ditandai Utama dan diberi aksen emas di kartunya." })]),
+        el("div", { kelas: "kolom" }, [centang("Layanan utama", t, "utama"), el("small", { kelas: "ket-blok", teks: "Ditandai Utama, dan yang pertama terbuka bagi pengunjung baru." })]),
         kolom("Kata kunci pencarian", t, "kunci", { maks: 400, penuh: true, ket: "Dipisah spasi. Tidak tampil, hanya membantu pencarian di beranda." })
       ].concat(kolomJadwal(t), [gayaButir(t)]));
       wadah.appendChild(kt);
@@ -1150,7 +1181,7 @@ table.target td:first-child, table.target th:first-child { text-align: left; }
 
     // Kartu kaca (Umumin 2027 saja)
     if (d27) {
-      var b5 = el("section", { kelas: "bagian-gaya" }, [el("h3", { teks: "Kartu kaca di panel" }), el("p", { teks: "Kepekatan latar kartu pengumuman di panel kiri. Pilih Pekat bila banner yang aktif terang dan teks pengumuman kurang terbaca." })]);
+      var b5 = el("section", { kelas: "bagian-gaya" }, [el("h3", { teks: "Kartu kaca di panel" }), el("p", { teks: "Kepekatan latar kartu kaca di panel kiri Monitoring E-Perjadin. Pilih Pekat bila banner yang aktif terang dan teksnya kurang terbaca. Beranda tidak memakai kartu kaca." })]);
       var sk = el("select", null, K.KACA.map(function (o) { return el("option", { value: o[0], teks: o[1] }); }));
       sk.value = g.kaca === "pekat" ? "pekat" : "sedang";
       sk.addEventListener("change", function () { setGaya(function (x) { if (sk.value === "pekat") x.kaca = "pekat"; else delete x.kaca; }); });
@@ -1427,11 +1458,11 @@ table.target td:first-child, table.target th:first-child { text-align: left; }
   }
   function panelBanner(p) {
     var b = keadaan.konten.banner;
-    p.appendChild(judulBagian("Banner panel kiri"));
+    p.appendChild(judulBagian("Banner"));
     p.appendChild(el("p", { kelas: "petunjuk", teks: "Banner berganti mengikuti jam, jadi semua pegawai melihat banner yang sama. Banner malam dipakai saat tampilan gelap. Berkas bisa berupa nama berkas di repo (misalnya banner-tepian-pagi.jpg, unggah manual ke repo) atau alamat gambar https. Untuk gambar dari Google Drive, bagikan berkasnya ke siapa saja lalu pakai alamat https://lh3.googleusercontent.com/d/ID_BERKAS." }));
     p.appendChild(el("div", { kelas: "kotak kisi", style: "margin-bottom:18px" }, [
       kolom("Lama satu banner tampil (menit)", b, "menit", { jenis: "number" }),
-      kolom("Tinggi foto di panel", b, "tinggi2027", { jenis: "pilih", pilihan: K.TINGGI_FOTO, ket: "Beranda, layar lebar. Di HP foto tetap setinggi kop.", ubah: function () { gambarPanel(); } })
+      kolom("Tinggi foto di panel", b, "tinggi2027", { jenis: "pilih", pilihan: K.TINGGI_FOTO, ket: "Kop rincian di beranda dan panel Monitoring E-Perjadin, layar lebar.", ubah: function () { gambarPanel(); } })
     ]));
     [["siang", "Banner siang (tampilan terang)"], ["malam", "Banner malam (tampilan gelap)"]].forEach(function (w) {
       var d = b[w[0]];
