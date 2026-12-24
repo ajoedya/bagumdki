@@ -86,8 +86,6 @@
   /* Ujung gradasi nomor kartu beranda dan kepekatannya. */
   --nomor-ujung: var(--biru-tua);
   --nomor-opasitas: .55;
-  /* Kepekatan pita anyaman. */
-  --anyaman-opasitas: .2;
 
   /* Khusus beranda (dipakai editorial.css) */
   --garis-editorial: #e9e5dd;
@@ -192,7 +190,6 @@
   --kaca: rgba(14, 22, 34, .74);
   --nomor-ujung: #3c5f95;
   --nomor-opasitas: .4;
-  --anyaman-opasitas: .14;
 
   --garis-editorial: #26344a;
   --cari-garis: #3a4b63;
@@ -418,7 +415,7 @@ a:hover { color: var(--biru-hover); }
 
 /* ---------- Kop halaman alat ----------
    Kop terang seperti bagian pembuka beranda, dengan label nomor perkakas
-   berwarna emas, judul tebal, dan ornamen Kalimantan di kanan.
+   berwarna emas dan judul tebal.
    Foto pelabuhan dari banner beranda dipasang di sisi kanan dan dileburkan:
    ke kiri memudar ke warna kertas supaya teks tetap terbaca, ke bawah memudar
    ke latar halaman supaya tidak ada garis potong dengan isi alat. */
@@ -450,29 +447,6 @@ a:hover { color: var(--biru-hover); }
   mask-composite: intersect;
   pointer-events: none;
 }
-/* Pita anyaman kembar di tepi kiri dan kanan kop, sekeluarga dengan beranda.
-   Hanya tampil bila tepi halaman cukup lebar sehingga pita tidak menimpa teks,
-   lihat aturan @media tepat di bawah. */
-.kop::before {
-  content: "";
-  display: none;
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: clamp(8px, 3vw, 44px);
-  right: clamp(8px, 3vw, 44px);
-  background:
-    url("ornamen-kalimantan-anyaman.svg") left top / 48px 24px repeat-y,
-    url("ornamen-kalimantan-anyaman.svg") right top / 48px 24px repeat-y;
-  opacity: var(--anyaman-opasitas);
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 80%, transparent);
-  mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 80%, transparent);
-  pointer-events: none;
-  z-index: 1;
-}
-@media (min-width: 1140px) { .kop::before { display: block; } }
-/* Halaman berisi lebar (1160px) butuh layar lebih lebar supaya pitanya muat. */
-@media (max-width: 1379px) { .kop:has(.kop-isi.lebar)::before { display: none; } }
 .kop-isi {
   position: relative;
   z-index: 1;

@@ -31,7 +31,6 @@ Semua berkas duduk sejajar pada lapisan paling atas *repository*. Tidak boleh ad
 | `gaya.css` | Warna, huruf, tema, dan tata letak seluruh halaman |
 | `bersama.js` | Menu atas, ikon situs, alamat pendek, dan alat bantu yang dipakai semua halaman |
 | `banner-bengkel.js` | Memasang foto banner bersama dari beranda (`../banner.js`, `../konten.js`) |
-| `ornamen-kalimantan-anyaman.svg` | Ornamen di sisi kop dan beranda |
 | `favicon*` | Ikon situs untuk tab peramban dan layar ponsel |
 
 Tiga berkas `tema.js`, `gaya.css`, dan `bersama.js` adalah tulang punggungnya. Kalau salah satu tidak ikut terunggah, seluruh situs tetap terbuka tetapi tanpa tema, tanpa warna, atau tanpa menu.
