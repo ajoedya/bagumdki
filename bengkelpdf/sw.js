@@ -8,7 +8,7 @@
      ke server mana pun dan tidak disimpan di sini.
    Naikkan VERSI bila daftar AWAL berubah atau pustaka diganti, supaya simpanan lama dibuang.
    ============================================================ */
-const VERSI = "bagumdki-olahpdf-v4";
+const VERSI = "bagumdki-olahpdf-v5";
 const SIMPAN_SITUS = VERSI + "-situs";
 const SIMPAN_PUSTAKA = VERSI + "-pustaka";
 

@@ -2,22 +2,31 @@
 .suasana { display: none; }
 @media screen {
   body { position: relative; isolation: isolate; min-height: 100vh; }
-  html body[class][class][class][class] { padding-bottom: 160px; }
+  html body[class][class][class][class] { padding-bottom: 216px; }
   .suasana { display: block; position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
     --langit: #e9f1f7; --rel: #a9bccb; --tanah: #fff; --kota: url("kota.svg"); --kereta: url("kereta.svg"); --awan: url("awan.svg"); }
   :root[data-mode="gelap"] .suasana { --langit: #13263a; --rel: #3a5268; --tanah: #0e1620; --kota: url("kota-gelap.svg"); --kereta: url("kereta-gelap.svg"); --awan: url("awan-gelap.svg"); }
   .suasana i { position: absolute; left: 0; right: 0; }
   .suasana-langit { top: 0; height: 330px; background: var(--awan) center 26px / 1600px 130px no-repeat, linear-gradient(var(--langit), var(--tanah)); }
-  .suasana-kota { bottom: 12px; height: 142px; background: var(--kota) center bottom / 1020px auto repeat-x; }
-  .suasana-rel { bottom: 0; height: 13px; border-top: 1px solid var(--rel); background: var(--tanah); }
-  .suasana i.suasana-kereta { right: auto; bottom: 12px; width: 124px; height: 19px; background: var(--kereta) left bottom / 100% auto no-repeat; animation: suasana-jalan 38s linear infinite; }
+  .suasana-kota { bottom: 52px; height: 142px; background: var(--kota) center bottom / 1020px auto repeat-x; }
+  .suasana-rel { bottom: 0; height: 53px; border-top: 1px solid var(--rel); background: var(--tanah); }
+  .suasana i.suasana-kereta { right: auto; bottom: 52px; width: 124px; height: 19px; background: var(--kereta) left bottom / 100% auto no-repeat; animation: suasana-jalan 38s linear infinite; }
   @keyframes suasana-jalan { from { transform: translateX(-140px); } to { transform: translateX(100vw); } }
 
-  /* Garis kota sudah menutup halaman, jadi garis kaki halaman tidak diperlukan. */
-  body[class] .kaki.kaki, body.halaman-alat .bungkus > footer { margin-top: 28px; padding-top: 0; padding-bottom: 0; border-top: 0; }
+  /* Kaki halaman berada di bawah garis tanah kota, rata kiri dengan isi halaman. --kaki-isi adalah lebar isi tiap jenis laman. */
+  body { --kaki-isi: 1116px; --kaki-tepi: 32px; }
+  body.laman-dasbor { --kaki-isi: 1316px; }
+  body.halaman-alat { --kaki-tepi: 40px; }
+  body.halaman-alat:has(.bungkus.lebar) { --kaki-tepi: 32px; }
+  body.halaman-alat:not(:has(.kop .rk-langkah)) { --kaki-isi: 1148px; --kaki-tepi: 32px; }
+  body.halaman-alat:has(.bungkus.lebar):has(.kop .rk-langkah) { --kaki-isi: 1372px; }
+  body[class] .kaki.kaki, body.halaman-alat .bungkus > footer { position: absolute; bottom: 0; left: max(var(--kaki-tepi), calc(50% - var(--kaki-isi) / 2)); right: var(--kaki-tepi);
+    min-height: 52px; margin: 0; padding: 0; border-top: 0; align-items: center; justify-content: flex-start; }
   body.beranda main.wadah { padding-bottom: 0; }
   body.halaman-alat > .bungkus.bungkus { padding-bottom: 0; }
 }
+@media screen and (max-width: 920px) { body.laman-dasbor, body.halaman-alat, body.halaman-alat[class][class] { --kaki-tepi: 24px; } }
+@media screen and (max-width: 767px) { body, body.laman-dasbor, body.halaman-alat[class][class] { --kaki-tepi: 16px; } }
 /* Awan hanya bila ada ruang kosong di antara merek dan kotak cari. */
 @media screen and (max-width: 1100px) { .suasana-langit { background: linear-gradient(var(--langit), var(--tanah)); } }
 @media screen and (max-width: 767px) { .suasana-langit { height: 240px; } }
