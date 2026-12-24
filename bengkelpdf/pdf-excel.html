@@ -18,10 +18,10 @@
 <script src="tema.js"></script><script src="../konten.js"></script><script src="../banner.js"></script><script src="banner-bengkel.js"></script>
 <link rel="stylesheet" href="pustaka/huruf/public-sans.css">
 <link rel="stylesheet" href="gaya.css"><link rel="stylesheet" href="alat-baru.css"><link rel="stylesheet" href="../dasar.css">
-<link rel="stylesheet" href="../desain/rangka-rk.css">
+<link rel="stylesheet" href="../desain/laman.css">
 </head><body class="halaman-alat">
 <a class="lewati-konten" href="#konten">Lewati navigasi</a>
-<header class="kop"><div class="kop-isi"><a class="rk-kembali" href="./"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 18l-6-6 6-6"></path></svg>Olah PDF</a><p class="kop-label">Perkakas 05</p><h1>PDF ke Excel</h1><ol class="rk-langkah" aria-label="Langkah pengerjaan"><li><button type="button" aria-disabled="false">Pilih berkas PDF</button></li><li><button type="button" aria-disabled="false">Atur ekstraksi tabel</button></li><li><button type="button" aria-disabled="true">Periksa hasil</button></li></ol></div></header><div class="rk-alat-atas"></div>
+<header class="kop"><div class="kop-isi"><a class="merek-27" href="../">Bagian Umum<small>Kanwil DJKN DKI Jakarta</small></a><a class="rk-kembali laman-kembali" href="./"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 18l-6-6 6-6"></path></svg>Olah PDF</a><p class="kop-label">Perkakas 05</p><h1>PDF ke Excel</h1><ol class="rk-langkah" aria-label="Langkah pengerjaan"><li><button type="button" aria-disabled="false">Pilih berkas PDF</button></li><li><button type="button" aria-disabled="false">Atur ekstraksi tabel</button></li><li><button type="button" aria-disabled="true">Periksa hasil</button></li></ol></div></header><div class="rk-alat-atas"></div>
 <main class="bungkus" id="konten">
   <div class="rk-keterangan" role="note"><p class="rk-keterangan-label">Tentang perkakas ini</p><p>Ekstrak tabel dari PDF digital atau pindaian menjadi berkas .xlsx yang bisa disunting. Pemrosesan berlangsung di peramban.</p></div>
 <section><p class="nomor">Langkah 1</p><h2>Pilih berkas PDF</h2><div class="jatuhan" id="jatuhan" tabindex="0" role="button" aria-label="Pilih berkas PDF"><strong>Seret satu berkas PDF ke sini</strong><span>atau klik untuk memilih dari komputer</span></div><input type="file" id="berkas" accept="application/pdf,.pdf" class="sembunyi"><p class="keterangan-berkas" id="namaBerkas"></p><div class="kabar" id="kabar" role="alert" hidden></div></section>
@@ -36,7 +36,7 @@
 <div class="ab-busy" id="progresArea" hidden><progress id="kemajuan" max="100" value="0"></progress><span id="statusProses" role="status" aria-live="polite"></span></div>
 </section>
 <section id="hasil" hidden><p class="nomor">Langkah 3</p><h2>Periksa hasil</h2><p id="rincian" class="ab-muted"></p><div class="ab-scroll" id="pratinjau"></div><p class="ab-muted">Pratinjau menampilkan hingga 12 baris dan 8 kolom sheet pertama. Periksa angka serta posisi kolom sebelum menggunakan hasil untuk perhitungan.</p><div id="unduhan" class="ab-result" hidden></div></section>
-<footer><span>Mesin OCR diunduh jika diperlukan.</span><span>Bagian Umum Kanwil DJKN DKI Jakarta</span><span class="kredit">Claude</span></footer>
+<footer><span>Mesin OCR diunduh jika diperlukan.</span><span>Bagian Umum Kanwil DJKN DKI Jakarta</span></footer>
 </main>
 <script src="pustaka/pdfjs/pdf.min.js"></script><script src="pustaka/tesseract/tesseract.min.js"></script><script src="bersama.js"></script><script src="alat-baru.js"></script>
 <script>

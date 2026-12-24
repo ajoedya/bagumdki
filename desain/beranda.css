@@ -1,19 +1,20 @@
 /* ============================================================
-   Tata letak beranda (hanya index.html): daftar layanan di kiri, panel rincian di kanan.
-   Palet, kotak cari, saklar tema, dan kaki berasal dari inti.css. Perjadin dan Olah PDF memakai umumin.css.
+   Tata letak beranda, Perjadin, dan beranda Olah PDF: daftar layanan di kiri, panel rincian di kanan.
+   Palet, kotak cari, saklar tema, dan kaki berasal dari inti.css. Penyesuaian laman turunan ada di laman.css.
    Di layar sempit (≤767px) panel rincian pindah tepat ke bawah layanan yang dipilih (lihat tempatkanPanel di inti.js).
    ============================================================ */
 body.beranda { --dasar: #fff; --biru-kop: #0f3554; --tombol: #0f3554; --tombol-teks: #fff; background: var(--dasar); font-size: 16px; line-height: 1.5; }
 :root[data-mode="gelap"] body.beranda { --dasar: var(--latar); --biru-kop: #0b2033; --tombol: #ffd27a; --tombol-teks: #0f2a42; }
-.beranda ul { list-style: none; margin: 0; padding: 0; }
-.beranda button { font: inherit; color: inherit; text-align: left; cursor: pointer; background: none; border: 0; padding: 0; }
+/* :where supaya gaya tombol milik komponen (halaman.css, popup.css) tetap menang. */
+:where(.beranda) ul { list-style: none; margin: 0; padding: 0; }
+:where(.beranda) button { font: inherit; color: inherit; text-align: left; cursor: pointer; background: none; border: 0; padding: 0; }
 .lewati { position: absolute; left: 8px; top: -60px; z-index: 60; padding: 10px 14px; border-radius: 6px; background: var(--emas-terang); color: #0f3554; font-weight: 700; }
 .lewati:focus { top: 8px; }
 .wadah { max-width: 1180px; margin: 0 auto; padding: 0 32px; }
 
 /* ---------- Bilah atas ---------- */
 .atas { display: flex; align-items: center; gap: 16px; padding-block: 22px; }
-.merek { color: var(--tinta); font-size: 18px; font-weight: 800; line-height: 1.15; letter-spacing: -.01em; text-decoration: none; }
+.merek { display: inline-flex; flex-direction: column; justify-content: center; min-height: 44px; color: var(--tinta); font-size: 18px; font-weight: 800; line-height: 1.15; letter-spacing: -.01em; text-decoration: none; }
 .merek small { display: block; margin-top: 3px; font-size: 12px; font-weight: 600; letter-spacing: 0; color: var(--tinta-lembut); }
 .atas .cari { position: relative; margin-left: auto; width: 360px; }
 .atas .cari label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }

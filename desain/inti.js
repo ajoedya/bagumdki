@@ -308,7 +308,7 @@
     var pilih = function (d) { return (d || []).filter(function (x) { return x.tampil !== false && K.alamatAman(x.berkas); }); };
     var d = pilih(gelap ? b.malam : b.siang);
     if (!d.length) d = pilih(gelap ? b.siang : b.malam);
-    // Tinggi foto dari tab Banner admin; layar sempit tetap memakai tinggi kop di umumin.css.
+    // Tinggi foto dari tab Banner admin; layar sempit tetap memakai tinggi kop di lembar gayanya.
     document.documentElement.style.setProperty("--foto-panel", K.tinggiFoto(b.tinggi2027));
     semua("[data-banner]").forEach(function (n) {
       if (!d.length) { n.style.backgroundImage = "none"; return; }

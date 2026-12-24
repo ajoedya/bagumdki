@@ -1,15 +1,9 @@
 <!DOCTYPE html>
-<html lang="id" data-panel="kunci"><head>
+<html lang="id"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
-<script>
-/* Panel kiri: "lepas" berarti menyusut otomatis menjadi lajur ikon, "kunci" berarti selalu terbuka.
-   Dipasang sebelum halaman digambar supaya isi tidak bergeser saat dimuat. */
-(function(){var k=null;try{k=localStorage.getItem("bagumdki-realisasi-panel-pilihan");}catch(e){}
-document.documentElement.setAttribute("data-panel",k==="lepas"?"lepas":"kunci");})();
-</script>
 <script>
 /* ============================================================
    Mode terang dan gelap, cara kerjanya sama dengan Layanan Bagian Umum.
@@ -549,9 +543,6 @@ footer.kaki{
 .penutup h2{margin:0 0 10px;color:var(--biru-tua);font-size:clamp(24px,2.4vw,32px);font-weight:700;line-height:1.1;letter-spacing:-.025em}
 .penutup-isi > p:last-child{margin:0;color:var(--tinta-lembut);font-size:15px;line-height:1.6}
 .penutup + .bungkus footer.kaki{margin-top:0;border-top:0}
-/* kredit pembuat di ujung kanan, sama dengan kaki beranda bengkelpdf; di layar sempit turun ke baris sendiri */
-footer.kaki .kredit{font-weight:600;color:var(--biru-tua);white-space:nowrap}
-footer.kaki .kredit-hati{display:inline-block;width:14px;height:14px;vertical-align:-2px;fill:#c8423b}
 
 /* ---------- pembuka Ringkasan ----------
    Foto kini tampil di kop sebagai duotone biru tua (lihat "kop berfoto"),
@@ -574,39 +565,6 @@ footer.kaki .kredit-hati{display:inline-block;width:14px;height:14px;vertical-al
   .pembuka-kartu{grid-template-columns:1fr}
   .kartu-angka{min-height:0}
 }
-
-/* ---------- kop berfoto, duotone biru tua ----------
-   Empat foto kota Jakarta tampil di kop sebagai siluet hitam putih
-   yang menyatu dengan biru tua, memudar ke kiri supaya judul tetap
-   terbaca. Foto berganti setiap 10 menit dengan efek memudar (diatur
-   skrip). Di bawah kop ada garis emas. Hasil cetak tetap kop putih. */
-.latar-foto{display:none}
-@media screen{
-  .kop{background:var(--biru-tua);color:#fff;border-bottom:3px solid var(--emas);isolation:isolate}
-  .kop::before{display:none!important}
-  .kop::after{opacity:.9;filter:brightness(1.6) saturate(.9)}
-  .kop-label{color:#e0bd78}.kop-label span{color:rgba(255,255,255,.4)}
-  .kop h1{color:#fff}.kop h1 em{color:#e6c27d}
-  .subjudul{color:rgba(255,255,255,.86)}
-  .kop-isi{padding-top:56px;padding-bottom:58px}
-  .latar-foto{
-    display:block;position:absolute;top:0;right:0;bottom:0;left:0;z-index:0;pointer-events:none;overflow:hidden;
-    opacity:.34;mix-blend-mode:luminosity;
-    -webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.35),#000 60%);mask-image:linear-gradient(90deg,rgba(0,0,0,.35),#000 60%);
-  }
-  .latar-foto i{
-    position:absolute;top:0;right:0;bottom:0;left:0;opacity:0;
-    background-position:50% 55%;background-size:cover;background-repeat:no-repeat;
-    filter:grayscale(1) contrast(1.1) brightness(1.05);
-  }
-  .latar-foto i.tampak{opacity:1}
-  .latar-foto i.masuk{z-index:1;opacity:1;transition:opacity 1.4s ease}
-}
-@media screen and (max-width:700px){.kop-isi{padding-top:34px;padding-bottom:34px}}
-
-
-
-
 
 /* ---------- pendar plasma di bawah kursor ----------
    Hanya untuk perangkat berkursor dan selama animasi tidak dimatikan.
@@ -1026,17 +984,6 @@ button.qr-lipat:hover{background:var(--biru-muda);transform:none}
 :root[data-mode="gelap"] input:focus-visible,:root[data-mode="gelap"] select:focus-visible{outline-color:#33557d}
 :root[data-mode="gelap"] #pilihRo{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 8l5 5 5-5' fill='none' stroke='%23dbe3ed' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
 
-/* kop: biru malam, foto malam berwarna penuh, kiri digelapkan supaya judul terbaca */
-:root[data-mode="gelap"] .kop{background:#0a1a30}
-:root[data-mode="gelap"] .latar-foto{opacity:1;mix-blend-mode:normal;-webkit-mask-image:none;mask-image:none}
-:root[data-mode="gelap"] .latar-foto i{filter:none}
-:root[data-mode="gelap"] .latar-foto::after{
-  content:"";position:absolute;top:0;right:0;bottom:0;left:0;z-index:2;pointer-events:none;
-  background:linear-gradient(90deg,rgba(8,20,38,.9) 0%,rgba(8,20,38,.72) 32%,rgba(8,20,38,.3) 62%,rgba(8,20,38,.12) 100%);
-}
-:root[data-mode="gelap"] .kop::after{z-index:1}
-:root[data-mode="gelap"] .subjudul{color:rgba(255,255,255,.9)}
-
 /* kartu, tabel, dan teks */
 :root[data-mode="gelap"] table.data tbody tr:hover,:root[data-mode="gelap"] table.data tr.grup-akun td,:root[data-mode="gelap"] ol.tq-langkah li:hover{background:#1a2533}
 :root[data-mode="gelap"] .pembuka-deskripsi,:root[data-mode="gelap"] .kartu-ket,:root[data-mode="gelap"] .rekon .rinci,:root[data-mode="gelap"] .lipat-ket{color:#b2bfcd}
@@ -1430,499 +1377,33 @@ body.halaman-alat .kop.kop::before {
 .rk-alat-atas { min-height: 72px; }
 @media (max-width: 920px) { .rk-alat-atas { min-height: 64px; } }
 
-/* ============================================================
-   Rangka Dashboard Anggaran
-   Panel navy di kiri berisi judul, capaian, tab, dan tombol;
-   kolom isi di kanan. Mengikuti beranda Layanan Bagian Umum.
-   Semua aturan layar dibungkus @media screen supaya hasil cetak
-   tetap memakai tata cetak lama (kop putih di atas).
-   ============================================================ */
-@media screen {
-  body { margin: 0; }
-  .jk .jk-panel { gap: 18px; }
-  .jk .jk-atas { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  .jk .jk-panel .saklar-tema {
-    width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%;
-    background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.32);
-  }
-  .jk .jk-panel .saklar-tema:hover { background: rgba(255,255,255,.12); border-color: var(--emas-terang); }
-  .jk .jk-panel button:focus-visible, .jk .jk-panel a:focus-visible { outline: 3px solid var(--emas-terang); outline-offset: 3px; }
-
-  /* Latar panel bermotif anyaman ketupat: garis emas tipis di atas navy, menutup seluruh panel.
-     Motif sedikit lebih samar di bagian atas supaya judul dan angka tetap paling menonjol. */
-  .jk .jk-panel .latar-foto {
-    display: block; position: absolute; inset: 0; width: auto; height: auto; margin: 0; order: 0; z-index: -2;
-    opacity: 1; mix-blend-mode: normal; -webkit-mask-image: none; mask-image: none; overflow: hidden; pointer-events: none;
-  }
-  .jk .jk-panel .latar-foto i { display: none; }
-  .jk .jk-panel .latar-foto::before {
-    content: ""; display: block; position: absolute; inset: 0; z-index: 3;
-    background: var(--batik) 0 0 / var(--batik-ukuran) repeat; opacity: .28;
-    /* Gradasi: bagian atas navy polos, motif muncul perlahan ke arah bawah. */
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0, transparent 120px, rgba(0,0,0,.25) 260px, rgba(0,0,0,.6) 60%, #000 100%);
-    mask-image: linear-gradient(to bottom, transparent 0, transparent 120px, rgba(0,0,0,.25) 260px, rgba(0,0,0,.6) 60%, #000 100%);
-  }
-  :root[data-mode="gelap"] .jk .jk-panel .latar-foto::before { opacity: .16; }
-  .jk .jk-panel .latar-foto::after { display: none; }
-  .jk .jk-panel .latar-foto i { filter: none; background-position: 58% 50%; }
-
-  .jk .jk-panel .kop { position: static; overflow: visible; isolation: auto; background: none; border: 0; color: #fff; }
-  .jk .jk-panel .kop::before, .jk .jk-panel .kop::after { display: none; }
-  .jk .jk-panel .kop-isi { max-width: none; margin: 0; padding: 0; }
-  .jk .jk-panel .kop-label { margin: 0 0 12px; color: var(--emas-terang); font-size: 12px; letter-spacing: .15em; }
-  .jk .jk-panel .kop-label span { color: rgba(255,255,255,.4); }
-  .jk .jk-panel .kop h1 { margin: 0 0 10px; color: #fff; font-size: 28px; font-weight: 700; line-height: 1.15; }
-  .jk .jk-panel .kop h1 em { display: block; margin-top: 4px; color: var(--emas-terang); font-size: 21px; }
-  .jk .jk-panel .subjudul { color: var(--panel-teks); font-size: 14px; line-height: 1.55; white-space: pre-line; }
-
-  /* Capaian ringkas, cermin judul Ringkasan. */
-  .jk .jk-capaian { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border: 1px solid rgba(255,255,255,.22); border-radius: 8px; }
-  .jk .jk-capaian p { margin: 0; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; color: var(--panel-teks); font-size: 14px; }
-  .jk .jk-capaian strong { color: var(--emas-terang); font-size: 34px; font-weight: 800; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-  .jk .jk-rel { position: relative; height: 10px; border-radius: 5px; background: rgba(255,255,255,.18); overflow: hidden; }
-  .jk .jk-rel i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--emas-terang); border-radius: 5px; }
-  .jk .jk-rel.kurang i { background: #f2a89d; }
-  .jk .jk-rel.capai i { background: #8fd9ae; }
-  .jk .jk-rel b { position: absolute; top: 0; bottom: 0; width: 3px; background: #fff; }
-  .jk .jk-capaian .jk-target { font-size: 13px; }
-  .jk:has(#isi.sembunyi) .jk-capaian, .jk:has(#isi.sembunyi) .jk-panel nav.tab { display: none; }
-
-  /* Tab menjadi menu panel, sama dengan menu kelompok beranda. */
-  .jk .jk-panel nav.tab { display: flex; flex-direction: column; gap: 4px; margin: 0 -12px; }
-  .jk .jk-panel nav.tab button {
-    display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 6px 12px;
-    border: 0; border-radius: 6px; background: transparent; color: #fff; font-size: 15px; font-weight: 600; text-align: left; box-shadow: none;
-  }
-  .jk .jk-panel nav.tab button:hover { background: rgba(255,255,255,.14); }
-  .jk .jk-panel nav.tab button[aria-selected="true"] { background: rgba(255,255,255,.16); box-shadow: inset 3px 0 0 var(--emas-terang); color: #fff; }
-  .jk .jk-panel nav.tab button[data-tab="telusur"][aria-selected="false"] { background: transparent; color: #fff; }
-  .jk .jk-panel nav.tab button[data-tab="telusur"][aria-selected="false"]:hover { background: rgba(255,255,255,.14); }
-  .jk .jk-panel nav.tab .lencana { min-width: 26px; padding: 2px 8px; background: rgba(5,16,27,.55); box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); color: #fff; font-size: 12px; text-align: center; }
-  .jk .jk-panel nav.tab button[aria-selected="true"] .lencana { background: var(--emas-terang); color: #0f3554; box-shadow: none; }
-
-  /* Tombol muat, simpan, dan cetak di panel. */
-  .jk .jk-aksi { display: flex; flex-wrap: wrap; gap: 8px; }
-  .jk .jk-aksi button {
-    flex: 1 1 auto; min-height: 44px; padding: 8px 16px; border-radius: 6px;
-    background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.32); font-weight: 600; box-shadow: none;
-  }
-  .jk .jk-aksi button:hover { background: rgba(255,255,255,.12); border-color: var(--emas-terang); color: #fff; }
-  .jk .jk-aksi button.sembunyi { display: none; }
-  .jk .jk-aksi:not(:has(button:not(.sembunyi))) { display: none; }
-
-  /* Kolom isi. Judul besar dan rel capaian sudah tampil di panel,
-     jadi di layar kartu angka naik ke atas dan narasinya menyusul. */
-  .jk .rk-isi { padding-top: 24px; }
-  .jk .rk-isi .bungkus { max-width: 1160px; width: 100%; margin: 0; padding: 0; }
-  .jk .pembuka { grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 0; }
-  .jk .pembuka-kartu { order: -1; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
-  .jk .pembuka-judul, .jk #relUtama, .jk .pembuka .skala { display: none; }
-  .jk .pembuka-deskripsi { max-width: 80ch; }
-  .jk .penutup { margin-left: 0; margin-right: 0; }
-}
-@media screen and (max-width: 920px) {
-  .jk .jk-panel { padding-bottom: 24px; }
-  .jk .jk-panel nav.tab { flex-direction: row; flex-wrap: wrap; gap: 8px; margin: 0; }
-  .jk .jk-panel nav.tab button { width: auto; background: rgba(255,255,255,.12); padding: 6px 10px 6px 14px; border-radius: 999px; }
-  .jk .jk-panel nav.tab button[aria-selected="true"] { box-shadow: inset 0 0 0 2px var(--emas-terang); }
-  .jk .jk-panel nav.tab button[data-tab="telusur"][aria-selected="false"] { background: rgba(255,255,255,.12); }
-  .jk .jk-panel .kop h1 { font-size: 24px; }
-  .jk .jk-panel .kop h1 em { font-size: 18px; }
-}
-/* Cetak: panel hanya menyisakan kop putih seperti tata cetak lama. */
-@media print {
-  .jk { display: block; }
-  .jk .jk-panel { display: block; position: static; height: auto; overflow: visible; padding: 0; background: #fff; color: inherit; }
-  .jk .jk-panel > :not(.kop) { display: none !important; }
-  .jk .jk-panel .kop h1 { color: var(--biru-tua) !important; font-size: 12pt; font-weight: 700; }
-  .jk .jk-panel .kop h1 em { color: var(--biru-tua) !important; }
-  .jk .rk-isi { padding: 0; display: block; }
-  .lewati-konten { display: none; }
-}
-.lewati-konten { position: absolute; left: 8px; top: -60px; z-index: 50; padding: 10px 16px; border-radius: 6px; background: #fff; color: #0f3554; font-weight: 700; text-decoration: none; }
-.lewati-konten:focus { top: 8px; }
-
-/* ---------- Panel menyusut otomatis (layar lebar) ----------
-   data-panel="lepas" pada <html>: panel menjadi lajur ikon 72px dan
-   terbuka menimpa isi saat .panel-terbuka dipasang oleh skrip.
-   data-panel="kunci": panel selalu terbuka dan mendorong isi seperti biasa. */
-.jk .jk-lajur { display: none; }
-.jk .jk-atas-kanan { display: flex; align-items: center; gap: 8px; }
-@media screen {
-  .jk .jk-panel .jk-kunci {
-    width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%; display: grid; place-items: center;
-    background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.32); cursor: pointer;
-  }
-  .jk .jk-panel .jk-kunci:hover { background: rgba(255,255,255,.12); border-color: var(--emas-terang); }
-  .jk .jk-panel .jk-kunci[aria-pressed="true"] { background: var(--emas-terang); border-color: var(--emas-terang); color: #0f3554; }
-  .jk .jk-kunci svg, .jk .jk-lajur svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-}
-@media screen and (max-width: 920px) { .jk .jk-panel .jk-kunci { display: none; } }
-@media screen and (min-width: 921px) {
-  :root[data-panel="lepas"] .jk .jk-panel {
-    position: fixed; left: 0; top: 0; bottom: 0; height: auto; width: 72px; z-index: 40;
-    align-self: stretch; /* align-self berlaku juga pada elemen fixed, flex-start membuatnya memendek */
-    overflow: hidden; transition: width .2s ease, box-shadow .2s ease;
-  }
-  :root[data-panel="lepas"] .jk .rk-isi { margin-left: 72px; }
-  /* Isi panel diberi lebar tetap supaya tidak terlipat selama panel melebar. */
-  :root[data-panel="lepas"] .jk .jk-panel > :not(.jk-lajur):not(.latar-foto):not(.rk-tabir) { flex: none; width: 296px; }
-  :root[data-panel="lepas"] .jk .jk-panel .latar-foto { right: auto; width: 360px; }
-  :root[data-panel="lepas"] .jk .jk-panel > :not(.jk-lajur) { transition: opacity .15s ease; }
-  :root[data-panel="lepas"] .jk:not(.panel-terbuka) .jk-panel > :not(.jk-lajur) { visibility: hidden; opacity: 0; }
-  :root[data-panel="lepas"] .jk.panel-terbuka .jk-panel { width: 360px; overflow-y: auto; overflow-x: hidden; overflow-x: clip; box-shadow: 10px 0 28px rgba(5,16,27,.22); }
-
-  :root[data-panel="lepas"] .jk .jk-lajur {
-    display: flex; flex-direction: column; align-items: center; gap: 8px;
-    position: absolute; left: 0; top: 0; bottom: 0; width: 72px; padding: 20px 0; z-index: 5;
-    transition: opacity .15s ease;
-  }
-  :root[data-panel="lepas"] .jk.panel-terbuka .jk-lajur { visibility: hidden; opacity: 0; transition: none; }
-  .jk .jk-lajur button {
-    width: 44px; height: 44px; min-height: 44px; padding: 0; display: grid; place-items: center;
-    border: 0; border-radius: 8px; background: transparent; color: #fff; cursor: pointer; box-shadow: none;
-  }
-  .jk .jk-lajur button:hover { background: rgba(255,255,255,.12); }
-  .jk .jk-lajur button:focus-visible { outline: 3px solid var(--emas-terang); outline-offset: 2px; }
-  .jk .jk-lajur button[aria-current="true"] { background: rgba(255,255,255,.16); box-shadow: inset 0 0 0 2px var(--emas-terang); }
-  .jk .jk-lajur button[hidden] { display: none; }
-  .jk .jk-lajur-buka { border: 1px solid rgba(255,255,255,.32) !important; }
-  .jk .jk-lajur-persen { margin: 6px 0 4px; color: var(--emas-terang); font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
-  .jk .jk-lajur-persen:empty { display: none; }
-  .jk .jk-lajur-tab { display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.18); }
-  .jk:has(#isi.sembunyi) .jk-lajur-tab { display: none; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .jk .jk-panel, .jk .jk-panel > *, .jk .jk-lajur { transition: none !important; }
-}
-@media screen and (min-width: 921px) {
-  :root[data-panel="lepas"] .jk .jk-panel > nav.tab { width: 320px; }
-}
-
-/* ============================================================
-   Ringkasan visual (rs-), layar saja
-   ============================================================ */
-:root { --rs-isi: #1d5a8c; --rs-w0: #0f3554; --rs-w1: #3f7fb5; --rs-w2: #d39a3a; --rs-lalu: #1d5a8c; --rs-ini: #e0a040; --rs-kosong: #e3e9ed; --rs-pakai: #9fb2c1; --rs-blokir: #c7752d; --rs-sisa: #2f8f5b; }
-:root[data-mode="gelap"] { --rs-isi: #6fa3d6; --rs-w0: #8cc3f0; --rs-w1: #3f7fb5; --rs-w2: #e0a040; --rs-lalu: #6fa3d6; --rs-ini: #f0b860; --rs-kosong: #243341; --rs-pakai: #4a5f72; --rs-blokir: #e08a46; --rs-sisa: #5cc187; }
-/* Motif anyaman ketupat yang sama dengan ornamen Olah PDF (ornamen-kalimantan-anyaman.svg), diwarnai emas terang untuk latar navy. */
-:root { --batik: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2248%22 height=%2224%22 viewBox=%220 0 48 24%22 fill=%22none%22 stroke=%22%23ffd27a%22 stroke-linejoin=%22round%22%3E %3Cpath d=%22M12 0 24 12 12 24 0 12ZM36 0 48 12 36 24 24 12Z%22 stroke-width=%221.2%22/%3E %3Cpath d=%22M12 6 18 12 12 18 6 12ZM36 6 42 12 36 18 30 12Z%22 stroke-width=%221%22/%3E %3Ccircle cx=%2212%22 cy=%2212%22 r=%221.4%22 fill=%22%23ffd27a%22 stroke=%22none%22/%3E%3Ccircle cx=%2236%22 cy=%2212%22 r=%221.4%22 fill=%22%23ffd27a%22 stroke=%22none%22/%3E %3C/svg%3E"); --batik-ukuran: 48px 24px; }
-.rs { display: none; }
-@media screen {
-  .rs { display: flex; flex-direction: column; gap: 16px; margin: 0 0 20px; }
-  #tab-ringkasan:not(.rs-lengkap) > .panel { display: none; }
-  .jk .pembuka-kartu, .jk .pembuka-label, .jk #kabarCapaian { display: none; }
-  .jk .pembuka { margin-bottom: 20px; }
-  .jk .pembuka #rekon { margin-top: 0; }
-
-  .rs-label { margin: 0; color: var(--emas-teks); font-size: 12px; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; }
-  .rs .num { font-variant-numeric: tabular-nums; }
-
-  /* Kartu capaian */
-  .rs-hero { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 24px; align-items: center; padding: 22px 26px; background: var(--putih); border: 1px solid var(--garis); border-radius: 8px; box-shadow: 0 1px 6px rgba(15,53,84,.04); }
-  .rs-cincin { width: 180px; height: 180px; }
-  .rs-cincin-jalur { fill: none; stroke: var(--rs-kosong); stroke-width: 16; }
-  .rs-cincin-isi { fill: none; stroke: var(--rs-isi); stroke-width: 16; stroke-linecap: round; }
-  .rs-cincin-isi.kurang { stroke: var(--kurang); } .rs-cincin-isi.dekat { stroke: var(--emas-tua); } .rs-cincin-isi.capai { stroke: var(--capai); }
-  .rs-cincin-target { stroke: var(--biru-tua); stroke-width: 3.5; stroke-linecap: round; }
-  .rs-cincin-angka { fill: var(--biru-tua); font-size: 29px; font-weight: 800; text-anchor: middle; dominant-baseline: middle; letter-spacing: -.02em; }
-  .rs-cincin-angka tspan { font-size: 15px; fill: var(--emas-teks); }
-  .rs-cincin-ket { fill: var(--tinta-lembut); font-size: 13px; text-anchor: middle; }
-  .rs-hero-teks { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-  .rs-chip { align-self: flex-start; margin: 0; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; }
-  .rs-chip.kurang { background: var(--bahaya-muda); color: var(--kurang); }
-  .rs-chip.dekat { background: var(--emas-muda); color: var(--emas-teks); }
-  .rs-chip.capai { background: var(--hijau-muda); color: var(--capai); }
-  .rs-hero-kalimat { margin: 0; color: var(--tinta); font-size: 17px; line-height: 1.55; }
-  .rs-hero-kalimat b { color: var(--biru-tua); }
-  .rs-tindak { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 6px 0 0; border: 1px solid var(--garis); border-radius: 6px; }
-  .rs-tindak div { padding: 10px 14px; border-left: 1px solid var(--garis); }
-  .rs-tindak div:first-child { border-left: 0; }
-  .rs-tindak dt { color: var(--tinta-lembut); font-size: 13px; line-height: 1.35; }
-  .rs-tindak dd { margin: 4px 0 0; color: var(--biru-tua); font-size: 18px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; }
-
-  /* Kartu angka */
-  .rs-kartu-kisi { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
-  .rs-kartu { container-type: inline-size; display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 16px 18px; background: var(--putih); border: 1px solid var(--garis); border-radius: 8px; box-shadow: 0 1px 6px rgba(15,53,84,.04); }
-  .rs-kartu-nama { color: var(--tinta); font-size: 14px; font-weight: 700; }
-  .rs-kartu strong { color: var(--biru-tua); font-size: min(26px, 12.5cqw); font-weight: 800; line-height: 1.1; letter-spacing: -.015em; white-space: nowrap; }
-  .rs-kartu strong small { margin-right: .25em; color: var(--emas-teks); font-size: .55em; font-weight: 700; }
-  .rs-kartu-ket { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--tinta-lembut); font-size: 12.5px; line-height: 1.4; }
-  .rs-tumpuk { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: var(--rs-kosong); }
-  .rs-tumpuk i, .rs-leg i { display: block; height: 100%; }
-  .rs-leg { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
-  .rs-leg i { width: 9px; height: 9px; border-radius: 2px; }
-  .rs .w0 { background: var(--rs-w0); } .rs .w1 { background: var(--rs-w1); } .rs .w2 { background: var(--rs-w2); }
-  .rs .lalu { background: var(--rs-lalu); } .rs .ini { background: var(--rs-ini); } .rs .kosong { background: var(--rs-kosong); }
-  .rs .pakai { background: var(--rs-pakai); } .rs .blokir { background: var(--rs-blokir); } .rs .sisa { background: var(--rs-sisa); }
-
-  /* Bilah capaian dengan penanda target */
-  .rs-rel { position: relative; display: block; height: 10px; border-radius: 5px; background: var(--rs-kosong); }
-  .rs-rel.besar { height: 8px; }
-  .rs-rel i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; background: var(--rs-isi); }
-  .rs-rel i.kurang { background: var(--kurang); } .rs-rel i.dekat { background: var(--emas-tua); } .rs-rel i.capai { background: var(--capai); }
-  .rs-rel b { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--emas-tua); }
-
-  /* Peta capaian */
-  .rs-peta { padding: 20px 24px 16px; background: var(--putih); border: 1px solid var(--garis); border-radius: 8px; box-shadow: 0 1px 6px rgba(15,53,84,.04); }
-  .rs-peta-kepala { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
-  .rs-peta h2 { margin: 0; color: var(--biru-tua); font-size: 20px; font-weight: 700; }
-  .rs-saklar { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 8px; background: var(--latar); border: 1px solid var(--garis); }
-  .rs-saklar button { min-height: 36px; padding: 6px 12px; border: 0; border-radius: 6px; background: transparent; color: var(--tinta-lembut); font-size: 14px; font-weight: 600; box-shadow: none; cursor: pointer; }
-  .rs-saklar button:hover { color: var(--biru-tua); background: var(--putih); }
-  .rs-saklar button[aria-pressed="true"] { background: var(--putih); color: var(--biru-tua); box-shadow: 0 1px 3px rgba(15,53,84,.12), inset 0 -2px 0 var(--emas-tua); }
-  .rs-saklar button:focus-visible, .rs-baris.bisa:focus-visible { outline: 3px solid var(--emas-tua); outline-offset: 2px; }
-  .rs-daftar { list-style: none; margin: 0; padding: 0; }
-  .rs-baris { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.6fr) 64px 92px; gap: 14px; align-items: center; padding: 10px 6px; border-top: 1px solid var(--garis); }
-  .rs-baris:first-child { border-top: 0; }
-  .rs-baris.bisa { cursor: pointer; border-radius: 6px; }
-  .rs-baris.bisa:hover { background: var(--emas-muda); }
-  .rs-baris-nama { min-width: 0; color: var(--biru-tua); font-size: 14.5px; font-weight: 600; line-height: 1.3; }
-  .rs-baris-nama b { color: var(--emas-teks); font-weight: 700; }
-  .rs-baris-nama small { display: block; margin-top: 2px; color: var(--tinta-lembut); font-size: 12.5px; font-weight: 400; }
-  .rs-baris-persen { text-align: right; font-size: 15px; font-weight: 800; color: var(--biru-tua); }
-  .rs-baris-persen.kurang { color: var(--kurang); } .rs-baris-persen.capai { color: var(--capai); } .rs-baris-persen.dekat { color: var(--dekat); }
-  .rs-baris-sisa { text-align: right; color: var(--tinta-lembut); font-size: 12.5px; white-space: nowrap; }
-  .rs-peta-kaki { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--garis); }
-  .rs-peta-kaki p { margin: 0; color: var(--tinta-lembut); font-size: 13px; }
-  .rs-peta-kaki button { min-height: 40px; }
-}
-@media screen and (max-width: 1180px) {
-  .rs-kartu-kisi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media screen and (max-width: 760px) {
-  .rs-hero { grid-template-columns: 1fr; justify-items: center; padding: 18px; }
-  .rs-hero-teks { width: 100%; }
-  .rs-tindak { grid-template-columns: 1fr; }
-  .rs-tindak div { border-left: 0; border-top: 1px solid var(--garis); display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-  .rs-tindak div:first-child { border-top: 0; }
-  .rs-tindak dd { margin: 0; font-size: 16px; }
-  .rs-baris { grid-template-columns: minmax(0, 1fr) 58px; gap: 6px 10px; }
-  .rs-baris-rel { grid-column: 1 / -1; grid-row: 2; }
-  .rs-baris-sisa { display: none; }
-  .rs-peta { padding: 16px; }
-}
-@media screen and (max-width: 440px) {
-  .rs-kartu-kisi { grid-template-columns: 1fr; }
-}
-
-/* Bagian sumber data di bawah dibuat polos, sekeluarga dengan kartu lain. */
-@media screen {
-  .jk .penutup { margin: 8px 0 0; padding: 0; background: none; border: 0; }
-  .jk .penutup::before, .jk .penutup::after { display: none; }
-  .jk .penutup-isi { max-width: none; margin: 0; padding: 14px 0 0; border-top: 1px solid var(--garis); }
-  .jk .penutup .pembuka-label { display: block; margin: 0 0 4px; }
-  .jk .penutup h2 { margin: 0 0 4px; font-size: 16px; color: var(--biru-tua); }
-  .jk .penutup p { margin: 0; font-size: 14px; color: var(--tinta-lembut); }
-}
-/* Kotak capaian dan tombol di atas foto diberi latar navy tembus pandang
-   (bukan efek kaca buram), supaya tetap terbaca di atas bagian foto yang ramai. */
-@media screen {
-  .jk .jk-capaian { background: rgba(var(--rgb-laut), .62); }
-  .jk .jk-aksi button { background: rgba(var(--rgb-laut), .7); }
-  .jk .jk-aksi button:hover { background: rgba(var(--rgb-laut), .9); }
-}
-@media screen and (max-width: 920px) {
-  .jk .jk-panel nav.tab button { background: rgba(var(--rgb-laut), .62); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
-}
-
-/* Di layar lebar panel bisa digulir bila isinya lebih tinggi daripada layar.
-   Foto dibuat menempel (sticky) setinggi layar, jadi foto dan gradasinya tidak ikut
-   tergulir bersama isi. Margin negatif membatalkan padding dan jarak antarbaris panel. */
-@media screen and (min-width: 921px) {
-  .jk .jk-panel .latar-foto {
-    position: sticky; inset: auto; top: 0; order: -1; flex: none;
-    width: auto; height: 100vh; height: 100dvh;
-    margin: -24px -32px calc(-100vh - 18px); margin-bottom: calc(-100dvh - 18px);
-  }
-  :root[data-panel="lepas"] .jk .jk-panel .latar-foto { width: 360px; margin-right: 0; }
-}
-
-/* Panel ringkas: label kecil dan subjudul panjang disembunyikan di layar;
-   keduanya tetap tampil di hasil cetak dan saat data belum dimuat. */
-@media screen {
-  .jk .jk-panel .kop-label { display: none; }
-  .jk .jk-panel .subjudul { display: none; }
-  .jk:has(#isi.sembunyi) .jk-panel .subjudul { display: block; }
-  .jk .jk-panel .kop h1 { margin: 0; }
-  .jk .jk-periode { margin: -8px 0 0; color: var(--panel-teks); font-size: 14px; }
-  .jk .jk-periode:empty, .jk .jk-diperbarui:empty { display: none; }
-  .jk .jk-capaian { gap: 10px; padding: 14px 16px 16px; }
-  .jk .jk-capaian p { align-items: baseline; gap: 8px; }
-  .jk .jk-capaian .jk-target { margin-left: auto; font-size: 13px; color: var(--panel-teks); }
-  .jk .jk-diperbarui { margin: auto 0 0; padding-top: 4px; color: rgba(255,255,255,.62); font-size: 12.5px; }
-}
-@media print { .jk .jk-panel .subjudul { display: revert; } }
 </style>
 <link rel="stylesheet" href="../dasar.css">
 <style id="rangka-dasbor">
 /* ============================================================
-   Rangka Dashboard Anggaran
-   Panel navy di kiri berisi judul, capaian, tab, dan tombol;
-   kolom isi di kanan. Mengikuti beranda Layanan Bagian Umum.
-   Semua aturan layar dibungkus @media screen supaya hasil cetak
-   tetap memakai tata cetak lama (kop putih di atas).
+   Isi dasbor. Rangka layarnya (bilah atas, daftar tab, kop foto) ada di ../desain/laman.css bagian 3;
+   di sini hanya susunan kartu isi, ringkasan visual, dan tata cetak.
    ============================================================ */
 @media screen {
-  body { margin: 0; }
-  .jk .jk-panel { gap: 18px; }
-  .jk .jk-atas { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  .jk .jk-panel .saklar-tema {
-    width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%;
-    background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.32);
-  }
-  .jk .jk-panel .saklar-tema:hover { background: rgba(255,255,255,.12); border-color: var(--emas-terang); }
-  .jk .jk-panel button:focus-visible, .jk .jk-panel a:focus-visible { outline: 3px solid var(--emas-terang); outline-offset: 3px; }
-
-  /* Latar panel bermotif anyaman ketupat: garis emas tipis di atas navy, menutup seluruh panel.
-     Motif sedikit lebih samar di bagian atas supaya judul dan angka tetap paling menonjol. */
-  .jk .jk-panel .latar-foto {
-    display: block; position: absolute; inset: 0; width: auto; height: auto; margin: 0; order: 0; z-index: -2;
-    opacity: 1; mix-blend-mode: normal; -webkit-mask-image: none; mask-image: none; overflow: hidden; pointer-events: none;
-  }
-  .jk .jk-panel .latar-foto i { display: none; }
-  .jk .jk-panel .latar-foto::before {
-    content: ""; display: block; position: absolute; inset: 0; z-index: 3;
-    background: var(--batik) 0 0 / var(--batik-ukuran) repeat; opacity: .28;
-    /* Gradasi: bagian atas navy polos, motif muncul perlahan ke arah bawah. */
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0, transparent 120px, rgba(0,0,0,.25) 260px, rgba(0,0,0,.6) 60%, #000 100%);
-    mask-image: linear-gradient(to bottom, transparent 0, transparent 120px, rgba(0,0,0,.25) 260px, rgba(0,0,0,.6) 60%, #000 100%);
-  }
-  :root[data-mode="gelap"] .jk .jk-panel .latar-foto::before { opacity: .16; }
-  .jk .jk-panel .latar-foto::after { display: none; }
-  .jk .jk-panel .latar-foto i { filter: none; background-position: 58% 50%; }
-
-  .jk .jk-panel .kop { position: static; overflow: visible; isolation: auto; background: none; border: 0; color: #fff; }
-  .jk .jk-panel .kop::before, .jk .jk-panel .kop::after { display: none; }
-  .jk .jk-panel .kop-isi { max-width: none; margin: 0; padding: 0; }
-  .jk .jk-panel .kop-label { margin: 0 0 12px; color: var(--emas-terang); font-size: 12px; letter-spacing: .15em; }
-  .jk .jk-panel .kop-label span { color: rgba(255,255,255,.4); }
-  .jk .jk-panel .kop h1 { margin: 0 0 10px; color: #fff; font-size: 28px; font-weight: 700; line-height: 1.15; }
-  .jk .jk-panel .kop h1 em { display: block; margin-top: 4px; color: var(--emas-terang); font-size: 21px; }
-  .jk .jk-panel .subjudul { color: var(--panel-teks); font-size: 14px; line-height: 1.55; white-space: pre-line; }
-
-  /* Capaian ringkas, cermin judul Ringkasan. */
-  .jk .jk-capaian { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border: 1px solid rgba(255,255,255,.22); border-radius: 8px; }
-  .jk .jk-capaian p { margin: 0; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; color: var(--panel-teks); font-size: 14px; }
-  .jk .jk-capaian strong { color: var(--emas-terang); font-size: 34px; font-weight: 800; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-  .jk .jk-rel { position: relative; height: 10px; border-radius: 5px; background: rgba(255,255,255,.18); overflow: hidden; }
-  .jk .jk-rel i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--emas-terang); border-radius: 5px; }
-  .jk .jk-rel.kurang i { background: #f2a89d; }
-  .jk .jk-rel.capai i { background: #8fd9ae; }
-  .jk .jk-rel b { position: absolute; top: 0; bottom: 0; width: 3px; background: #fff; }
-  .jk .jk-capaian .jk-target { font-size: 13px; }
-  .jk:has(#isi.sembunyi) .jk-capaian, .jk:has(#isi.sembunyi) .jk-panel nav.tab { display: none; }
-
-  /* Tab menjadi menu panel, sama dengan menu kelompok beranda. */
-  .jk .jk-panel nav.tab { display: flex; flex-direction: column; gap: 4px; margin: 0 -12px; }
-  .jk .jk-panel nav.tab button {
-    display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 6px 12px;
-    border: 0; border-radius: 6px; background: transparent; color: #fff; font-size: 15px; font-weight: 600; text-align: left; box-shadow: none;
-  }
-  .jk .jk-panel nav.tab button:hover { background: rgba(255,255,255,.14); }
-  .jk .jk-panel nav.tab button[aria-selected="true"] { background: rgba(255,255,255,.16); box-shadow: inset 3px 0 0 var(--emas-terang); color: #fff; }
-  .jk .jk-panel nav.tab button[data-tab="telusur"][aria-selected="false"] { background: transparent; color: #fff; }
-  .jk .jk-panel nav.tab button[data-tab="telusur"][aria-selected="false"]:hover { background: rgba(255,255,255,.14); }
-  .jk .jk-panel nav.tab .lencana { min-width: 26px; padding: 2px 8px; background: rgba(5,16,27,.55); box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); color: #fff; font-size: 12px; text-align: center; }
-  .jk .jk-panel nav.tab button[aria-selected="true"] .lencana { background: var(--emas-terang); color: #0f3554; box-shadow: none; }
-
-  /* Tombol muat, simpan, dan cetak di panel. */
-  .jk .jk-aksi { display: flex; flex-wrap: wrap; gap: 8px; }
-  .jk .jk-aksi button {
-    flex: 1 1 auto; min-height: 44px; padding: 8px 16px; border-radius: 6px;
-    background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.32); font-weight: 600; box-shadow: none;
-  }
-  .jk .jk-aksi button:hover { background: rgba(255,255,255,.12); border-color: var(--emas-terang); color: #fff; }
-  .jk .jk-aksi button.sembunyi { display: none; }
-  .jk .jk-aksi:not(:has(button:not(.sembunyi))) { display: none; }
-
   /* Kolom isi. Judul besar dan rel capaian sudah tampil di panel,
      jadi di layar kartu angka naik ke atas dan narasinya menyusul. */
-  .jk .rk-isi { padding-top: 24px; }
-  .jk .rk-isi .bungkus { max-width: 1160px; width: 100%; margin: 0; padding: 0; }
   .jk .pembuka { grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 0; }
   .jk .pembuka-kartu { order: -1; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
   .jk .pembuka-judul, .jk #relUtama, .jk .pembuka .skala { display: none; }
   .jk .pembuka-deskripsi { max-width: 80ch; }
   .jk .penutup { margin-left: 0; margin-right: 0; }
 }
-@media screen and (max-width: 920px) {
-  .jk .jk-panel { padding-bottom: 24px; }
-  .jk .jk-panel nav.tab { flex-direction: row; flex-wrap: wrap; gap: 8px; margin: 0; }
-  .jk .jk-panel nav.tab button { width: auto; background: rgba(255,255,255,.12); padding: 6px 10px 6px 14px; border-radius: 999px; }
-  .jk .jk-panel nav.tab button[aria-selected="true"] { box-shadow: inset 0 0 0 2px var(--emas-terang); }
-  .jk .jk-panel nav.tab button[data-tab="telusur"][aria-selected="false"] { background: rgba(255,255,255,.12); }
-  .jk .jk-panel .kop h1 { font-size: 24px; }
-  .jk .jk-panel .kop h1 em { font-size: 18px; }
-}
-/* Cetak: panel hanya menyisakan kop putih seperti tata cetak lama. */
+/* Cetak: hanya kop putih dan isi, seperti tata cetak lama. */
 @media print {
-  .jk { display: block; }
-  .jk .jk-panel { display: block; position: static; height: auto; overflow: visible; padding: 0; background: #fff; color: inherit; }
-  .jk .jk-panel > :not(.kop) { display: none !important; }
-  .jk .jk-panel .kop h1 { color: var(--biru-tua) !important; font-size: 12pt; font-weight: 700; }
-  .jk .jk-panel .kop h1 em { color: var(--biru-tua) !important; }
+  .jk, .jk-dua { display: block; }
+  .jk-bilah, .laman-kembali, .jk-periode, .jk-panel, .jk-kop { display: none !important; }
+  .jk .kop h1 { color: var(--biru-tua) !important; font-size: 12pt; font-weight: 700; }
+  .jk .kop h1 em { color: var(--biru-tua) !important; }
   .jk .rk-isi { padding: 0; display: block; }
   .lewati-konten { display: none; }
 }
 .lewati-konten { position: absolute; left: 8px; top: -60px; z-index: 50; padding: 10px 16px; border-radius: 6px; background: #fff; color: #0f3554; font-weight: 700; text-decoration: none; }
 .lewati-konten:focus { top: 8px; }
-
-/* ---------- Panel menyusut otomatis (layar lebar) ----------
-   data-panel="lepas" pada <html>: panel menjadi lajur ikon 72px dan
-   terbuka menimpa isi saat .panel-terbuka dipasang oleh skrip.
-   data-panel="kunci": panel selalu terbuka dan mendorong isi seperti biasa. */
-.jk .jk-lajur { display: none; }
-.jk .jk-atas-kanan { display: flex; align-items: center; gap: 8px; }
-@media screen {
-  .jk .jk-panel .jk-kunci {
-    width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%; display: grid; place-items: center;
-    background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.32); cursor: pointer;
-  }
-  .jk .jk-panel .jk-kunci:hover { background: rgba(255,255,255,.12); border-color: var(--emas-terang); }
-  .jk .jk-panel .jk-kunci[aria-pressed="true"] { background: var(--emas-terang); border-color: var(--emas-terang); color: #0f3554; }
-  .jk .jk-kunci svg, .jk .jk-lajur svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-}
-@media screen and (max-width: 920px) { .jk .jk-panel .jk-kunci { display: none; } }
-@media screen and (min-width: 921px) {
-  :root[data-panel="lepas"] .jk .jk-panel {
-    position: fixed; left: 0; top: 0; bottom: 0; height: auto; width: 72px; z-index: 40;
-    align-self: stretch; /* align-self berlaku juga pada elemen fixed, flex-start membuatnya memendek */
-    overflow: hidden; transition: width .2s ease, box-shadow .2s ease;
-  }
-  :root[data-panel="lepas"] .jk .rk-isi { margin-left: 72px; }
-  /* Isi panel diberi lebar tetap supaya tidak terlipat selama panel melebar. */
-  :root[data-panel="lepas"] .jk .jk-panel > :not(.jk-lajur):not(.latar-foto):not(.rk-tabir) { flex: none; width: 296px; }
-  :root[data-panel="lepas"] .jk .jk-panel .latar-foto { right: auto; width: 360px; }
-  :root[data-panel="lepas"] .jk .jk-panel > :not(.jk-lajur) { transition: opacity .15s ease; }
-  :root[data-panel="lepas"] .jk:not(.panel-terbuka) .jk-panel > :not(.jk-lajur) { visibility: hidden; opacity: 0; }
-  :root[data-panel="lepas"] .jk.panel-terbuka .jk-panel { width: 360px; overflow-y: auto; overflow-x: hidden; overflow-x: clip; box-shadow: 10px 0 28px rgba(5,16,27,.22); }
-
-  :root[data-panel="lepas"] .jk .jk-lajur {
-    display: flex; flex-direction: column; align-items: center; gap: 8px;
-    position: absolute; left: 0; top: 0; bottom: 0; width: 72px; padding: 20px 0; z-index: 5;
-    transition: opacity .15s ease;
-  }
-  :root[data-panel="lepas"] .jk.panel-terbuka .jk-lajur { visibility: hidden; opacity: 0; transition: none; }
-  .jk .jk-lajur button {
-    width: 44px; height: 44px; min-height: 44px; padding: 0; display: grid; place-items: center;
-    border: 0; border-radius: 8px; background: transparent; color: #fff; cursor: pointer; box-shadow: none;
-  }
-  .jk .jk-lajur button:hover { background: rgba(255,255,255,.12); }
-  .jk .jk-lajur button:focus-visible { outline: 3px solid var(--emas-terang); outline-offset: 2px; }
-  .jk .jk-lajur button[aria-current="true"] { background: rgba(255,255,255,.16); box-shadow: inset 0 0 0 2px var(--emas-terang); }
-  .jk .jk-lajur button[hidden] { display: none; }
-  .jk .jk-lajur-buka { border: 1px solid rgba(255,255,255,.32) !important; }
-  .jk .jk-lajur-persen { margin: 6px 0 4px; color: var(--emas-terang); font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
-  .jk .jk-lajur-persen:empty { display: none; }
-  .jk .jk-lajur-tab { display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.18); }
-  .jk:has(#isi.sembunyi) .jk-lajur-tab { display: none; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .jk .jk-panel, .jk .jk-panel > *, .jk .jk-lajur { transition: none !important; }
-}
-@media screen and (min-width: 921px) {
-  :root[data-panel="lepas"] .jk .jk-panel > nav.tab { width: 320px; }
-}
 
 /* ============================================================
    Ringkasan visual (rs-), layar saja
@@ -1969,7 +1450,7 @@ body.halaman-alat .kop.kop::before {
   .rs-kartu-kisi { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
   .rs-kartu { container-type: inline-size; display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 16px 18px; background: var(--putih); border: 1px solid var(--garis); border-radius: 8px; box-shadow: 0 1px 6px rgba(15,53,84,.04); }
   .rs-kartu-nama { color: var(--tinta); font-size: 14px; font-weight: 700; }
-  .rs-kartu strong { color: var(--biru-tua); font-size: min(26px, 12.5cqw); font-weight: 800; line-height: 1.1; letter-spacing: -.015em; white-space: nowrap; }
+  .rs-kartu strong { color: var(--biru-tua); font-size: min(26px, 10.6cqw); font-weight: 800; line-height: 1.1; letter-spacing: -.015em; white-space: nowrap; }
   .rs-kartu strong small { margin-right: .25em; color: var(--emas-teks); font-size: .55em; font-weight: 700; }
   .rs-kartu-ket { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--tinta-lembut); font-size: 12.5px; line-height: 1.4; }
   .rs-tumpuk { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: var(--rs-kosong); }
@@ -2039,123 +1520,8 @@ body.halaman-alat .kop.kop::before {
   .jk .penutup h2 { margin: 0 0 4px; font-size: 16px; color: var(--biru-tua); }
   .jk .penutup p { margin: 0; font-size: 14px; color: var(--tinta-lembut); }
 }
-/* Kotak capaian dan tombol di atas foto diberi latar navy tembus pandang
-   (bukan efek kaca buram), supaya tetap terbaca di atas bagian foto yang ramai. */
-@media screen {
-  .jk .jk-capaian { background: rgba(var(--rgb-laut), .62); }
-  .jk .jk-aksi button { background: rgba(var(--rgb-laut), .7); }
-  .jk .jk-aksi button:hover { background: rgba(var(--rgb-laut), .9); }
-}
-@media screen and (max-width: 920px) {
-  .jk .jk-panel nav.tab button { background: rgba(var(--rgb-laut), .62); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
-}
-
-/* Di layar lebar panel bisa digulir bila isinya lebih tinggi daripada layar.
-   Foto dibuat menempel (sticky) setinggi layar, jadi foto dan gradasinya tidak ikut
-   tergulir bersama isi. Margin negatif membatalkan padding dan jarak antarbaris panel. */
-@media screen and (min-width: 921px) {
-  .jk .jk-panel .latar-foto {
-    position: sticky; inset: auto; top: 0; order: -1; flex: none;
-    width: auto; height: 100vh; height: 100dvh;
-    margin: -24px -32px calc(-100vh - 18px); margin-bottom: calc(-100dvh - 18px);
-  }
-  :root[data-panel="lepas"] .jk .jk-panel .latar-foto { width: 360px; margin-right: 0; }
-}
-
-/* Panel ringkas: label kecil dan subjudul panjang disembunyikan di layar;
-   keduanya tetap tampil di hasil cetak dan saat data belum dimuat. */
-@media screen {
-  .jk .jk-panel .kop-label { display: none; }
-  .jk .jk-panel .subjudul { display: none; }
-  .jk:has(#isi.sembunyi) .jk-panel .subjudul { display: block; }
-  .jk .jk-panel .kop h1 { margin: 0; }
-  .jk .jk-periode { margin: -8px 0 0; color: var(--panel-teks); font-size: 14px; }
-  .jk .jk-periode:empty, .jk .jk-diperbarui:empty { display: none; }
-  .jk .jk-capaian { gap: 10px; padding: 14px 16px 16px; }
-  .jk .jk-capaian p { align-items: baseline; gap: 8px; }
-  .jk .jk-capaian .jk-target { margin-left: auto; font-size: 13px; color: var(--panel-teks); }
-  .jk .jk-diperbarui { margin: auto 0 0; padding-top: 4px; color: rgba(255,255,255,.62); font-size: 12.5px; }
-}
-@media print { .jk .jk-panel .subjudul { display: revert; } }
 </style>
-<style id="menu-kaca">
-/* Menu tab panel berupa kotak kaca, sama dengan menu kelompok beranda Layanan Bagian Umum:
-   navy tembus pandang yang mengaburkan motif di belakangnya, garis tepi terang, sudut membulat. */
-@media screen {
-  .jk .jk-panel nav.tab { gap: 8px; margin: 0; }
-  .jk .jk-panel nav.tab button,
-  .jk .jk-panel nav.tab button[data-tab="telusur"][aria-selected="false"] {
-    min-height: 48px; padding: 8px 12px 8px 16px; border-radius: 12px; color: #fff;
-    background: rgba(var(--rgb-laut),.62); border: 1px solid rgba(255,255,255,.30);
-    box-shadow: 0 4px 16px rgba(var(--rgb-gelap),.28), inset 0 1px 0 rgba(255,255,255,.12);
-    -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2);
-    text-shadow: 0 1px 2px rgba(var(--rgb-gelap),.5);
-    transition: background-color .16s ease, border-color .16s ease;
-  }
-  .jk .jk-panel nav.tab button:hover,
-  .jk .jk-panel nav.tab button[data-tab="telusur"][aria-selected="false"]:hover { background: rgba(var(--rgb-laut),.78); border-color: rgba(255,255,255,.5); }
-  .jk .jk-panel nav.tab button[aria-selected="true"] {
-    background: rgba(var(--rgb-laut),.82); border-color: var(--emas-terang);
-    box-shadow: 0 4px 16px rgba(var(--rgb-gelap),.32), inset 3px 0 0 var(--emas-terang);
-  }
-}
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  @media screen { .jk .jk-panel nav.tab button { background: rgba(var(--rgb-laut),.88) !important; } }
-}
-@media screen and (max-width: 920px) {
-  .jk .jk-panel nav.tab button,
-  .jk .jk-panel nav.tab button[data-tab="telusur"][aria-selected="false"] { min-height: 44px; padding: 6px 10px 6px 14px; border-radius: 999px; }
-  .jk .jk-panel nav.tab button[aria-selected="true"] { box-shadow: inset 0 0 0 1px var(--emas-terang); }
-}
-@media (prefers-reduced-motion: reduce) { .jk .jk-panel nav.tab button { transition: none; } }
-</style>
-<style id="banner-bersama">
-/* Banner bersama: foto panel sama dengan beranda Layanan Bagian Umum (berganti bersamaan, versi malam di mode gelap).
-   Foto menempel di dasar panel, motif anyaman tinggal samar di bagian atas lalu memudar sebelum foto dimulai.
-   Semua lapisan ada di dalam .latar-foto, yang di layar lebar menempel setinggi layar, jadi foto tidak pernah terpotong. */
-@media screen {
-  .jk .jk-panel > .rk-tabir { display: none; }
-  .jk .jk-panel .latar-foto .jk-banner,
-  .jk .jk-panel .latar-foto .jk-banner-tabir { display: block; position: absolute; left: 0; right: 0; bottom: 0; pointer-events: none; }
-  .jk .jk-panel .latar-foto .jk-banner {
-    z-index: 1; height: 58%; background-color: transparent; background-repeat: no-repeat; background-size: cover; background-position: 50% center;
-    transition: opacity .5s ease;
-  }
-  .jk .jk-panel .latar-foto .jk-banner.memudar { opacity: 0; }
-  .jk .jk-panel .latar-foto .jk-banner-tabir {
-    z-index: 2; height: 64%;
-    background:
-      linear-gradient(to bottom, rgba(var(--rgb-gelap),0) 58%, rgba(var(--rgb-gelap),.55) 80%, rgba(var(--rgb-gelap),.88) 100%),
-      linear-gradient(to bottom,
-        rgb(var(--rgb-laut)) 7%, rgba(var(--rgb-laut),.998) 9.3%, rgba(var(--rgb-laut),.984) 11.6%, rgba(var(--rgb-laut),.951) 13.9%, rgba(var(--rgb-laut),.896) 16.2%, rgba(var(--rgb-laut),.82) 18.6%, rgba(var(--rgb-laut),.725) 20.9%, rgba(var(--rgb-laut),.616) 23.2%, rgba(var(--rgb-laut),.5) 25.5%, rgba(var(--rgb-laut),.384) 27.8%, rgba(var(--rgb-laut),.275) 30.1%, rgba(var(--rgb-laut),.18) 32.4%, rgba(var(--rgb-laut),.104) 34.8%, rgba(var(--rgb-laut),.049) 37.1%, rgba(var(--rgb-laut),.016) 39.4%, rgba(var(--rgb-laut),.002) 41.7%, rgba(var(--rgb-laut),0) 44%);
-  }
-  /* Motif anyaman: samar di atas, hilang sebelum foto. */
-  .jk .jk-panel .latar-foto::before {
-    opacity: .2;
-    -webkit-mask-image: linear-gradient(to bottom, #000 0, rgba(0,0,0,.7) 22%, rgba(0,0,0,.25) 34%, transparent 44%);
-    mask-image: linear-gradient(to bottom, #000 0, rgba(0,0,0,.7) 22%, rgba(0,0,0,.25) 34%, transparent 44%);
-  }
-  :root[data-mode="gelap"] .jk .jk-panel .latar-foto::before { opacity: .12; }
-  .jk .jk-panel .jk-diperbarui { color: #fff; text-shadow: 0 1px 10px #0a2338, 0 1px 3px #0a2338, 0 0 2px #0a2338; }
-}
-@media screen and (max-width: 920px) {
-  .jk .jk-panel { padding-bottom: 112px; }
-  .jk .jk-panel .latar-foto .jk-banner { height: 128px; }
-  .jk .jk-panel .latar-foto .jk-banner-tabir {
-    height: 180px;
-    background:
-      linear-gradient(to bottom, rgba(var(--rgb-gelap),0) 60%, rgba(var(--rgb-gelap),.35) 100%),
-      linear-gradient(to bottom,
-      rgb(var(--rgb-laut)) 15%, rgba(var(--rgb-laut),.998) 18.7%, rgba(var(--rgb-laut),.984) 22.4%, rgba(var(--rgb-laut),.951) 26.1%, rgba(var(--rgb-laut),.896) 29.8%, rgba(var(--rgb-laut),.82) 33.4%, rgba(var(--rgb-laut),.725) 37.1%, rgba(var(--rgb-laut),.616) 40.8%, rgba(var(--rgb-laut),.5) 44.5%, rgba(var(--rgb-laut),.384) 48.2%, rgba(var(--rgb-laut),.275) 51.9%, rgba(var(--rgb-laut),.18) 55.6%, rgba(var(--rgb-laut),.104) 59.2%, rgba(var(--rgb-laut),.049) 62.9%, rgba(var(--rgb-laut),.016) 66.6%, rgba(var(--rgb-laut),.002) 70.3%, rgba(var(--rgb-laut),0) 74%);
-  }
-  .jk .jk-panel .latar-foto::before {
-    -webkit-mask-image: linear-gradient(to bottom, #000 0, rgba(0,0,0,.4) 50%, transparent 70%);
-    mask-image: linear-gradient(to bottom, #000 0, rgba(0,0,0,.4) 50%, transparent 70%);
-  }
-}
-@media (prefers-reduced-motion: reduce) { .jk .jk-panel .latar-foto .jk-banner { transition: none; } }
-@media print { .jk-banner, .jk-banner-tabir { display: none !important; } }
-
+<style id="peringatan-perjadin">
 /* Peringatan pagu perjalanan dinas per rincian output */
 #tab-telusur .peringatan-perjadin{box-sizing:border-box;display:flex;gap:12px;align-items:flex-start;margin:0 0 16px;padding:14px 16px;border:1px solid var(--emas-garis);border-left:4px solid var(--emas-tua);border-radius:12px;background:var(--emas-muda);color:inherit;line-height:1.55}
 #tab-telusur .peringatan-perjadin[hidden]{display:none}
@@ -2166,32 +1532,22 @@ body.halaman-alat .kop.kop::before {
 #tab-telusur .peringatan-perjadin p{margin:0}
 @media print{#tab-telusur .peringatan-perjadin{display:none!important}}
 </style>
-<link rel="stylesheet" href="../desain/rangka-rk.css">
 <link rel="stylesheet" href="../desain/realisasi-27.css">
+<link rel="stylesheet" href="../desain/laman.css">
 </head>
-<body>
+<body class="laman-dasbor">
 
 <a class="lewati-konten" href="#konten">Lewati ke isi</a>
-<div class="rk jk">
-<aside class="rk-panel jk-panel" id="panelDasbor" aria-label="Monitoring Realisasi Anggaran">
-  <div class="jk-lajur">
-    <button type="button" class="jk-lajur-buka" id="jkBukaPanel" aria-expanded="false" aria-controls="panelDasbor" aria-label="Buka panel" title="Buka panel"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></button>
-    <p class="jk-lajur-persen" aria-hidden="true"><span id="jkPersenKecil"></span></p>
-    <div class="jk-lajur-tab" id="jkLajurTab"><button type="button" class="jk-lajur-ikon" data-ke-tab="ringkasan" aria-label="Ringkasan" title="Ringkasan" aria-current="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="7" height="7" rx="1.5"></rect><rect x="13" y="4" width="7" height="7" rx="1.5"></rect><rect x="4" y="13" width="7" height="7" rx="1.5"></rect><rect x="13" y="13" width="7" height="7" rx="1.5"></rect></svg></button><button type="button" class="jk-lajur-ikon" data-ke-tab="telusur" aria-label="Monitoring per RO" title="Monitoring per RO"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6h11M9 12h11M9 18h11"></path><circle cx="4.5" cy="6" r="1"></circle><circle cx="4.5" cy="12" r="1"></circle><circle cx="4.5" cy="18" r="1"></circle></svg></button><button type="button" class="jk-lajur-ikon" data-ke-tab="laporan" aria-label="Quick Report" title="Quick Report"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="2"></rect><path d="M4 10h16M10 10v10"></path></svg></button><button type="button" class="jk-lajur-ikon" data-ke-tab="parameter" aria-label="Parameter" title="Parameter"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"></circle><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"></path></svg></button><button type="button" class="jk-lajur-ikon jk-lajur-cetak" aria-label="Cetak" title="Cetak"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 9V4h10v5"></path><rect x="4" y="9" width="16" height="7" rx="1.5"></rect><path d="M7 14h10v6H7z"></path></svg></button></div>
-  </div>
-  <div class="latar-foto" id="latarFoto" aria-hidden="true"><i></i><i></i><b class="jk-banner" id="jkBanner"></b><b class="jk-banner-tabir"></b></div>
-  <div class="rk-tabir" aria-hidden="true"></div>
-  <a class="merek-27" href="../">Bagian Umum<small>KANWIL DJKN DKI JAKARTA</small></a>
-  <div class="jk-atas">
-    <a class="rk-kembali" href="../"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 18l-6-6 6-6"></path></svg>Semua layanan</a>
-    <span class="jk-atas-kanan">
-    <button type="button" class="jk-kunci" id="jkKunci" aria-pressed="false" aria-label="Kunci panel agar tetap terbuka" title="Kunci panel"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4h6l-1 6 3 3H7l3-3-1-6Z"></path><path d="M12 13v7"></path></svg></button>
-    <button type="button" class="saklar-tema" data-tombol-mode="" aria-pressed="false" aria-label="Ganti ke tampilan gelap" title="Tampilan gelap">
+<div class="jk">
+<div class="jk-bilah jk-wadah">
+  <a class="merek-27" href="../">Bagian Umum<small>Kanwil DJKN DKI Jakarta</small></a>
+  <button type="button" class="saklar-tema" data-tombol-mode="" aria-pressed="false" aria-label="Ganti ke tampilan gelap" title="Tampilan gelap">
         <svg class="ikon-bulan" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"></path></svg>
         <svg class="ikon-matahari" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
       </button>
-    </span>
-  </div>
+</div>
+<div class="jk-wadah">
+  <a class="laman-kembali" href="../"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 18l-6-6 6-6"/></svg>Semua layanan</a>
   <header class="kop">
     <div class="kop-isi">
       <p class="kop-label">Monitoring realisasi anggaran <span>/</span> pemantauan penyerapan</p>
@@ -2200,10 +1556,8 @@ body.halaman-alat .kop.kop::before {
     </div>
   </header>
   <p class="jk-periode" id="jkPeriode"></p>
-  <div class="jk-capaian" aria-hidden="true">
-    <p><strong><span id="jkPersen"></span>%</strong><span>terserap</span><span class="jk-target" id="jkTarget"></span></p>
-    <div class="jk-rel kurang" id="jkRel"><i style="width: 0%;"></i><b style="display: block; left: 90%;"></b></div>
-  </div>
+<div class="jk-dua">
+<aside class="jk-panel" id="panelDasbor" aria-label="Tampilan dasbor">
   <nav class="tab" role="tablist" aria-label="Tampilan dasbor">
       <button role="tab" aria-selected="true" data-tab="ringkasan">Ringkasan</button>
       <button role="tab" aria-selected="false" data-tab="telusur">Monitoring per RO<span class="lencana" id="jmlOutput"></span></button>
@@ -2211,14 +1565,17 @@ body.halaman-alat .kop.kop::before {
       <button role="tab" aria-selected="false" data-tab="prognosa">Prognosa</button>
 
     </nav>
-  <div class="jk-aksi">
-    
-    
-    <button id="tombolCetak" class="sembunyi">Cetak</button>
+  <div class="jk-capaian" aria-hidden="true">
+    <p><strong><span id="jkPersen"></span>%</strong><span>terserap</span><span class="jk-target" id="jkTarget"></span></p>
+    <div class="jk-rel kurang" id="jkRel"><i style="width: 0%;"></i><b style="display: block; left: 90%;"></b></div>
   </div>
+  <div class="jk-aksi"><button type="button" id="tombolCetak" class="sembunyi">Cetak</button></div>
   <p class="jk-diperbarui" id="jkDiperbarui"></p>
 </aside>
 <main class="rk-isi jk-isi" id="konten">
+<!-- Kop foto: nama dan uraian tab yang sedang dibuka, diisi skrip di bawah. -->
+<div class="jk-kop"><div class="jk-banner" id="jkBanner"></div><div class="jk-banner-tabir" aria-hidden="true"></div>
+  <h2 id="jkJudulTab">Belum ada data</h2><p id="jkUraianTab"></p></div>
 <div class="bungkus">
   
 
@@ -2544,16 +1901,16 @@ body.halaman-alat .kop.kop::before {
     <p id="penutupKet"></p>
   </div>
 </section>
-<div class="bungkus"><footer class="kaki"><span>Bagian Umum Kanwil DJKN DKI Jakarta</span><span class="kredit">Claude <svg class="kredit-hati" viewBox="0 0 24 24" width="14" height="14" role="img" aria-label="cinta"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 5 6.4 5c2 0 3.6 1.1 4.6 2.6l1 1.4 1-1.4C14 6.1 15.6 5 17.6 5 21 5 23.1 8.4 21.6 11.8 19.5 16.4 12 21 12 21z"></path></svg></span></footer></div>
+<div class="bungkus"><footer class="kaki"><span>Bagian Umum Kanwil DJKN DKI Jakarta</span></footer></div>
 </main>
+</div>
+</div>
 </div>
 
 
 <script src="../konten.js"></script>
 <link rel="stylesheet" href="../popup.css">
 <script src="../popup.js"></script>
-<link rel="stylesheet" href="../gerak.css">
-<script src="../gerak.js"></script>
 <script>
 /* ============================================================
    1. Pembacaan file Laporan Fa
@@ -2991,7 +2348,6 @@ function gambarRingkasan(){
   /* capaian yang sama ditampilkan ringkas di panel kiri */
   if(el('jkPersen')){
     el('jkPersen').textContent=ps1.format(H.persenTotal*100);
-    if(el('jkPersenKecil')) el('jkPersenKecil').textContent=ps1.format(H.persenTotal*100)+'%';
     el('jkTarget').textContent='target '+ps1.format(H.targetTertimbang*100)+'%';
     const thn=Number(MENTAH&&MENTAH.tahun)||TANGGAL.getFullYear();
     el('jkPeriode').textContent='Realisasi s.d. '+BULAN[H.bulan-1]+' '+thn;
@@ -3484,7 +2840,6 @@ function buatBerkasPajang(){
   /* rekap kembali ke keadaan bawaan, terbuka atau terlipat */
   klon.querySelectorAll('details.lipat').forEach(d=>d.toggleAttribute('open',d.hasAttribute('data-buka')));
   /* latar foto kembali kosong, foto awal dipilih acak saat berkas dibuka */
-  klon.querySelectorAll('#latarFoto i').forEach(l=>{ l.removeAttribute('class'); l.removeAttribute('data-foto'); });
   /* banner bersama dipasang ulang saat berkas dibuka */
   klon.querySelectorAll('#jkBanner').forEach(n=>{ n.removeAttribute('style'); n.className='jk-banner'; });
   /* panduan Quick Report kembali tertutup; dibuka otomatis hanya pada kunjungan pertama pembaca */
@@ -4497,45 +3852,6 @@ function qrCetak(){
   pada('qrCetak','click',qrCetak);
 })();
 
-/* ============================================================
-   Latar foto bergiliran
-   Foto kop mulai dari foto acak, lalu berganti setiap 10 menit dengan
-   efek memudar. Satu jam untuk semua tab, jadi foto tidak berubah saat
-   berpindah tab. Foto baru dimunculkan di atas foto lama setelah
-   selesai dibaca peramban, sehingga latar tidak pernah kosong.
-   ============================================================ */
-(function(){
-  const JUMLAH=4, SELANG=10*60*1000;
-  const wadah=el('latarFoto');
-  if(!wadah) return;
-  const lapis=[...wadah.querySelectorAll('i')];
-  if(lapis.length<2) return;
-  let ke=Math.floor(Math.random()*JUMLAH), atas=0, sibuk=false;
-  lapis.forEach(l=>{ l.className=''; l.removeAttribute('data-foto'); });
-  lapis[0].dataset.foto=ke; lapis[0].classList.add('tampak');
-  function ganti(){
-    if(document.hidden||sibuk) return;
-    sibuk=true;
-    const lama=lapis[atas], baru=lapis[1-atas];
-    ke=(ke+1)%JUMLAH;
-    baru.dataset.foto=ke;
-    const selesai=()=>{ lama.className=''; baru.className='tampak'; atas=1-atas; sibuk=false; };
-    const mulai=()=>{
-      const diam=matchMedia('(prefers-reduced-motion:reduce)').matches;
-      if(diam){ selesai(); return; }
-      void baru.offsetWidth;
-      baru.classList.add('masuk');
-      setTimeout(selesai,1500);
-    };
-    const alamat=(getComputedStyle(baru).backgroundImage.match(/url\("?(.*?)"?\)/)||[])[1];
-    if(!alamat){ mulai(); return; }
-    const gambar=new Image();
-    gambar.src=alamat;
-    (gambar.decode?gambar.decode():Promise.resolve()).then(mulai,mulai);
-  }
-  setInterval(ganti,SELANG);
-  window.__gantiLatarFoto=ganti;
-})();
 
 /* ---- panduan Quick Report ---- */
 (function(){
@@ -4771,121 +4087,38 @@ document.addEventListener('DOMContentLoaded',()=>{
 });
 </script>
 <script>
-/* ============================================================
-   Panel kiri yang menyusut otomatis (layar lebar saja)
-   Keadaan "lepas": panel menjadi lajur ikon dan terbuka saat disorot
-   tetikus, difokus papan ketik, atau tombol menu diklik; menutup lagi
-   saat tetikus pergi, tab dipilih, tombol Escape, atau klik di luar.
-   Keadaan "kunci": panel selalu terbuka. Pilihan disimpan di peramban.
-   ============================================================ */
+/* Kop foto di atas isi mengikuti tab yang sedang dibuka. */
 (function(){
-  const akar=document.documentElement, panel=document.getElementById('panelDasbor'), rangka=document.querySelector('.jk');
-  const tombolBuka=document.getElementById('jkBukaPanel'), tombolKunci=document.getElementById('jkKunci');
-  const lajurTab=document.getElementById('jkLajurTab');
-  if(!panel||!rangka||!tombolBuka||!tombolKunci) return;
-  const lebar=window.matchMedia('(min-width: 921px)');
+  const URAIAN={
+    ringkasan:'Capaian penyerapan satker, unit, dan jenis belanja terhadap target.',
+    telusur:'Pagu, realisasi, dan sisa dana tiap rincian output sampai tingkat akun.',
+    laporan:'Susun tabel sendiri dari data realisasi, lalu salin atau unduh.',
+    prognosa:'Kesesuaian prognosa kegiatan tiap unit terhadap realisasinya.'
+  };
+  const nav=document.querySelector('nav.tab'), isi=document.getElementById('isi');
+  const judul=document.getElementById('jkJudulTab'), uraian=document.getElementById('jkUraianTab');
+  if(!nav||!isi||!judul) return;
+  /* Ikon di depan nama tab, serupa daftar layanan di beranda. Dipasang di sini supaya tidak ikut tata cetak. */
   const IKON={
     ringkasan:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
     telusur:'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',
     laporan:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 10v10"/>',
     prognosa:'<path d="M4 19h16"/><path d="M5 15l4-4 3 3 6-7"/><path d="M15 7h3v3"/>',
-    parameter:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',
-    cetak:'<path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="7" rx="1.5"/><path d="M7 14h10v6H7z"/>'
+    parameter:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>'
   };
-  const svg=d=>'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+d+'</svg>';
-
-  /* Tombol ikon di lajur dibangun dari tab yang ada, jadi tab Parameter di file induk ikut muncul. */
-  function bangunLajur(){
-    lajurTab.textContent='';
-    document.querySelectorAll('nav.tab button').forEach(t=>{
-      const b=document.createElement('button');
-      b.type='button'; b.className='jk-lajur-ikon'; b.dataset.keTab=t.dataset.tab;
-      const nama=t.childNodes[0].textContent.trim();
-      b.setAttribute('aria-label',nama); b.title=nama; b.innerHTML=svg(IKON[t.dataset.tab]||IKON.ringkasan);
-      b.addEventListener('click',()=>{ t.click(); });
-      lajurTab.appendChild(b);
-    });
-    const cetak=document.getElementById('tombolCetak');
-    if(cetak){
-      const b=document.createElement('button');
-      b.type='button'; b.className='jk-lajur-ikon jk-lajur-cetak'; b.setAttribute('aria-label','Cetak'); b.title='Cetak';
-      b.innerHTML=svg(IKON.cetak); b.hidden=cetak.classList.contains('sembunyi');
-      b.addEventListener('click',()=>cetak.click());
-      new MutationObserver(()=>{ b.hidden=cetak.classList.contains('sembunyi'); }).observe(cetak,{attributes:true,attributeFilter:['class']});
-      lajurTab.appendChild(b);
-    }
-    selaraskan();
-  }
-  function selaraskan(){
-    document.querySelectorAll('nav.tab button').forEach(t=>{
-      const b=lajurTab.querySelector('[data-ke-tab="'+t.dataset.tab+'"]');
-      if(b){ if(t.getAttribute('aria-selected')==='true') b.setAttribute('aria-current','true'); else b.removeAttribute('aria-current'); }
-    });
-  }
-  const navTab=document.querySelector('nav.tab');
-  if(navTab) new MutationObserver(selaraskan).observe(navTab,{attributes:true,subtree:true,attributeFilter:['aria-selected']});
-
-  const terkunci=()=>akar.getAttribute('data-panel')==='kunci';
-  const aktif=()=>lebar.matches&&!terkunci();
-  let pewaktu=null, membuka=false;
-  function buka(fokus){
-    clearTimeout(pewaktu);
-    if(!aktif()) return;
-    /* Tombol menu ikut tersembunyi saat panel terbuka, jadi fokus dipindah dulu ke tombol kunci
-       dan hilangnya fokus selama peralihan tidak dianggap meninggalkan panel. */
-    membuka=true; setTimeout(()=>{ membuka=false; },300);
-    rangka.classList.add('panel-terbuka'); tombolBuka.setAttribute('aria-expanded','true');
-    /* Fokus tanpa menggulir: di iPad, fokus saat panel masih melebar membuat isinya tergeser ke kiri. */
-    if(fokus) tombolKunci.focus({preventScroll:true});
-    panel.scrollLeft=0;
-  }
-  function tutup(kembalikanFokus){
-    clearTimeout(pewaktu);
-    if(!rangka.classList.contains('panel-terbuka')) return;
-    if(window.__sedangTransisi) return; /* ganti tema sedang beranimasi, jangan tutup panel */
-    const fokusDiDalam=panel.contains(document.activeElement);
-    rangka.classList.remove('panel-terbuka'); tombolBuka.setAttribute('aria-expanded','false');
-    if(kembalikanFokus||fokusDiDalam) tombolBuka.focus({preventScroll:true});
-  }
-  function pasangKunci(k,simpan){
-    akar.setAttribute('data-panel',k?'kunci':'lepas');
-    /* Hanya pilihan yang sengaja dibuat pengguna (klik tombol kunci) yang disimpan, jadi bawaan panel lebar berlaku bagi semua yang belum memilih. */
-    if(simpan){ try{ localStorage.setItem('bagumdki-realisasi-panel-pilihan',k?'kunci':'lepas'); }catch(e){} }
-    tombolKunci.setAttribute('aria-pressed',String(k));
-    tombolKunci.setAttribute('aria-label',k?'Lepas kunci, panel menyusut otomatis':'Kunci panel agar tetap terbuka');
-    tombolKunci.title=k?'Lepas kunci panel':'Kunci panel';
-    rangka.classList.remove('panel-terbuka'); tombolBuka.setAttribute('aria-expanded','false');
-  }
-
-  tombolBuka.addEventListener('click',()=>buka(true));
-  tombolKunci.addEventListener('click',()=>{ pasangKunci(!terkunci(),true); if(!terkunci()) tombolBuka.focus(); });
-  /* Buka-tutup dengan arahan kursor hanya untuk tetikus atau trackpad. Ketukan jari di iPad juga
-     memicu mouseenter/mouseleave tiruan, sehingga panel bisa terbuka sendiri setelah ditutup. */
-  const kursor=e=>e.pointerType==='mouse';
-  panel.addEventListener('pointerenter',e=>{ if(!aktif()||!kursor(e)) return; clearTimeout(pewaktu); pewaktu=setTimeout(()=>buka(false),120); });
-  panel.addEventListener('pointerleave',e=>{
-    if(!aktif()||!kursor(e)) return; clearTimeout(pewaktu);
-    const a=document.activeElement;
-    if(panel.contains(a)&&a.matches(':focus-visible')) return; /* pengguna papan ketik masih di dalam panel */
-    pewaktu=setTimeout(()=>tutup(false),280);
+  const nama=t=>[...t.childNodes].filter(n=>n.nodeType===3).map(n=>n.data).join(' ').trim();
+  nav.querySelectorAll('button').forEach(t=>{
+    if(IKON[t.dataset.tab]&&!t.querySelector('svg')) t.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+IKON[t.dataset.tab]+'</svg>');
   });
-  panel.addEventListener('focusin',e=>{ if(aktif()&&e.target!==tombolBuka&&!e.target.closest('.jk-lajur')) buka(false); });
-  /* Di Safari dan Chrome iPad, mengetuk tombol tidak memindahkan fokus ke tombol itu, jadi fokus lama (tombol kunci)
-     hilang tanpa relatedTarget. Tanpa penanda ini panel dikira ditinggalkan dan menutup sebelum ketukan sampai
-     ke tombol di dalamnya. Selama jari baru saja menyentuh panel, hilangnya fokus tidak dianggap meninggalkan panel. */
-  let menyentuh=false, pewaktuSentuh=null;
-  panel.addEventListener('pointerdown',()=>{ menyentuh=true; clearTimeout(pewaktuSentuh); pewaktuSentuh=setTimeout(()=>{ menyentuh=false; },700); });
-  panel.addEventListener('focusout',e=>{ if(membuka||menyentuh) return; if(aktif()&&!panel.contains(e.relatedTarget)) tutup(false); });
-  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&rangka.classList.contains('panel-terbuka')) tutup(true); });
-  document.addEventListener('pointerdown',e=>{ if(aktif()&&!panel.contains(e.target)) tutup(false); });
-  panel.addEventListener('scroll',()=>{ if(panel.scrollLeft) panel.scrollLeft=0; });
-  /* Setelah memilih tab di panel, panel menutup sendiri supaya isi kembali lega. */
-  if(navTab) navTab.addEventListener('click',e=>{ if(e.target.closest('button')&&aktif()) setTimeout(()=>tutup(false),150); });
-  lebar.addEventListener&&lebar.addEventListener('change',()=>{ rangka.classList.remove('panel-terbuka'); });
-
-  rangka.classList.remove('panel-terbuka');
-  pasangKunci(terkunci());
-  bangunLajur();
+  function segarkan(){
+    const t=nav.querySelector('button[aria-selected="true"]');
+    if(isi.classList.contains('sembunyi')||!t){ judul.textContent='Belum ada data'; uraian.textContent=''; return; }
+    judul.textContent=nama(t);
+    uraian.textContent=URAIAN[t.dataset.tab]||'';
+  }
+  new MutationObserver(segarkan).observe(nav,{attributes:true,subtree:true,attributeFilter:['aria-selected']});
+  new MutationObserver(segarkan).observe(isi,{attributes:true,attributeFilter:['class']});
+  segarkan();
 })();
 </script>
 
@@ -5019,8 +4252,6 @@ window.BANNER_DASAR = location.protocol === "file:" ? "" : new URL("../", locati
 })();
 // Pop up pemberitahuan dari dasbor admin (popup.js). Isi terbaru diambil dari Apps Script; CSP di atas mengizinkan sambungan itu.
 if (window.Popup) Popup.mulai({ halaman: "realisasi", akar: "../", ambil: true });
-// Pil emas yang bergeser mulus antar tab di panel, sama dengan menu kelompok beranda (gerak.js).
-if (window.Gerak) Gerak.pilMenu(document.querySelector("nav.tab"), { aktif: 'button[aria-selected="true"]', atribut: ["aria-selected"] });
 </script>
 <script>
 /* ============================================================

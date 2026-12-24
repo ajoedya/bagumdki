@@ -250,7 +250,7 @@ window.Konten = (function () {
     { id: "ii",        nama: "Isi pengumuman",           panel: false, sel: ".info .info-isi",        wajar: "14 px", latar: "#fff6e1" },
     { id: "kaki",      nama: "Teks kaki halaman",        panel: false, sel: ".beranda .kaki",         wajar: "14 px" }
   ];
-  // Kepekatan kartu kaca di panel Monitoring E-Perjadin. Hanya pilihan dari daftar ini yang tersimpan (sama dengan gaya_ di Apps Script).
+  // Kepekatan kartu kaca dari desain lama. Tidak dipakai halaman mana pun lagi, tetapi kuncinya tetap dikenali supaya data tersimpan tidak ditolak. Hanya pilihan dari daftar ini yang tersimpan (sama dengan gaya_ di Apps Script).
   var KACA = [["sedang", "Sedang (bawaan)"], ["pekat", "Pekat"]];
   /* Ikon kartu kelompok Umumin 2027 (garis, kotak 24). Kode ikon harus sama dengan IKON_KELOMPOK_ di Apps Script.
      Kelompok tanpa pilihan ikon memakai IKON_OTOMATIS menurut kodenya, lalu ikon kisi. */

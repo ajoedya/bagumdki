@@ -1133,7 +1133,7 @@ table.target td:first-child, table.target th:first-child { text-align: left; }
 
   /* ---------- Pilihan desain beranda ----------
      Umumin 2027 (desain/) memakai simpanan gaya yang sama dengan beranda sekarang, tetapi dengan peta elemennya
-     sendiri (Konten.ELEMEN_2027), warna tema terkunci navy dan emas, dan pengaturan kepekatan kartu kaca. */
+     sendiri (Konten.ELEMEN_2027), dan warna tema terkunci navy dan emas. */
   // Beranda lama sudah diganti Umumin 2027, jadi hanya ada satu desain dan pilihan desain tidak ditampilkan.
   var DESAIN = [["2027", "Umumin 2027"]];
   function alamatPratinjau() { return "../?pratinjau=1"; }
@@ -1178,16 +1178,6 @@ table.target td:first-child, table.target th:first-child { text-align: left; }
       kolom("Huruf judul", g, "hurufJudul", { jenis: "pilih", pilihan: [["sama", "Sama dengan huruf isi"]].concat(pilihanHuruf), ket: "Dipakai pada judul besar, judul kartu tautan, dan judul informasi." })
     ]));
     p.appendChild(b2);
-
-    // Kartu kaca (Umumin 2027 saja)
-    if (d27) {
-      var b5 = el("section", { kelas: "bagian-gaya" }, [el("h3", { teks: "Kartu kaca di panel" }), el("p", { teks: "Kepekatan latar kartu kaca di panel kiri Monitoring E-Perjadin. Pilih Pekat bila banner yang aktif terang dan teksnya kurang terbaca. Beranda tidak memakai kartu kaca." })]);
-      var sk = el("select", null, K.KACA.map(function (o) { return el("option", { value: o[0], teks: o[1] }); }));
-      sk.value = g.kaca === "pekat" ? "pekat" : "sedang";
-      sk.addEventListener("change", function () { setGaya(function (x) { if (sk.value === "pekat") x.kaca = "pekat"; else delete x.kaca; }); });
-      b5.appendChild(el("div", { kelas: "kisi" }, [el("label", { kelas: "kolom" }, [el("span", { teks: "Kepekatan" }), sk])]));
-      p.appendChild(b5);
-    }
 
     // Warna tema (beranda sekarang saja; Umumin 2027 terkunci navy dan emas)
     var b3 = el("section", { kelas: "bagian-gaya" }, [el("h3", { teks: "Warna tema" }), el("p", { teks: "Warna utama dipakai pada panel samping dan teks. Warna aksen dipakai pada garis, penanda, dan sorotan. Turunan warna untuk mode gelap dihitung otomatis." })]);

@@ -1,7 +1,7 @@
 /* ============================================================
    Umumin 2027, gaya dasar: palet navy dan emas (sama dengan beranda dan halaman turunan),
    huruf Public Sans, komponen dasar (bilah pratinjau, kotak cari, saklar tema, pesan kosong).
-   Tata letak halaman ada di umumin.css.
+   Tata letak halaman ada di beranda.css dan laman.css.
    ============================================================ */
 :root {
   color-scheme: light;
@@ -79,7 +79,6 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 
 /* ---------- Kaki ---------- */
 .kaki { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 20px; font-size: calc(14px * var(--s-kaki, 1)); color: var(--tinta-lembut); }
-.kredit { font-weight: 600; white-space: nowrap; }
 
 @media (max-width: 600px) { .bilah-pratinjau .ke-beranda { margin-left: 0; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
