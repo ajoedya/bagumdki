@@ -247,9 +247,9 @@
   .laman h1, body.halaman-alat .kop h1, .jk .kop h1 { font-size: 27px; }
   .laman h1 { margin: 0 0 6px; }
   .laman-deskripsi { margin-bottom: 18px; }
-  body.halaman-alat, body.halaman-alat:has(.bungkus.lebar), body.halaman-alat:not(:has(.kop .rk-langkah)) { padding: 0 16px; }
+  body.halaman-alat, body.halaman-alat:has(.bungkus.lebar), body.halaman-alat:not(:has(.kop .rk-langkah)) { padding-left: 16px; padding-right: 16px; }
   .halaman-alat .bungkus > section, .halaman-alat .bungkus > form > section, .halaman-alat .ruang-kerja > section { margin-top: 14px; padding: 18px 16px 20px; border-radius: 16px; }
-  .jk-wadah { padding: 0 16px; }
+  .jk-wadah { padding-left: 16px; padding-right: 16px; }
   .jk-bilah { min-height: 78px; }
   .jk-isi .panel, .rs-hero, .rs-peta { border-radius: 16px; }
 }

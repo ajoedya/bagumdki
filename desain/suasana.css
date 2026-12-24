@@ -1,0 +1,24 @@
+/* Suasana Jakarta (lihat suasana.js). Lapisannya di belakang semua isi dan tidak ikut tercetak. */
+.suasana { display: none; }
+@media screen {
+  body { position: relative; isolation: isolate; min-height: 100vh; }
+  html body[class][class][class][class] { padding-bottom: 160px; }
+  .suasana { display: block; position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+    --langit: #e9f1f7; --rel: #a9bccb; --tanah: #fff; --kota: url("kota.svg"); --kereta: url("kereta.svg"); --awan: url("awan.svg"); }
+  :root[data-mode="gelap"] .suasana { --langit: #13263a; --rel: #3a5268; --tanah: #0e1620; --kota: url("kota-gelap.svg"); --kereta: url("kereta-gelap.svg"); --awan: url("awan-gelap.svg"); }
+  .suasana i { position: absolute; left: 0; right: 0; }
+  .suasana-langit { top: 0; height: 330px; background: var(--awan) center 26px / 1600px 130px no-repeat, linear-gradient(var(--langit), var(--tanah)); }
+  .suasana-kota { bottom: 12px; height: 142px; background: var(--kota) center bottom / 1020px auto repeat-x; }
+  .suasana-rel { bottom: 0; height: 13px; border-top: 1px solid var(--rel); background: var(--tanah); }
+  .suasana i.suasana-kereta { right: auto; bottom: 12px; width: 124px; height: 19px; background: var(--kereta) left bottom / 100% auto no-repeat; animation: suasana-jalan 38s linear infinite; }
+  @keyframes suasana-jalan { from { transform: translateX(-140px); } to { transform: translateX(100vw); } }
+
+  /* Garis kota sudah menutup halaman, jadi garis kaki halaman tidak diperlukan. */
+  body[class] .kaki.kaki, body.halaman-alat .bungkus > footer { margin-top: 28px; padding-top: 0; padding-bottom: 0; border-top: 0; }
+  body.beranda main.wadah { padding-bottom: 0; }
+  body.halaman-alat > .bungkus.bungkus { padding-bottom: 0; }
+}
+/* Awan hanya bila ada ruang kosong di antara merek dan kotak cari. */
+@media screen and (max-width: 1100px) { .suasana-langit { background: linear-gradient(var(--langit), var(--tanah)); } }
+@media screen and (max-width: 767px) { .suasana-langit { height: 240px; } }
+@media (prefers-reduced-motion: reduce) { .suasana i.suasana-kereta { animation: none; transform: translateX(12vw); } }

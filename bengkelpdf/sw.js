@@ -8,7 +8,7 @@
      ke server mana pun dan tidak disimpan di sini.
    Naikkan VERSI bila daftar AWAL berubah atau pustaka diganti, supaya simpanan lama dibuang.
    ============================================================ */
-const VERSI = "bagumdki-olahpdf-v3";
+const VERSI = "bagumdki-olahpdf-v4";
 const SIMPAN_SITUS = VERSI + "-situs";
 const SIMPAN_PUSTAKA = VERSI + "-pustaka";
 
@@ -18,7 +18,7 @@ const AWAL = [
   "kompres", "rapikan-ocr", "kunci", "metadata",
   "gaya.css", "alat-baru.css", "bersama.js", "tema.js", "banner-bengkel.js", "alat-baru.js",
   "word.js", "koreksi.js", "manifest.webmanifest", "favicon.svg", "favicon-192.png",
-  "../dasar.css", "../desain/inti.css", "../desain/beranda.css", "../desain/halaman.css", "../desain/laman.css", "../konten.js", "../banner.js", "../popup.css", "../popup.js",
+  "../dasar.css", "../desain/inti.css", "../desain/beranda.css", "../desain/halaman.css", "../desain/laman.css", "../desain/suasana.css", "../desain/suasana.js", "../desain/kota.svg", "../desain/kota-gelap.svg", "../desain/kereta.svg", "../desain/kereta-gelap.svg", "../desain/awan.svg", "../desain/awan-gelap.svg", "../konten.js", "../banner.js", "../popup.css", "../popup.js",
   "pustaka/huruf/public-sans.css", "pustaka/huruf/public-sans-latin.woff2", "pustaka/huruf/public-sans-latin-ext.woff2",
   "pustaka/pdfjs/pdf.min.js", "pustaka/pdfjs/pdf.worker.min.js", "pustaka/pdf-lib.min.js",
   "pustaka/tesseract/tesseract.min.js", "pustaka/tesseract/worker.min.js"
