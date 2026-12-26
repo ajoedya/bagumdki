@@ -4,10 +4,12 @@
   body { position: relative; isolation: isolate; min-height: 100vh; }
   html body[class][class][class][class] { padding-bottom: 216px; }
   .suasana { display: block; position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
-    --langit: #e9f1f7; --rel: #a9bccb; --tanah: #fff; --kota: url("kota.svg"); --kereta: url("kereta.svg"); --awan: url("awan.svg"); }
-  :root[data-mode="gelap"] .suasana { --langit: #13263a; --rel: #3a5268; --tanah: #0e1620; --kota: url("kota-gelap.svg"); --kereta: url("kereta-gelap.svg"); --awan: url("awan-gelap.svg"); }
+    --langit: #dfebf5; --rel: #a9bccb; --tanah: #fff; --kota: url("kota.svg"); --kereta: url("kereta.svg"); --awan: url("awan.svg"); --surya: url("matahari.svg"); }
+  :root[data-mode="gelap"] .suasana { --langit: #13263a; --rel: #3a5268; --tanah: #0e1620; --kota: url("kota-gelap.svg"); --kereta: url("kereta-gelap.svg"); --awan: url("awan-gelap.svg"); --surya: url("bulan.svg"); }
   .suasana i { position: absolute; left: 0; right: 0; }
-  .suasana-langit { top: 0; height: 330px; background: var(--awan) center 26px / 1600px 130px no-repeat, linear-gradient(var(--langit), var(--tanah)); }
+  .suasana-langit { top: 0; height: 330px; background: var(--awan) center 26px / 2400px 260px no-repeat, linear-gradient(var(--langit), var(--tanah)); }
+  /* Matahari (terang) atau bulan (gelap) di ruang kosong sebelah kanan judul halaman. */
+  .suasana i.suasana-surya { left: auto; right: calc(max(var(--kaki-tepi), 50% - var(--kaki-isi) / 2) + 24px); top: 80px; width: 170px; height: 110px; background: var(--surya) center / contain no-repeat; }
   .suasana-kota { bottom: 52px; height: 142px; background: var(--kota) center bottom / 1020px auto repeat-x; }
   .suasana-rel { bottom: 0; height: 53px; border-top: 1px solid var(--rel); background: var(--tanah); }
   .suasana i.suasana-kereta { right: auto; bottom: 52px; width: 124px; height: 19px; background: var(--kereta) left bottom / 100% auto no-repeat; animation: suasana-jalan 38s linear infinite; }
@@ -28,6 +30,10 @@
 @media screen and (max-width: 920px) { body.laman-dasbor, body.halaman-alat, body.halaman-alat[class][class] { --kaki-tepi: 24px; } }
 @media screen and (max-width: 767px) { body, body.laman-dasbor, body.halaman-alat[class][class] { --kaki-tepi: 16px; } }
 /* Awan hanya bila ada ruang kosong di antara merek dan kotak cari. */
-@media screen and (max-width: 1100px) { .suasana-langit { background: linear-gradient(var(--langit), var(--tanah)); } }
-@media screen and (max-width: 767px) { .suasana-langit { height: 240px; } }
+@media screen and (max-width: 1000px) { .suasana-langit { background: linear-gradient(var(--langit), var(--tanah)); } }
+/* Di tablet judul dan tombol memenuhi sisi kanan, jadi matahari atau bulan pindah ke sebelah merek. */
+@media screen and (max-width: 920px) { .suasana i.suasana-surya { left: 196px; right: auto; top: 12px; width: 96px; height: 62px; } }
+@media screen and (max-width: 767px) { .suasana-langit { height: 240px; }
+  /* Di HP ruang kosongnya hanya di antara merek dan tombol mode. */
+  .suasana i.suasana-surya { left: auto; right: 70px; top: 10px; } }
 @media (prefers-reduced-motion: reduce) { .suasana i.suasana-kereta { animation: none; transform: translateX(12vw); } }
