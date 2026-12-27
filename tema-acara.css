@@ -38,13 +38,10 @@
 .ta-cap { display: none; flex: none; padding: 6px; border-radius: 12px; background: var(--biru-kop); }
 .ta-cap svg { display: block; width: 44px; height: 44px; fill: none; overflow: visible; }
 
-/* ---------- Adegan di garis kota ----------
-   Selebar 1065px di tengah layar dan setinggi garis kota; di layar sempit hanya bagian tengahnya yang terlihat. */
-.ta-adegan { position: absolute; left: 50%; bottom: 52px; width: 1065px; height: 142px; margin-left: -532px; }
-.ta-adegan svg { display: block; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--emas); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.ta-adegan .ta-garis * { fill: none; stroke: var(--emas); stroke-width: .9; }
-.suasana.ada-adegan .suasana-kota { -webkit-mask-image: linear-gradient(to right, #000 calc(50% - 570px), transparent calc(50% - 540px), transparent calc(50% + 540px), #000 calc(50% + 570px));
-  mask-image: linear-gradient(to right, #000 calc(50% - 570px), transparent calc(50% - 540px), transparent calc(50% + 540px), #000 calc(50% + 570px)); }
+/* ---------- Hiasan perayaan pada garis kota ----------
+   Skala dan letaknya sama dengan .suasana-kota (1600 satuan = 1020px, di tengah layar, diulang ke samping). */
+.suasana i.ta-hias { bottom: 52px; height: 166px; background: var(--hias) center bottom / 1020px auto repeat-x; }
+:root[data-mode="gelap"] .suasana i.ta-hias { background-image: var(--hias-gelap); }
 
 @media (max-width: 1000px) {
   .ta-pojok, .ta-gantung { transform: scale(.74); transform-origin: top right; }

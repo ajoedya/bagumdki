@@ -1,7 +1,7 @@
 /* Tema acara beranda, berganti sendiri mengikuti kalender-acara.js: lambang dan butiran di kop navy panel rincian
-   (.rinci-kop), satu baris sapaan di bawah judul halaman, dan adegan gambar garis yang mengisi bagian tengah garis kota
-   di dasar halaman (lihat desain/suasana.js). Di layar sempit kop tidak tampil, jadi lambangnya pindah ke samping sapaan.
-   Palet tetap navy dan emas; warna lain hanya pada ornamennya. Tema "natal" digambar natal.js; di sini hanya sapaan dan adegannya.
+   (.rinci-kop), satu baris sapaan di bawah judul halaman, dan hiasan perayaan pada garis kota
+   di dasar halaman (gambar kotanya dari desain/suasana.js tetap utuh). Di layar sempit kop tidak tampil, jadi lambangnya pindah ke samping sapaan.
+   Palet tetap navy dan emas; warna lain hanya pada ornamennya. Tema "natal" digambar natal.js; di sini hanya sapaan dan hiasan kotanya.
    Untuk mencoba: ?tanggal=2027-08-17 (tampilan pada tanggal itu), ?acara=ramadan (id acara di kalender-acara.js),
    ?acara=0 untuk mematikan. Semua lapisan hanya hiasan (aria-hidden, tidak bisa diklik). Bila pengguna memilih
    kurangi gerakan, ornamen diam dan butiran digambar sekali saja. */
@@ -154,8 +154,8 @@
   var kain = lapisan("ta-kain", function () { return ""; });
   var kunang = butiran({ jenis: "naik", luas: 7000, batas: 60, warna: ["#ffe3a3", EMAS, "#fff3d6"] });
 
-  /* ---------- Lambang dan adegan khas ----------
-     Tiap hari punya lambang sendiri (LAMBANG) dan adegan gambar garis sendiri untuk kaki halaman (ADEGAN).
+  /* ---------- Lambang khas ----------
+     Tiap hari punya lambang sendiri (LAMBANG) dan hiasan kota sendiri (HIAS).
      Lambang negara Garuda sengaja tidak dipakai karena penggunaannya diatur undang-undang. */
   function kutub(r, a) { return (Math.cos(a) * r).toFixed(1) + " " + (Math.sin(a) * r).toFixed(1); }
   function bintang5(r, d) { var p = ""; for (var i = 0; i < 10; i++) p += (i ? "L" : "M") + kutub(i % 2 ? r * (d || .42) : r, i * Math.PI / 5 - Math.PI / 2); return p + "Z"; }
@@ -214,52 +214,11 @@
   };
   function lambang(id, sisi) { return svg("0 0 120 118", LAMBANG[id](), sisi, Math.round(sisi * 118 / 120)); }
 
-  /* ---------- Adegan kebangsaan di kaki halaman (1200 x 160, garis tanah di y = 160) ---------- */
-  function benderaGaris(x, y, t, l) { l = l || 34; var h = l * .32; function k(a, w) { return "<path d='M" + x + " " + (y + a) + "q" + l / 4 + " " + -h * .5 + " " + l / 2 + " 0t" + l / 2 + " 0v" + h + "q" + -l / 4 + " " + h * .5 + " " + -l / 2 + " 0t" + -l / 2 + " 0Z' fill='" + w + "' stroke-width='1'/>"; }
-    return k(2, MERAH) + k(2 + h, "#fff") + "<path d='M" + x + " " + y + "V" + t + "'/>"; }
-  function pohon(x, s) { return "<path transform='translate(" + x + " 160) scale(" + s + ")' d='M0 0V-20M0-10l7-7M-24-22C-32-36-18-50-8-46C-4-58 14-56 16-45C30-46 32-28 22-21C12-15-14-14-24-22Z'/>"; }
-  function burung(x, y) { return "<path d='M" + x + " " + y + "q5-6 9 0q4-6 9 0'/>"; }
-  function gedung(d) { return "<path d='" + d.map(function (g) { return "M" + g[0] + " 160V" + (160 - g[2]) + "H" + (g[0] + g[1]) + "V160" + (g[2] > 40 ? "M" + (g[0] + 7) + " " + (170 - g[2]) + "V150M" + (g[0] + g[1] - 7) + " " + (170 - g[2]) + "V150" : ""); }).join("") + "' stroke-opacity='.6'/>"; }
-  function figur(x, h, tipe) { var s = h / 62;
-    return "<g transform='translate(" + x + " 160) scale(" + s + ")'><circle cy='-55' r='6.5'/>" + ["<path d='M-7-57Q0-66 7-57'/>", "<path d='M-6.5-56L0-68L6.5-56Z'/>", "<path d='M-6-52Q-10-44-7-40M6-52Q10-44 7-40'/>", "<path d='M-7-58H7V-62H-7Z'/>"][tipe % 4] +
-      (tipe % 4 === 2 ? "<path d='M-7-46Q0-49 7-46L13-6H-13Z'/><path d='M-4-6V0M4-6V0'/>" : "<path d='M-8-46Q0-49 8-46L7-22L8 0H2L0-19L-2 0H-8L-7-22Z'/>") + "</g>"; }
-  var ADEGAN = {
-    harkitnas: function () { return "<g transform='translate(600 160)'><path d='M-58 0A58 58 0 0 1 58 0'/><path d='" + sinarGaris(72, 138, 21, -Math.PI + .1, -.1) + "'/></g><path d='M60 160L190 92L250 124L340 66L470 160M730 160L860 66L950 124L1010 92L1140 160M318 80L334 92L346 82L362 94M838 80L854 92L866 82L882 94'/>" + burung(420, 40) + burung(456, 58) + burung(762, 44) + burung(724, 62) + pohon(30, .8) + pohon(1172, .8); },
-    pancasila: function () { var s = ""; for (var i = 0; i < 5; i++) { var x = 200 + i * 200; s += "<g transform='translate(" + x + " 104) scale(" + (i === 2 ? 3 : 2.5) + ")' stroke-width='.8'><circle r='15' stroke-width='.9'/><g class='ta-garis'>" + sila(i) + "</g></g>"; }
-      return s + "<path d='M20 104H156M244 104H352M448 104H552M648 104H752M848 104H956M1044 104H1180' stroke-dasharray='2 7'/>" + pohon(70, 1) + pohon(1130, 1); },
-    kesaktian: function () { var s = ""; [90, 200, 310, 420, 780, 890, 1000, 1110].forEach(function (x) { s += benderaGaris(x, 62, 160, 44); });
-      return s + "<g transform='translate(600 78)'><path d='" + bintang5(42) + "' stroke-width='2'/><path d='" + sinarGaris(50, 72, 13, -Math.PI * 1.15, Math.PI * .15) + "'/></g><path d='M520 160V148H680V160M540 148V138H660V148'/>"; },
-    "sumpah-pemuda": function () { var s = "", n = 15; for (var i = 0; i < n; i++) { var x = 82 + i * 74; s += figur(x, i % 3 === 1 ? 92 : 84, i); if (i < n - 1) s += "<path d='M" + (x + 11) + " 96Q" + (x + 37) + " 136 " + (x + 63) + " 96'/>"; } return s + benderaGaris(119, 22, 112, 50) + benderaGaris(600 - 37, 14, 112, 56) + benderaGaris(1007, 22, 112, 50); },
-    pahlawan: function () { return "<path d='M600 8L609 30L620 138H580L591 30ZM597 34L592 136M603 34L608 136M556 138H644V148H556ZM536 148H664V160H536Z'/>" + "<path d='M60 160V96Q60 74 86 74T112 96V160M128 160V96Q128 74 154 74T180 96V160M196 160V96Q196 74 222 74T248 96V160M50 74H258M952 160V96Q952 74 978 74T1004 96V160M1020 160V96Q1020 74 1046 74T1072 96V160M1088 160V96Q1088 74 1114 74T1140 96V160M942 74H1150'/>" +
-      pohon(320, 1.1) + pohon(400, .9) + pohon(800, .9) + pohon(880, 1.1) + benderaGaris(484, 58, 160, 42) + benderaGaris(694, 58, 160, 42) + burung(640, 40) + burung(530, 32) + burung(560, 54); },
-    kemerdekaan: function () { var s = ""; [300, 370, 440, 510, 660, 730, 800, 870].forEach(function (x, i) { s += benderaGaris(x, 82, 160, 34); });
-      return gedung([[30, 34, 60], [70, 26, 88], [102, 40, 52], [150, 30, 74], [188, 44, 44], [960, 40, 50], [1006, 28, 80], [1040, 42, 58], [1090, 30, 92], [1128, 40, 54]]) + s +
-        "<path d='M600 4C612 14 612 22 607 28H593C588 22 590 14 600 4ZM589 28H611L608 35H592ZM595 35H605L609 118H591ZM556 116Q600 136 644 116L632 136H568ZM580 136H620V152H580ZM560 152H640V160H560Z'/>"; }
-  };
-  // Adegan berdiri di garis tanah kota; bagian tengah garis kota di belakangnya ditutup (.ada-adegan di tema-acara.css).
-  function kaki(id) {
-    return function () {
-      var k = document.querySelector(".suasana"); if (!k) return function () {};
-      var d = document.createElement("div"); d.className = "ta-adegan";
-      d.innerHTML = "<svg viewBox='0 0 1200 160' focusable='false'>" + ADEGAN[id]() + "</svg>";
-      k.insertBefore(d, k.querySelector(".suasana-rel")); k.classList.add("ada-adegan");
-      return function () { d.remove(); k.classList.remove("ada-adegan"); };
-    };
-  }
-
   var BUTIR = {
     kemerdekaan: function () { return butiran({ jenis: "kembang", warna: [EMAS, "#ff6a5e", "#fff", "#ffe3a3"] }); },
     pahlawan: function () { return butiran({ jenis: "gugur", bentuk: "kelopak", luas: 13000, batas: 30, ukuran: [3, 5], warna: [MERAH, PUTIH, "#f4b9b4"] }); }
   };
-  /* ---------- Lambang dan adegan hari besar lain (dulu berbagi ornamen yang sama) ---------- */
-  function nyiur(x, h, s) { return "<g transform='translate(" + x + " 160)'><path d='M0 0Q" + 6 * (s || 1) + " " + -h * .5 + " 0 " + -h + "'/><g transform='translate(0 " + -h + ")'><path d='M0 0Q-12-14-26-4M0 0Q-16-4-24 10M0 0Q12-14 26-4M0 0Q16-4 24 10M0 0Q-4-16-14-18M0 0Q4-16 14-18'/><circle cx='-3' cy='4' r='2'/><circle cx='4' cy='4' r='2'/></g></g>"; }
-  function menara(x, h) { return "<path d='M" + (x - 6) + " 160V" + (160 - h * .62) + "H" + (x + 6) + "V160M" + (x - 10) + " " + (160 - h * .62) + "H" + (x + 10) + "M" + (x - 4) + " " + (160 - h * .62) + "V" + (160 - h * .84) + "H" + (x + 4) + "V" + (160 - h * .62) + "M" + (x - 6) + " " + (160 - h * .84) + "Q" + x + " " + (160 - h * 1.06) + " " + (x + 6) + " " + (160 - h * .84) + "ZM" + x + " " + (160 - h * .95) + "V" + (160 - h * 1.08) + "'/>"; }
-  function sabit(x, y, s, r) { return "<path transform='translate(" + x + " " + y + ") rotate(" + (r || 0) + ") scale(" + s + ")' d='M30.5 15A34 34 0 1 1 6.3-33.4A28 28 0 1 0 30.5 15Z' stroke-width='" + 1.6 / s + "'/>"; }
-  function titikBintang(d) { return d.map(function (p) { var r = p[2] || 6; return bintangKecil(p[0], p[1], r * 1.25, "var(--emas)").replace("/>", " stroke='none'/>"); }).join(""); }
-  function awan(x, y, s) { return "<path transform='translate(" + x + " " + y + ") scale(" + s + ")' stroke-width='" + 1.6 / s + "' d='M-40 10H40C54 10 54-8 38-8C36-24 14-28 6-16C-4-26-24-20-24-8C-46-12-54 10-40 10Z'/>"; }
-  function letup(x, y, r) { return "<g transform='translate(" + x + " " + y + ")'><path d='" + sinarGaris(r * .35, r, 16, 0, Math.PI * 15 / 8) + "'/></g>"; }
-  function unta(x, s) { return "<g transform='translate(" + x + " 139) scale(" + s + ")' stroke-width='" + 1.6 / s + "'><path d='M-24 0L-26 18M-18 1L-17 18M10 1L9 18M16 0L18 18M-28-10L-31 2M-28-10Q-24-15-16-14Q-12-26-5-26Q2-26 5-14Q14-13 20-8Q27-8 29-20L30-27Q31-32 36-31L43-28L42-25L36-25Q35-6 24-1Q16 4 0 2Q-16 4-24 0Q-29-3-28-10Z'/></g>"; }
-  function domba(x) { return "<g transform='translate(" + x + " 148)'><path d='M-14 0Q-19-5-13-9Q-12-16-5-13Q0-18 5-13Q12-16 13-8Q18-3 12 0ZM-8 0V11M-3 0V11M5 0V11M9 0V11M13-9Q20-13 23-7Q23-2 16-3'/></g>"; }
+  /* ---------- Lambang hari besar lain (dulu berbagi ornamen yang sama) ---------- */
   function kelopak6(x, y, s, w) { var p = ""; for (var i = 0; i < 6; i++) p += "<ellipse transform='rotate(" + i * 60 + ")' cy='-9' rx='4.6' ry='8.4' fill='" + (w || PUTIH) + "' stroke='#d9cfae' stroke-width='.7'/>"; return "<g transform='translate(" + x + " " + y + ") scale(" + s + ")'>" + p + "<circle r='3' fill='" + EMAS + "'/></g>"; }
   function gigi(x, y, r, n, isi) { var p = ""; for (var i = 0; i < n * 4; i++) p += (i ? "L" : "M") + kutub(i % 4 < 2 ? r : r * .82, i * Math.PI / (n * 2)); return "<path transform='translate(" + x + " " + y + ")' fill-rule='evenodd' d='" + p + "ZM" + r * .5 + " 0A" + r * .5 + " " + r * .5 + " 0 1 0 " + -r * .5 + " 0A" + r * .5 + " " + r * .5 + " 0 1 0 " + r * .5 + " 0Z' " + isi + "/>"; }
 
@@ -270,12 +229,6 @@
       "<g stroke-linecap='round'><path d='M28 108L86 62' stroke='#c98a3e' stroke-width='7'/><path d='M92 108L36 62' stroke='#cfdbe4' stroke-width='7'/></g><path d='M78 58L88 48L100 62L90 72Z' fill='#cfdbe4' stroke='#7d93a5' stroke-width='1'/><path d='M24 66A13 13 0 0 1 28 48L34 56L41 53L42 45A13 13 0 0 1 44 64Z' fill='#cfdbe4' stroke='#7d93a5' stroke-width='1'/>" +
       "<path d='M26 58C26 34 40 22 60 22S94 34 94 58Z' fill='" + g.url + "' stroke='#a86a1c' stroke-width='1.4'/><path d='M52 23H68V44H52Z' fill='#fff0c4' stroke='#a86a1c' stroke-width='1.2'/><path d='M18 57H102Q104 66 96 66H24Q16 66 18 57Z' fill='#ffe3a3' stroke='#a86a1c' stroke-width='1.4'/>";
   };
-  ADEGAN.buruh = function () {
-    function derek(x, k) { return "<path d='M" + x + " 160V22M" + (x + 12 * k) + " 160V34M" + x + " 22L" + (x + 12 * k) + " 34H" + (x - 40 * k) + "M" + (x + 12 * k) + " 34H" + (x + 150 * k) + "M" + x + " 22L" + (x + 150 * k) + " 34M" + x + " 22L" + (x - 40 * k) + " 34V48H" + (x - 26 * k) + "V34M" + (x + 118 * k) + " 34V74M" + (x + 106 * k) + " 74H" + (x + 130 * k) + "V84H" + (x + 106 * k) + "ZM" + [0, 1, 2, 3, 4, 5].map(function (i) { return x + " " + (40 + i * 20) + "L" + (x + 12 * k) + " " + (60 + i * 20); }).join("M") + "'/>"; }
-    function pekerja(x, h) { var s = h / 62; return "<g transform='translate(" + x + " 160) scale(" + s + ")'><circle cy='-53' r='6'/><path d='M-10-55H10M-7.5-55Q-7-64 0-64T7.5-55M-8-45Q0-48 8-45L7-22L8 0H2L0-19L-2 0H-8L-7-22ZM-8-44L-15-28M8-44L17-52M-7-34H7'/></g>"; }
-    return derek(150, 1) + derek(1050, -1) + pekerja(400, 78) + pekerja(470, 84) + pekerja(730, 84) + pekerja(800, 78) +
-      gigi(600, 96, 52, 14, "") + "<path d='M548 160L560 140H640L652 160M16 160V96L46 112V96L76 112V96L106 112V160M1094 160V112L1124 96V112L1154 96V112L1184 96V160M28 128H48M62 128H82M1108 128H1128M1144 128H1164'/><path d='M505 160V126H540M660 126H695V160'/>";
-  };
   // Korpri: gedung pelayanan berpilar dengan tunas di atasnya
   LAMBANG.korpri = function () {
     var g = grad(["#fffdf6", "#ecd9ab"]), d = grad(["#b8d98a", "#5f9465"]), p = "";
@@ -284,25 +237,12 @@
       "<path d='M60 32L104 58H16Z' fill='" + EMAS + "' stroke='#a86a1c' stroke-width='1.4' stroke-linejoin='round'/><circle cx='60' cy='48' r='5.5' fill='#1b4d75'/><path d='M18 58H102V66H18Z' fill='" + g.url + "' stroke='#c98a2e' stroke-width='1.2'/>" + p +
       "<path d='M18 96H102V102H18Z' fill='" + g.url + "' stroke='#c98a2e' stroke-width='1.2'/><path d='M12 102H108V106H12Z' fill='" + MERAH + "'/><path d='M12 106H108V110H12Z' fill='" + PUTIH + "'/>";
   };
-  ADEGAN.korpri = function () {
-    var s = "<path d='M440 74L600 18L760 74ZM446 74H754V86H446ZM430 150H770V160H430ZM440 142H760V150H440Z'/><circle cx='600' cy='54' r='11'/>", i;
-    for (i = 0; i < 7; i++) s += "<path d='M" + (456 + i * 46) + " 86V142M" + (468 + i * 46) + " 86V142'/>";
-    [70, 130, 190, 250, 310, 890, 950, 1010, 1070, 1130].forEach(function (x, j) { s += figur(x, j % 2 ? 78 : 84, [3, 2][j % 2]); });
-    return s + benderaGaris(386, 34, 160, 44) + benderaGaris(806, 34, 160, 44);
-  };
   // Hari Kartini: perempuan berkebaya dan bersanggul dalam bingkai lonjong berhias melati
   LAMBANG.kartini = function () {
     var g = grad(["#1b4d75", "#0a2338"]), k = grad(["#e8737f", "#a8324a"]);
     return g.def + k.def + "<ellipse cx='60' cy='58' rx='42' ry='52' fill='" + g.url + "' stroke='" + EMAS + "' stroke-width='3'/><ellipse cx='60' cy='58' rx='37' ry='47' fill='none' stroke='" + EMAS + "' stroke-opacity='.6' stroke-width='1'/>" +
       "<circle cx='74' cy='34' r='11' fill='#2b1a14'/><path d='M44 44C42 22 78 20 76 46C76 58 70 62 60 62S44 56 44 44Z' fill='#2b1a14'/><path d='M48 44C54 42 62 36 66 32C72 36 73 42 72 48C71 58 66 64 60 64S48 56 48 44Z' fill='#f2c79d'/><path d='M55 60V70Q60 75 66 70V60Z' fill='#e8b98c'/>" +
       "<path d='M29 92C32 76 44 73 55 69L60 84L66 69C76 73 88 76 91 92Q78 109 60 110Q42 109 29 92Z' fill='" + k.url + "' stroke='#ffe3a3' stroke-width='1'/><path d='M55 69L60 92L66 69' fill='none' stroke='#ffe3a3' stroke-width='1.6'/><circle cx='60' cy='90' r='2.6' fill='" + EMAS + "'/>" + kelopak6(84, 30, .42) + kelopak6(20, 92, .82) + kelopak6(35, 106, .6) + kelopak6(100, 92, .82) + kelopak6(86, 107, .6);
-  };
-  ADEGAN.kartini = function () {
-    function puan(x, h, buku) { var s = h / 66; return "<g transform='translate(" + x + " 160) scale(" + s + ")' stroke-width='" + 1.6 / s + "'><circle cy='-56' r='6'/><circle cx='6.6' cy='-60' r='4'/><path d='M-9-46Q0-50 9-46L8-28H-8ZM-3-48L0-38L3-48M-8-28L-10 0H10L8-28M-10-4L6-28'/>" + (buku ? "<path d='M-9-44L-14-32L-4-31M9-44L14-32L4-31M-12-37L0-34L12-37V-29L0-26L-12-29ZM0-34V-26'/>" : "<path d='M-9-44L-13-26M9-44L13-26'/>") + "</g>"; }
-    function bunga(x, y, r) { var p = ""; for (var i = 0; i < 6; i++) p += "<ellipse transform='rotate(" + i * 60 + ")' cy='" + -r * .6 + "' rx='" + r * .3 + "' ry='" + r * .5 + "'/>"; return "<path d='M" + x + " 160V" + (y + r) + "M" + x + " " + (150) + "q8-10 16-8M" + x + " 144q-8-10-16-8'/><g transform='translate(" + x + " " + y + ")'>" + p + "<circle r='" + r * .2 + "'/></g>"; }
-    var s = ""; [[60, 112, 15], [120, 92, 19], [180, 116, 14], [1020, 116, 14], [1080, 92, 19], [1140, 112, 15]].forEach(function (b) { s += bunga(b[0], b[1], b[2]); });
-    [270, 360, 450, 750, 840, 930].forEach(function (x, i) { s += puan(x, i % 2 ? 92 : 84, i % 2 === 0); });
-    return s + puan(600, 118, true) + "<g transform='translate(600 74)'><path d='" + sinarGaris(48, 66, 15, -Math.PI, 0) + "'/></g>";
   };
   // Hari Pelanggan Nasional: balon percakapan tersenyum dengan lima bintang
   LAMBANG.harpelnas = function () {
@@ -311,20 +251,12 @@
     return g.def + "<path d='M72 20H100Q112 20 112 32V56Q112 68 102 68V80L90 68H72Z' fill='#1b4d75' stroke='" + EMAS + "' stroke-width='1.8'/><path d='M84 38H102M84 48H98' stroke='#ffe3a3' stroke-width='2.4' stroke-linecap='round'/>" +
       "<path d='M22 6H74Q88 6 88 20V58Q88 72 74 72H44L28 88V72H22Q8 72 8 58V20Q8 6 22 6Z' fill='" + g.url + "' stroke='#c98a2e' stroke-width='1.6' stroke-linejoin='round'/><circle cx='36' cy='32' r='4' fill='#0f3554'/><circle cx='60' cy='32' r='4' fill='#0f3554'/><path d='M30 46Q48 64 66 46' fill='none' stroke='#0f3554' stroke-width='4' stroke-linecap='round'/>" + s;
   };
-  ADEGAN.harpelnas = function () {
-    function loket(x) { return "<path d='M" + (x - 60) + " 160V118H" + (x + 60) + "V160M" + (x - 68) + " 118H" + (x + 68) + "V111H" + (x - 68) + "ZM" + (x - 66) + " 111V52H" + (x + 66) + "V111M" + (x - 66) + " 66H" + (x + 66) + "M" + (x - 20) + " 59H" + (x + 20) + "'/><g transform='translate(" + x + " 0)'><circle cy='82' r='8'/><path d='M-14 111Q-14 95 0 95T14 111'/></g>"; }
-    function balon(x, y, isi) { return "<path d='M" + (x - 26) + " " + (y - 15) + "H" + (x + 26) + "Q" + (x + 32) + " " + (y - 15) + " " + (x + 32) + " " + (y - 9) + "V" + (y + 7) + "Q" + (x + 32) + " " + (y + 13) + " " + (x + 26) + " " + (y + 13) + "H" + (x - 8) + "L" + (x - 16) + " " + (y + 22) + "V" + (y + 13) + "H" + (x - 26) + "Q" + (x - 32) + " " + (y + 13) + " " + (x - 32) + " " + (y + 7) + "V" + (y - 9) + "Q" + (x - 32) + " " + (y - 15) + " " + (x - 26) + " " + (y - 15) + "Z'/>" + isi; }
-    var bt = function (x, y) { return [-18, 0, 18].map(function (d) { return "<path transform='translate(" + (x + d) + " " + (y - 1) + ")' d='" + bintang5(7) + "'/>"; }).join(""); };
-    return loket(420) + loket(600) + loket(780) + figur(300, 82, 0) + figur(240, 78, 2) + figur(180, 84, 3) + figur(120, 78, 1) + figur(900, 82, 2) + figur(960, 80, 0) + figur(1020, 84, 3) + figur(1080, 78, 2) +
-      balon(240, 44, bt(240, 44)) + balon(962, 44, "<path d='M950 40v3M974 40v3M948 48Q962 58 976 48'/>") + pohon(40, .9) + pohon(1160, .9);
-  };
   // Wafat Yesus Kristus: salib di bukit saat senja, tanpa butiran bergerak
   LAMBANG.wafat = function () {
     var g = grad(["#ffe3a3", "#c98a3e"]), l = grad(["rgba(255,210,122,.05)", "rgba(229,139,58,.55)"]);
     return g.def + l.def + "<circle cx='60' cy='70' r='46' fill='" + l.url + "'/><path d='M55 10H65V36H86V46H65V94H55V46H34V36H55Z' fill='" + g.url + "' stroke='#8a5208' stroke-width='1.2' stroke-linejoin='round'/><path d='M36 41Q46 56 60 45Q74 56 84 41L86 62Q80 52 76 53Q68 62 60 56Q52 62 44 53Q40 52 34 62Z' fill='" + PUTIH + "' opacity='.92'/>" +
       "<path d='M4 108Q30 80 60 86Q92 80 116 108Z' fill='#0a2338' stroke='" + EMAS + "' stroke-width='1.6'/>";
   };
-  ADEGAN.wafat = function () { return "<path d='M0 160Q160 128 330 140Q470 82 600 80Q730 82 870 140Q1040 128 1200 160'/><path d='M596 80V18H604V80M580 34H620V42H580ZM492 98V52H498V98M480 64H510M702 98V52H708V98M690 64H720'/>" + pohon(150, 1) + pohon(250, .8) + pohon(950, .8) + pohon(1050, 1) + awan(260, 50, .9) + awan(940, 46, 1); };
   // Paskah: bunga lili di depan matahari terbit
   LAMBANG.paskah = function () {
     var g = grad(["#fff0c4", EMAS, "#f0a050"]), p = grad(["#ffffff", "#f3ead2"]);
@@ -332,28 +264,17 @@
     return g.def + p.def + "<g transform='translate(60 62)'><path d='" + sinarGaris(38, 56, 24, 0, Math.PI * 23 / 12) + "' stroke='" + EMAS + "' stroke-width='2.6' stroke-linecap='round'/><circle r='32' fill='" + g.url + "'/></g>" +
       "<path d='M60 114Q60 90 60 72M60 112Q48 98 36 84M60 112Q72 98 84 84' fill='none' stroke='#4f8a58' stroke-width='3' stroke-linecap='round'/><path d='M60 112Q34 112 22 94Q44 92 60 112ZM60 112Q86 112 98 94Q76 92 60 112Z' fill='#6fa36b' stroke='#3f6e48' stroke-width='1'/>" + lili(60, 48, 0, 1.15) + lili(30, 66, -28, .95) + lili(90, 66, 28, .95);
   };
-  ADEGAN.paskah = function () {
-    function l(x, h, r) { return "<path d='M" + x + " 160V" + (160 - h) + "M" + x + " 156Q" + (x - 18) + " 150 " + (x - 20) + " 134M" + x + " 150Q" + (x + 18) + " 144 " + (x + 20) + " 128'/><g transform='translate(" + x + " " + (150 - h) + ") rotate(" + (r || 0) + ")'><path d='M0 14C-3 6-8 0-16-6C-9-8-6-6-4-2C-5-10-3-16 0-20C3-16 5-10 4-2C6-6 9-8 16-6C8 0 3 6 0 14Z'/></g>"; }
-    var s = ""; [[60, 60], [110, 82, -6], [160, 56, 6], [230, 70], [970, 70], [1040, 56, -6], [1090, 82, 6], [1140, 60]].forEach(function (b) { s += l(b[0], b[1], b[2]); });
-    return s + "<path d='M270 160Q430 92 600 96T930 160'/><g transform='translate(600 96)'><path d='M-46 0A46 46 0 0 1 46 0'/><path d='" + sinarGaris(56, 92, 17, -Math.PI + .08, -.08) + "'/></g>" + burung(400, 48) + burung(440, 66) + burung(780, 44) + burung(740, 64);
-  };
   // Kenaikan Yesus Kristus: merpati naik menembus awan bercahaya
   LAMBANG.kenaikan = function () {
     var g = grad(["#ffffff", "#d3e2ee"]), c = grad(["rgba(255,240,196,.75)", "rgba(255,210,122,0)"]);
     return g.def + c.def + "<path d='M60 0L20 96H44L58 0ZM60 0L52 96H70L62 0ZM62 0L78 96H102Z' fill='" + c.url + "'/><g transform='translate(21 12) scale(.86)'>" + ORNAMEN.merpati().replace(/<svg[^>]*>|<\/svg>/g, "") + "</g>" +
       "<path d='M16 112C2 112 2 92 18 92C20 78 42 76 48 88C58 78 76 82 76 92C84 84 102 88 100 98C116 98 114 112 102 112Z' fill='" + g.url + "' stroke='#a9c0d2' stroke-width='1.4'/>";
   };
-  ADEGAN.kenaikan = function () { return "<path d='M600 4L420 118M600 4L510 112M600 4V100M600 4L690 112M600 4L780 118' stroke-dasharray='10 7'/>" + awan(600, 106, 1.8) + awan(400, 110, 1.3) + awan(800, 110, 1.3) + awan(210, 70, 1.1) + awan(990, 66, 1.1) + awan(80, 112, .9) + awan(1120, 112, .9) + burung(300, 34) + burung(345, 50) + burung(860, 32) + burung(905, 50) + "<path d='M0 160Q200 134 400 150T800 150T1200 156'/>"; };
   // Iduladha: Ka'bah di bawah bulan sabit
   LAMBANG.iduladha = function () {
     var k = grad(["#2b2f36", "#0c0f14"]), g = grad(["#ffe9b0", EMAS, "#c98a2e"]);
     return k.def + g.def + "<g transform='translate(88 24) rotate(-14) scale(.52)'><path d='M30.5 15A34 34 0 1 1 6.3-33.4A28 28 0 1 0 30.5 15Z' fill='" + g.url + "'/></g><path d='M22 44L64 54V108L22 96Z' fill='" + k.url + "' stroke='" + EMAS + "' stroke-width='1.2' stroke-linejoin='round'/><path d='M64 54L100 44V96L64 108Z' fill='#15181e' stroke='" + EMAS + "' stroke-width='1.2' stroke-linejoin='round'/><path d='M22 44L58 36L100 44L64 54Z' fill='#3a3f48' stroke='" + EMAS + "' stroke-width='1.2' stroke-linejoin='round'/>" +
       "<path d='M22 56L64 66V74L22 64ZM64 66L100 56V64L64 74Z' fill='" + g.url + "'/><path d='M76 78L88 75V101L76 104.4Z' fill='" + g.url + "' stroke='#8a5208' stroke-width='.8'/><path d='M8 104L64 116L114 102' fill='none' stroke='" + EMAS + "' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/>";
-  };
-  ADEGAN.iduladha = function () {
-    var s = "<path d='M540 74L604 82V160M540 74V160M604 82L660 74V160M540 74L596 67L660 74M540 90L604 98L660 90M540 100L604 108L660 100M624 160V118L642 115V160'/>", i;
-    for (i = 0; i < 5; i++) s += "<path d='M" + (60 + i * 58) + " 160L" + (86 + i * 58) + " 122L" + (112 + i * 58) + " 160M" + (86 + i * 58) + " 122V116M" + (80 + i * 58) + " 160L" + (86 + i * 58) + " 144L" + (92 + i * 58) + " 160'/>";
-    return s + menara(450, 130) + menara(750, 130) + "<path d='M462 160V124Q475 108 488 124V160M496 160V124Q509 108 522 124V160M678 160V124Q691 108 704 124V160M712 160V124Q725 108 738 124V160'/>" + nyiur(830, 84) + nyiur(880, 64, -1) + domba(940) + domba(1000) + domba(1058) + nyiur(1130, 78) + sabit(1010, 48, .6, -14) + titikBintang([[940, 40], [1070, 30, 5], [180, 50], [300, 34, 5], [390, 66, 5]]);
   };
   // Maulid Nabi: kubah hijau dan menara, diapit lentera
   LAMBANG.maulid = function () {
@@ -362,24 +283,12 @@
       "<path d='M18 66C10 44 34 38 46 18C58 38 82 44 74 66Z' fill='" + h.url + "' stroke='#1d4a33' stroke-width='1.2'/><path d='M46 18V10' stroke='" + EMAS + "' stroke-width='1.8'/><path d='M50 7A5 5 0 1 1 46.6 0A4 4 0 1 0 50 7Z' fill='" + EMAS + "'/><path d='M16 66H76V74H16ZM12 74H80V110H12Z' fill='" + g.url + "' stroke='#c98a2e' stroke-width='1.2'/>" +
       "<path d='M38 110V92Q38 82 46 78Q54 82 54 92V110ZM18 106V92Q18 86 24 83Q30 86 30 92V106ZM62 106V92Q62 86 68 83Q74 86 74 92V106Z' fill='#1b4d75' stroke='#c98a2e' stroke-width='1'/><path d='M6 113H112' stroke='" + EMAS + "' stroke-width='2.4' stroke-linecap='round'/>";
   };
-  ADEGAN.maulid = function () {
-    var s = "<path d='M548 92C536 62 582 52 600 26C618 52 664 62 652 92ZM600 26V14M544 92H656V102H544ZM420 102H780V110H420ZM430 110V160M770 110V160'/>", i;
-    for (i = 0; i < 9; i++) s += "<path d='M" + (442 + i * 36) + " 160V136Q" + (456 + i * 36) + " 116 " + (470 + i * 36) + " 136V160'/>";
-    function l(x, y) { return "<path d='M" + x + " 0V" + y + "M" + (x - 7) + " " + (y + 8) + "Q" + x + " " + (y - 6) + " " + (x + 7) + " " + (y + 8) + "L" + (x + 10) + " " + (y + 18) + "L" + (x + 6) + " " + (y + 30) + "H" + (x - 6) + "L" + (x - 10) + " " + (y + 18) + "ZM" + x + " " + (y + 30) + "V" + (y + 37) + "'/>"; }
-    return s + menara(396, 146) + menara(804, 146) + nyiur(320, 86) + nyiur(268, 64, -1) + nyiur(880, 86, -1) + nyiur(932, 64) + "<path d='M480 102C474 90 492 84 498 74C504 84 522 90 516 102M684 102C678 90 696 84 702 74C708 84 726 90 720 102'/>" + l(80, 40) + l(140, 74) + l(200, 34) + l(1000, 34) + l(1060, 74) + l(1120, 40);
-  };
   // Isra Mikraj: Kubah Sakhrah dengan jejak bintang yang naik ke bulan
   LAMBANG.isra = function () {
     var g = grad(["#fff0c4", EMAS, "#d18a30"]), b = grad(["#3f86b8", "#1b4d75"]);
     return g.def + b.def + "<g transform='translate(94 22) rotate(-12) scale(.5)'><path d='M30.5 15A34 34 0 1 1 6.3-33.4A28 28 0 1 0 30.5 15Z' fill='" + g.url + "'/></g>" + bintangKecil(24, 36, 5, "#fff0c4") + bintangKecil(38, 20, 6.5, "#fff0c4") + bintangKecil(58, 10, 8, "#fff0c4") +
       "<path d='M34 70C32 44 48 38 58 34C68 38 84 44 82 70Z' fill='" + g.url + "' stroke='#a86a1c' stroke-width='1.2'/><path d='M58 34V25' stroke='" + EMAS + "' stroke-width='2'/><path d='M34 70H82V80H34ZM14 84L34 80H82L102 84V110H14Z' fill='" + b.url + "' stroke='" + EMAS + "' stroke-width='1.4' stroke-linejoin='round'/><path d='M34 80V110M82 80V110' stroke='" + EMAS + "' stroke-width='1.2'/>" +
       "<path d='M50 110V98Q50 90 58 88Q66 90 66 98V110ZM20 106V97Q20 92 25 91Q30 93 30 97V106ZM86 106V97Q86 93 91 91Q96 92 96 97V106ZM38 104V97Q41 91 44 97V104ZM72 104V97Q75 91 78 97V104Z' fill='#ffe3a3' stroke='#a86a1c' stroke-width='.9'/><path d='M6 113H110' stroke='" + EMAS + "' stroke-width='2.4' stroke-linecap='round'/>";
-  };
-  ADEGAN.isra = function () {
-    var s = "", i, t; for (i = 2; i <= 12; i++) { t = i / 14; s += titikBintang([[262 + 676 * t, 92 - Math.sin(t * Math.PI) * 74, i % 2 ? 4 : 7]]); }
-    return s + "<path d='M170 98L214 104V160M170 98V160M214 104L252 98V160M170 98L208 93L252 98M170 108L214 114L252 108'/>" + menara(120, 104) + menara(302, 104) + "<path d='M132 160V136Q143 122 154 136V160M268 160V136Q279 122 290 136V160'/>" +
-      "<path d='M940 104C936 70 966 62 984 54C1002 62 1032 70 1028 104ZM984 54V42M940 104H1028V114H940ZM906 120L940 114H1028L1062 120V160H906ZM940 114V160M1028 114V160M970 160V140Q984 124 998 140V160M916 154V138Q923 130 930 138V154M1038 154V138Q1045 130 1052 138V154'/>" + nyiur(50, 74) + nyiur(1112, 66) + nyiur(1156, 84, -1) +
-      sabit(600, 84, .8, -14) + "<path d='M360 160Q480 134 600 142T850 160'/>";
   };
   // Tahun Baru Islam: hijrah, bulan sabit di atas gurun dan jejak langkah
   LAMBANG.muharam = function () {
@@ -388,7 +297,6 @@
       "<path d='M2 100Q28 70 60 82T118 84V112H2Z' fill='" + p.url + "'/><path d='M2 112Q40 86 78 98T118 100V114H2Z' fill='" + q.url + "'/><path d='M20 107h5M31 102.6h5M43 100h5M55 99h5M67 98.4h5' stroke='#8a5208' stroke-width='2.6' stroke-linecap='round'/>" +
       "<g transform='translate(96 84)' stroke='#4f8a58' stroke-width='2.6' fill='none' stroke-linecap='round'><path d='M0 0Q3-12 0-24' stroke='#7c4a16'/><path d='M0-24Q-8-32-16-25M0-24Q-9-26-14-16M0-24Q8-32 16-25M0-24Q9-26 14-16'/></g>";
   };
-  ADEGAN.muharam = function () { return "<path d='M0 150Q140 96 300 132T410 134M790 138Q880 100 980 122T1200 108M0 160Q150 134 330 156M860 158Q1020 132 1200 150'/>" + unta(430, 1.15) + unta(520, 1.15) + unta(610, 1.15) + unta(700, 1.15) + "<path d='M466 122Q474 134 486 128M556 122Q564 134 576 128M646 122Q654 134 666 128'/>" + figur(775, 56, 1).replace("160)", "158)") + sabit(960, 52, 1, -16) + titikBintang([[1000, 42, 8], [860, 34, 5], [740, 50, 6], [620, 28, 7], [480, 46, 5], [340, 30, 7], [200, 52, 5], [90, 34, 6], [1110, 60, 6]]) + nyiur(140, 74) + nyiur(186, 54, -1) + nyiur(1090, 70); };
   // HUT Kota Jakarta: sepasang ondel-ondel di antara kembang api
   function kembangKelapa(garis) {   // hiasan kepala: tangkai melengkung berujung warna
     var s = "", w = [MERAH, EMAS, "#5fae7a", "#8cc3f0", MERAH, EMAS, "#5fae7a"], i, a, x, y;
@@ -405,18 +313,6 @@
     return "<g transform='translate(60 16)'><path d='" + sinarGaris(5, 14, 12, 0, Math.PI * 11 / 6) + "' stroke='" + EMAS + "' stroke-width='2' stroke-linecap='round'/></g>" +
       ondel(32, "#c9382f", "#1f6b52", EMAS, true) + ondel(88, "#fdf3e4", "#c23a5a", "#ffe3a3", false) + "<path d='M4 114H116' stroke='" + EMAS + "' stroke-width='2.4' stroke-linecap='round'/>";
   };
-  ADEGAN.jakarta = function () {
-    function ondel(x, k, kumis) { return "<g transform='translate(" + x + " 104) scale(" + k + ")' stroke-width='" + 1.6 / k + "'>" + kembangKelapa(true) +
-      "<path d='M-13-10Q-13-21 0-21T13-10V-2Q12 11 0 12Q-12 11-13-2ZM-13-12Q0-19 13-12M-12 7Q-24 12-25 34L-24 " + (56 / k).toFixed(1) + "H24L25 34Q24 12 12 7M-14 9L20 40M-9 10L24 32M-24 " + (46 / k).toFixed(1) + "H24'/><circle cx='-5' cy='-4' r='1.8'/><circle cx='5' cy='-4' r='1.8'/><path d='" + (kumis ? "M-7 3Q-3 1 0 3Q3 1 7 3" : "") + "M-3 7Q0 9 3 7'/></g>"; }
-    // Rumah Betawi: atap bapang dengan gigi balang di tepinya dan langkan di teras.
-    function rumah(x) { var s = "", i; for (i = 0; i < 16; i++) s += "M" + (x - 80 + i * 10) + " 104l5 7l5-7"; for (i = 0; i < 6; i++) s += "M" + (x - 60 + i * 8) + " 142V156M" + (x + 20 + i * 8) + " 142V156";
-      return "<path d='M" + (x - 84) + " 104L" + (x - 44) + " 66H" + (x + 44) + "L" + (x + 84) + " 104Z" + s + "M" + (x - 68) + " 111V160M" + (x + 68) + " 111V160M" + (x - 14) + " 160V122H" + (x + 14) + "V160M" + (x - 68) + " 142H" + (x - 14) + "M" + (x + 14) + " 142H" + (x + 68) + "M" + (x - 52) + " 120h26v14h-26ZM" + (x + 26) + " 120h26v14h-26Z'/>"; }
-    // Bajaj
-    function bajaj(x, k) { return "<g transform='translate(" + x + " 160) scale(" + k + " 1)'><path d='M-32-8V-28Q-30-44-16-44H12Q20-44 24-30L32-22V-8H26M14-8H-14M-26-8H-32M-24-28V-38H-6V-28ZM2-10V-38H12Q16-36 18-28H2M-32-24H32'/><circle cx='-20' cy='-7' r='6'/><circle cx='20' cy='-7' r='6'/></g>"; }
-    return "<path d='M600 4C612 14 612 22 607 28H593C588 22 590 14 600 4ZM589 28H611L608 35H592ZM595 35H605L609 118H591ZM556 116Q600 136 644 116L632 136H568ZM580 136H620V152H580ZM560 152H640V160H560Z'/>" +
-      ondel(488, 1.2, true) + ondel(712, 1.2, false) + rumah(320) + rumah(880) + bajaj(180, 1) + bajaj(1020, -1) +
-      gedung([[20, 34, 84], [60, 28, 116], [94, 40, 66], [1066, 40, 66], [1112, 28, 116], [1146, 34, 84]]) + letup(410, 44, 30) + letup(790, 44, 30) + letup(230, 36, 24) + letup(970, 36, 24) + letup(548, 30, 16) + letup(652, 30, 16);
-  };
   BUTIR.jakarta = function () { return butiran({ jenis: "kembang", warna: [EMAS, "#8cc3f0", "#ffe3a3"] }); };
   BUTIR.kartini = function () { return butiran({ jenis: "gugur", bentuk: "kelopak", luas: 15000, batas: 26, ukuran: [3, 5], warna: [PUTIH, "#f4ecd2"] }); };
   BUTIR.wafat = function () { return function () { return function () {}; }; };
@@ -428,17 +324,11 @@
     function l(x, y, r, w) { return "<path transform='translate(" + x + " " + y + ")' d='" + sinarGaris(r * .35, r, 12, 0, Math.PI * 11 / 6) + "' stroke='" + w + "' stroke-width='2.4' stroke-linecap='round'/>"; }
     return g.def + l(20, 24, 18, "#8cc3f0") + l(100, 20, 17, "#ff8a6a") + l(104, 94, 14, EMAS) + l(17, 92, 14, "#ff8a6a") + "<g transform='translate(60 62)'><circle r='38' fill='" + EMAS + "' stroke='#a86a1c' stroke-width='1.4'/><circle r='32' fill='" + g.url + "' stroke='#c98a2e' stroke-width='1.2'/><path d='" + t + "' stroke='#0f3554' stroke-width='2.4' stroke-linecap='round'/><path d='M0 0L-7-15M0 0V-23' stroke='#0f3554' stroke-width='4' stroke-linecap='round'/><circle r='3.6' fill='" + MERAH + "'/></g>";
   };
-  ADEGAN["kembang-api"] = function () { return gedung([[30, 40, 60], [78, 30, 92], [114, 44, 54], [166, 32, 78], [204, 40, 46], [250, 34, 70], [290, 46, 40], [866, 46, 40], [918, 34, 70], [958, 40, 46], [1004, 32, 78], [1042, 44, 54], [1092, 30, 92], [1128, 40, 60]]) + "<path d='M560 160V62H640V160M550 62H650M556 62L600 34L644 62M572 160V134Q600 110 628 134V160M600 34V20'/><circle cx='600' cy='88' r='19'/><path d='M600 88V74M600 88L592 80M600 70V72M600 104V106M582 88H584M616 88H618'/>" + letup(430, 50, 42) + letup(500, 100, 20) + letup(770, 50, 42) + letup(700, 100, 20) + letup(340, 38, 24) + letup(860, 38, 24) + letup(210, 40, 30) + letup(990, 40, 30) + letup(60, 34, 22) + letup(1140, 34, 22); };
   // Nyepi: candi bentar di bawah langit berbintang yang hening
   LAMBANG.hening = function () {
     var g = grad(["#ffe9b0", "#c98a3e"]), k = grad(["#1b4d75", "#0a2338"]);
     function s(c) { return "<path transform='" + c + "' d='M52 108V34L46 30V24L40 28V38L34 40V52L27 54V68L20 70V88L12 90V108Z' fill='" + g.url + "' stroke='#8a5208' stroke-width='1.4' stroke-linejoin='round'/><path transform='" + c + "' d='M52 46H42M52 60H34M52 76H27M52 92H18' stroke='#8a5208' stroke-width='1.6'/>"; }
     return g.def + k.def + "<circle cx='60' cy='58' r='52' fill='" + k.url + "' stroke='" + EMAS + "' stroke-width='2'/>" + bintangKecil(60, 24, 9, "#fff0c4") + bintangKecil(30, 28, 4.5, "#fff0c4") + bintangKecil(90, 28, 4.5, "#fff0c4") + bintangKecil(24, 48, 3.5, "#fff0c4") + bintangKecil(97, 48, 3.5, "#fff0c4") + s("") + s("matrix(-1 0 0 1 120 0)") + "<path d='M4 111H116' stroke='" + EMAS + "' stroke-width='2.6' stroke-linecap='round'/>";
-  };
-  ADEGAN.hening = function () {
-    function belah(k) { return "<path transform='translate(600 0) scale(" + k + " 1)' d='M14 160V26L24 20V34L34 38V54L46 58V78L60 82V106L76 110V134L92 138V160M14 50H34M14 74H46M14 100H60M14 128H76'/>"; }
-    function meru(x, n) { var s = "", i; for (i = 0; i < n; i++) { var w = 46 - i * 6, y = 128 - i * 18; s += "M" + (x - w) + " " + y + "L" + (x - w * .5) + " " + (y - 11) + "H" + (x + w * .5) + "L" + (x + w) + " " + y + "ZM" + (x - w * .4) + " " + (y - 11) + "V" + (y - 18) + "M" + (x + w * .4) + " " + (y - 11) + "V" + (y - 18); } return "<path d='" + s + "M" + (x - 30) + " 128V160M" + (x + 30) + " 128V160M" + (x - 42) + " 160V150H" + (x + 42) + "V160M" + x + " " + (110 - (n - 1) * 18) + "v-12'/>"; }
-    return belah(1) + belah(-1) + meru(330, 5) + meru(870, 5) + meru(210, 3) + meru(990, 3) + nyiur(100, 82) + nyiur(1100, 82, -1) + "<path d='M420 160V134H480V160M720 160V134H780V160'/>" + titikBintang([[80, 34, 6], [160, 50, 4], [260, 24, 6], [430, 44, 5], [500, 22, 7], [700, 22, 7], [770, 44, 5], [940, 24, 6], [1040, 50, 4], [1130, 34, 6]]);
   };
   // Hari Batik: canting di atas kain kawung
   LAMBANG.batik = function () {
@@ -447,61 +337,140 @@
     return g.def + "<g transform='rotate(-8 60 60)'><rect x='14' y='14' width='92' height='92' rx='7' fill='#7c3f16' stroke='" + EMAS + "' stroke-width='2.6'/>" + s + "</g>" +
       "<path d='M112 6L74 58' stroke='#5a2f10' stroke-width='9' stroke-linecap='round'/><path d='M112 6L74 58' stroke='#c98a3e' stroke-width='5' stroke-linecap='round'/><path d='M78 48Q88 56 80 68Q68 78 58 70Q52 62 60 54Q68 46 78 48Z' fill='" + g.url + "' stroke='#5a2f10' stroke-width='1.8'/><path d='M58 68Q48 72 48 84' fill='none' stroke='#5a2f10' stroke-width='5' stroke-linecap='round'/><path d='M58 68Q48 72 48 84' fill='none' stroke='" + EMAS + "' stroke-width='2.6' stroke-linecap='round'/><circle cx='48' cy='91' r='2.8' fill='#5a2f10'/>";
   };
-  ADEGAN.batik = function () {
-    function kain(x, l, m) { var s = "<path d='M" + (x - 14) + " 160V34M" + (x + l + 14) + " 160V34M" + (x - 22) + " 40H" + (x + l + 22) + "M" + x + " 40V138H" + (x + l) + "V40M" + x + " 132H" + (x + l) + "'/>", i, j;
-      for (i = 0; i < l / 30; i++) for (j = 0; j < 3; j++) { var a = x + 15 + i * 30, b = 55 + j * 30;
-        s += m === 0 ? [45, 135, 225, 315].map(function (r) { return "<ellipse transform='translate(" + a + " " + b + ") rotate(" + r + ")' cx='10.6' rx='9' ry='4.4'/>"; }).join("") : m === 1 ? "<path d='M" + (a - 13) + " " + (b + 11) + "C" + (a - 2) + " " + (b + 11) + " " + (a - 6) + " " + (b - 11) + " " + (a + 12) + " " + (b - 11) + "'/><circle cx='" + (a + 7) + "' cy='" + (b + 5) + "' r='2'/>" : "<path d='M" + a + " " + (b - 13) + "L" + (a + 13) + " " + b + "L" + a + " " + (b + 13) + "L" + (a - 13) + " " + b + "Z'/><circle cx='" + a + "' cy='" + b + "' r='4'/>"; }
-      return s; }
-    return kain(60, 180, 1) + kain(330, 180, 2) + kain(690, 180, 0) + kain(960, 180, 1) + "<path d='M560 160V142H640V160M572 142Q574 122 600 122T628 142M584 122q-4-8 2-14t0-14M600 118q-4-8 2-14t0-14M616 122q-4-8 2-14t0-14'/>";
-  };
-  // Adegan untuk tema yang ornamen panelnya sudah khas
-  ADEGAN.lampion = function () {
-    function l(x, y, s) { return "<g transform='translate(" + x + " " + y + ") scale(" + s + ")' stroke-width='" + 1.6 / s + "'><path d='M0 " + -(y + 1) / s + "V-22M-9-22H9V-17H-9ZM-9 17H9V22H-9ZM-5 22V36M0 22V40M5 22V36'/><ellipse rx='24' ry='17'/><ellipse rx='11' ry='17'/></g>"; }
-    function atap(x, y, w) { return "M" + (x - w) + " " + y + "Q" + (x - w * .8) + " " + (y - 4) + " " + (x - w * .62) + " " + (y - 20) + "H" + (x + w * .62) + "Q" + (x + w * .8) + " " + (y - 4) + " " + (x + w) + " " + y + "Q" + (x + w * .9) + " " + (y + 5) + " " + (x + w * .7) + " " + (y + 4) + "H" + (x - w * .7) + "Q" + (x - w * .9) + " " + (y + 5) + " " + (x - w) + " " + y + "Z"; }
-    return "<path d='" + atap(600, 104, 150) + atap(600, 60, 92) + "M520 108V160M680 108V160M560 108V160M640 108V160M548 64V84M652 64V84M600 64V84M576 160V126H624V160M600 126V160M584 40Q600 26 616 40'/><path d='M430 160V112H512M770 160V112H688M430 112L416 104H512M770 112L784 104H688'/>" + l(70, 60, 1) + l(150, 92, .8) + l(230, 52, .9) + l(310, 84, .75) + l(890, 84, .75) + l(970, 52, .9) + l(1050, 92, .8) + l(1130, 60, 1);
-  };
-  ADEGAN.ramadan = function () {
-    function bedug(x) { return "<path d='M" + (x - 44) + " 160L" + (x - 34) + " 118H" + (x + 34) + "L" + (x + 44) + " 160M" + (x - 40) + " 144H" + (x + 40) + "'/><ellipse cx='" + (x - 32) + "' cy='98' rx='12' ry='26'/><path d='M" + (x - 32) + " 72H" + (x + 32) + "Q" + (x + 44) + " 78 " + (x + 44) + " 98T" + (x + 32) + " 124H" + (x - 32) + "'/>"; }
-    function lt(x, y) { return "<path d='M" + x + " 0V" + y + "M" + (x - 8) + " " + (y + 9) + "Q" + x + " " + (y - 6) + " " + (x + 8) + " " + (y + 9) + "L" + (x + 12) + " " + (y + 21) + "L" + (x + 7) + " " + (y + 35) + "H" + (x - 7) + "L" + (x - 12) + " " + (y + 21) + "ZM" + (x - 12) + " " + (y + 21) + "H" + (x + 12) + "M" + x + " " + (y + 35) + "V" + (y + 43) + "'/>"; }
-    return "<path d='M540 100C528 66 580 56 600 26C620 56 672 66 660 100ZM534 100H666V112H534ZM470 112H730V160M470 112V160M484 112C478 96 500 90 506 78C512 90 534 96 528 112M672 112C666 96 688 90 694 78C700 90 722 96 716 112M576 160V140Q576 122 600 116Q624 122 624 140V160M496 160V142Q510 126 524 142V160M676 160V142Q690 126 704 142V160'/>" + menara(436, 136) + menara(764, 136) + bedug(330) + bedug(870) + lt(60, 40) + lt(130, 78) + lt(200, 34) + lt(1000, 34) + lt(1070, 78) + lt(1140, 40) + sabit(262, 44, .5, -14) + titikBintang([[330, 30, 6], [390, 56, 4], [820, 30, 6], [930, 44, 5]]);
-  };
-  ADEGAN.ketupat = function () {
-    function kt(x, y, s) { return "<g transform='translate(" + x + " " + y + ") scale(" + s + ")' stroke-width='" + 1.6 / s + "'><path d='M0 " + -(y + 1) / s + "V-24M0-24L24 0L0 24L-24 0ZM-16-8L8 16M-8-16L16 8M16-8L-8 16M8-16L-16 8M-2 23Q-12 34-7 46M2 23Q12 34 7 46'/></g>"; }
-    function rumah(x) { return "<path d='M" + (x - 74) + " 112L" + (x - 40) + " 70H" + (x + 40) + "L" + (x + 74) + " 112ZM" + (x - 60) + " 112V160M" + (x + 60) + " 112V160M" + (x - 12) + " 160V126H" + (x + 12) + "V160M" + (x - 46) + " 124h22v18h-22ZM" + (x + 24) + " 124h22v18h-22Z'/>"; }
-    return kt(70, 62, 1) + kt(150, 92, .8) + kt(230, 54, .9) + kt(970, 54, .9) + kt(1050, 92, .8) + kt(1130, 62, 1) + rumah(400) + rumah(800) + figur(540, 88, 3) + figur(580, 82, 2) + figur(624, 60, 0) + figur(664, 84, 2) + "<path d='M549 104Q560 114 571 104M590 112Q604 126 615 122M633 122Q646 126 655 112'/>" + sabit(600, 38, .6, -14) + titikBintang([[540, 40, 5], [660, 34, 6]]);
-  };
-  ADEGAN.teratai = function () {
-    function tr(x, y, s) { return "<g transform='translate(" + x + " " + y + ") scale(" + s + ")' stroke-width='" + 1.6 / s + "'><path d='M0 0C-12-12-10-28 0-38C10-28 12-12 0 0ZM0 0C-20-6-24-20-20-32C-10-28-7-22-6-14M0 0C20-6 24-20 20-32C10-28 7-22 6-14M0 0C-26 2-36-8-38-20C-28-20-22-16-18-11M0 0C26 2 36-8 38-20C28-20 22-16 18-11M-34 4Q0 12 34 4'/></g>"; }
-    function st(x, k) { return "<path transform='translate(" + x + " 160) scale(" + k + ")' stroke-width='" + 1.6 / k + "' d='M-50 0V-12H50V0M-42-12V-22H42V-12M-34-22Q-36-62 0-66Q36-62 34-22M-10-66V-76H10V-66M-7-76L0-112L7-76M-4-90H4'/>"; }
-    var i, s = ""; [240, 330, 870, 960].forEach(function (x) { s += st(x, .62); });
-    for (i = 0; i < 2; i++) s += "<path d='M" + (430 + i * 340) + " 160V144M" + (418 + i * 340) + " 144H" + (442 + i * 340) + "'/>";
-    return s + st(600, 1.3) + tr(90, 152, 1.1) + tr(168, 156, .7) + tr(1032, 156, .7) + tr(1110, 152, 1.1) + tr(430, 140, .8) + tr(770, 140, .8) + "<circle cx='600' cy='70' r='62' stroke-dasharray='2 8'/>" + pohon(30, .7) + pohon(1170, .7);
-  };
-  ADEGAN.buku = function () {
-    function sk(x) { return "<path d='M" + (x - 90) + " 160V104H" + (x + 90) + "V160M" + (x - 100) + " 104L" + (x - 76) + " 78H" + (x + 76) + "L" + (x + 100) + " 104ZM" + (x - 14) + " 160V128H" + (x + 14) + "V160M" + [-74, -46, 26, 54].map(function (d) { return (x + d) + " 118h20v18h-20Z"; }).join("M") + "'/>"; }
-    return sk(180) + sk(1020) + benderaGaris(300, 60, 160, 40) + benderaGaris(860, 60, 160, 40) + figur(390, 66, 0) + figur(440, 62, 2) + figur(490, 68, 3) + figur(710, 68, 2) + figur(760, 62, 0) + figur(810, 66, 3) +
-      "<path d='M600 100C574 82 548 82 524 90V152C548 144 574 144 600 160C626 144 652 144 676 152V90C652 82 626 82 600 100ZM600 100V160M540 102Q564 98 586 110M540 116Q564 112 586 124M540 130Q564 126 586 138M660 102Q636 98 614 110M660 116Q636 112 614 124M660 130Q636 126 614 138'/><path d='M560 48L600 32L640 48L600 64ZM578 56V70Q600 82 622 70V56M640 48V68'/>" + titikBintang([[520, 50, 6], [680, 50, 6], [470, 28, 5], [730, 28, 5]]);
-  };
-  ADEGAN.lelang = function () {
-    function kursi(x, t) { return figur(x, 74, t) + "<path d='M" + (x + 9) + " 120L" + (x + 20) + " 92V78'/><circle cx='" + (x + 20) + "' cy='69' r='9'/>"; }
-    return "<path d='M544 160V104H656V160M532 104H668V94H532ZM560 118H640V146H560Z'/><g transform='translate(600 58) rotate(-24)'><path d='M-16-18H16V18H-16ZM-20-24H20V-18H-20ZM-20 18H20V24H-20ZM16-4H86V4H16'/></g><path d='M566 94V88H634V94'/>" + kursi(90, 0) + kursi(160, 2) + kursi(230, 3) + kursi(300, 1) +
-      "<path d='M390 160V110H480V160M380 110L435 78L490 110M424 160V132H446V160M400 120h14v12h-14ZM456 120h14v12h-14Z'/><path d='M720 150H842V132L824 126L808 106H758L742 126L720 132ZM764 112H804L814 126H752ZM784 112V126'/><circle cx='748' cy='150' r='10'/><circle cx='816' cy='150' r='10'/><path d='M890 160V96H930V160M900 108H920M900 122H920M900 136H920M944 160V72H984V160M954 84H974M954 98H974M954 112H974M954 126H974M1020 86H1150V146H1020ZM1034 86V146M1136 86V146M1085 146V160M1060 160H1110M1050 104H1120M1050 118H1120M1050 132H1096'/>";
-  };
-  ADEGAN.oeang = function () {
-    function tumpuk(x, n) { var s = "", i; for (i = 0; i < n; i++) s += "<path d='M" + (x - 26) + " " + (154 - i * 11) + "V" + (147 - i * 11) + "M" + (x + 26) + " " + (154 - i * 11) + "V" + (147 - i * 11) + "M" + (x - 26) + " " + (154 - i * 11) + "A26 6 0 0 0 " + (x + 26) + " " + (154 - i * 11) + "'/>"; return s + "<ellipse cx='" + x + "' cy='" + (147 - (n - 1) * 11) + "' rx='26' ry='6'/>"; }
-    function lembar(x, y, r) { return "<g transform='translate(" + x + " " + y + ") rotate(" + r + ")'><path d='M-52-25H52V25H-52ZM-45-18H45V18H-45Z'/><circle r='13'/><path d='M-36-8H-22M-36 0H-22M22 0H36M22 8H36'/></g>"; }
-    return "<path d='M470 82L600 34L730 82ZM476 82H724V92H476ZM462 152H738V160H462Z'/><circle cx='600' cy='64' r='10'/>" + [0, 1, 2, 3, 4, 5].map(function (i) { return "<path d='M" + (490 + i * 42) + " 92V152M" + (502 + i * 42) + " 92V152'/>"; }).join("") + tumpuk(70, 4) + tumpuk(134, 7) + tumpuk(198, 5) + tumpuk(1002, 5) + tumpuk(1066, 7) + tumpuk(1130, 4) + lembar(330, 66, -10) + lembar(350, 126, 6) + lembar(870, 66, 10) + lembar(850, 126, -6) + benderaGaris(434, 50, 160, 32) + benderaGaris(754, 50, 160, 32);
-  };
-  ADEGAN.natal = function () {
-    function cemara(x, s) { return "<g transform='translate(" + x + " 160) scale(" + s + ")' stroke-width='" + 1.6 / s + "'><path d='M-5 0V-12H5V0M0-96L-16-68H-8L-24-42H-13L-32-12H32L13-42H24L8-68H16Z'/><path transform='translate(0 -102)' d='" + bintang5(7) + "'/><circle cx='-8' cy='-28' r='3'/><circle cx='9' cy='-22' r='3'/><circle cx='2' cy='-50' r='3'/></g>"; }
-    function rumah(x) { return "<path d='M" + (x - 40) + " 160V118H" + (x + 40) + "V160M" + (x - 50) + " 120L" + x + " 84L" + (x + 50) + " 120M" + (x + 18) + " 97V80H" + (x + 30) + "V106M" + (x - 8) + " 160V138H" + (x + 8) + "V160M" + (x - 32) + " 126h16v14h-16ZM" + (x + 16) + " 126h16v14h-16Z'/>"; }
-    function salju(x, y, r) { var s = "", i; for (i = 0; i < 6; i++) s += "M0 0L" + kutub(r, i * Math.PI / 3); return "<path transform='translate(" + x + " " + y + ")' d='" + s + "'/>"; }
-    return "<path d='M556 160V96L600 62L644 96V160M582 76V44H618V76M578 46L600 14L622 46ZM600 14V2M595 6H605M586 160V134Q600 116 614 134V160M500 160V116H556M700 160V116H644M500 116L556 92M700 116L644 92M514 154V136Q524 126 534 136V154M666 154V136Q676 126 686 136V154'/><circle cx='600' cy='98' r='9'/>" + cemara(440, 1) + cemara(760, 1) + cemara(384, .7) + cemara(816, .7) + rumah(270) + rumah(930) + cemara(170, .85) + cemara(1030, .85) + rumah(80) + rumah(1120) + [[40, 40, 7], [130, 60, 5], [220, 34, 8], [330, 56, 5], [420, 28, 7], [520, 50, 5], [690, 46, 6], [780, 26, 7], [870, 56, 5], [980, 34, 8], [1070, 60, 5], [1160, 40, 7]].map(function (p) { return salju(p[0], p[1], p[2]); }).join("");
-  };
   BUTIR["kembang-api"] = function () { return butiran({ jenis: "kembang", warna: [EMAS, "#ff9d6b", "#9fd2ff", "#ffe3a3"] }); };
   BUTIR.hening = BUTIR.wafat;
 
-  // Susunan bersama: lambang bercahaya di panel dan adegan di kaki halaman.
+  /* ---------- Hiasan perayaan pada garis kota ----------
+     Gambar kota (desain/kota.svg) tetap utuh. Tiap acara hanya menambah dua lapis hiasan di koordinat yang sama
+     (lebar 1600, garis tanah di y = 220, diulang ke samping bersama kotanya): "belakang" tertutup gedung, "depan" menempel
+     pada gedung, tiang, dan tepi jalan. Di HP hanya x = 506 sampai 1094 yang terlihat, jadi hiasan pokok ditaruh di sana.
+     @e adalah emas dan @b warna tanah; keduanya diganti menurut mode terang atau gelap. */
+  var KAWAT = [[132, 104, 254, 130, 14], [276, 130, 388, 134, 14], [505, 138, 546, 130, 6], [558, 130, 638, 96, 8], [732, 118, 814, 66, 10],
+    [826, 66, 1084, 108, 10], [1097, 108, 1160, 84, 8], [1318, 132, 1360, 162, 4], [1422, 162, 1487, 106, 8]];
+  var ATAP = [[60, 124], [420, 92], [484, 134], [660, 46], [712, 116], [1240, 110], [1292, 128], [1510, 100]];
+  function taruh(x, y, s, isi) { return "<g transform='translate(" + x + " " + y + ") scale(" + s + ")' stroke-width='" + (2 / Math.abs(s)).toFixed(2) + "'>" + isi + "</g>"; }
+  function deret(d, f) { return d.map(function (p, i) { return f(p, i); }).join(""); }
+  // Tali melengkung di antara gedung dengan benda yang bergantung; benda digambar dari titik gantungnya (0,0).
+  function untai(jarak, benda) {
+    var n = 0;
+    return deret(KAWAT, function (k) {
+      var L = k[2] - k[0], m = Math.max(1, Math.round(L / jarak) - 1), s = "<path fill='none' stroke-width='1.2' d='M" + k[0] + " " + k[1] + "Q" + (k[0] + L / 2) + " " + ((k[1] + k[3]) / 2 + 2 * k[4]) + " " + k[2] + " " + k[3] + "'/>";
+      for (var i = 1; i <= m; i++) { var t = i / (m + 1), y = (1 - t) * (1 - t) * k[1] + 2 * t * (1 - t) * ((k[1] + k[3]) / 2 + 2 * k[4]) + t * t * k[3]; s += "<g transform='translate(" + (k[0] + L * t).toFixed(1) + " " + y.toFixed(1) + ")'>" + benda(n++) + "</g>"; }
+      return s;
+    });
+  }
+  function segitiga(w) { return function (i) { return "<path d='M-6 0H6L0 13Z' stroke-width='1' fill='" + w[i % w.length] + "'/>"; }; }
+  function lampu(w) { return function (i) { return "<circle cy='4' r='3.4' stroke-width='1' fill='" + w[i % w.length] + "'/>"; }; }
+  function bendera(x, y) { return "<path fill='none' d='M" + x + " " + y + "v-34'/><path stroke-width='1' fill='" + MERAH + "' d='M" + x + " " + (y - 34) + "q6-3 12 0t12 0v8q-6 3-12 0t-12 0z'/><path stroke-width='1' fill='#fff' d='M" + x + " " + (y - 26) + "q6-3 12 0t12 0v8q-6 3-12 0t-12 0z'/>"; }
+  function benderaAtap() { return deret(ATAP, function (a) { return bendera(a[0], a[1]); }); }
+  function burung(x, y) { return "<path fill='none' d='M" + x + " " + y + "q6-7 11 0q5-7 11 0'/>"; }
+  function sabit(x, y, s) { return taruh(x, y, s, "<path fill='" + EMAS + "' d='M8-22A23 23 0 1 0 20 12A18 18 0 0 1 8-22Z'/>"); }
+  function bintang(d) { return deret(d, function (p) { return "<path transform='translate(" + p[0] + " " + p[1] + ") scale(" + (p[2] || 1) + ")' stroke='none' fill='@e' d='M0-8Q1.4-1.4 8 0Q1.4 1.4 0 8Q-1.4 1.4-8 0Q-1.4-1.4 0-8Z'/>"; }); }
+  function awan(x, y, s) { return taruh(x, y, s, "<path d='M-34 12H34C46 12 46-4 33-4C32-16 16-18 11-10C6-24-18-22-18-7C-34-12-46 8-34 12Z'/>"); }
+  function letup(x, y, r, w) { return "<path transform='translate(" + x + " " + y + ")' fill='none' stroke='" + (w || "@e") + "' d='" + sinarGaris(r * .35, r, 16, 0, Math.PI * 15 / 8) + "'/>"; }
+  function figur(x, h, tipe, tangan) {   // tipe: 0 peci, 1 ikat kepala, 2 berkerudung, 3 bersanggul
+    return taruh(x, 220, h / 62, "<path fill='none' d='" + (tangan || "") + "'/><circle cy='-54' r='6.5'/>" + ["<path fill='@e' d='M-7-57V-62H7V-57Z'/>", "<path fill='@e' d='M-7-57Q0-64 7-57L6-54Q0-60-6-54Z'/>", "<path d='M-6-52Q-11-44-8-39H8Q11-44 6-52'/>", "<circle cx='7' cy='-58' r='3.4' fill='@e'/>"][tipe] +
+      (tipe > 1 ? "<path d='M-7-45Q0-49 7-45L13-4H-13Z'/>" : "<path d='M-8-46Q0-49 8-46L7-22L8 0H2L0-19L-2 0H-8L-7-22Z'/>"));
+  }
+  function nyiur(x, h) { return "<g fill='none' transform='translate(" + x + " 220)'><path d='M0 0Q7 " + -h / 2 + " 3 " + -h + "M3 " + -h + "q-9-13-22-4M3 " + -h + "q-15-4-20 10M3 " + -h + "q9-13 22-4M3 " + -h + "q15-4 20 10M3 " + -h + "q-2-12-9-17'/></g>"; }
+  function unta(x) { return taruh(x, 220, 1, "<path d='M-22-22Q-20-30-13-30Q-8-44 0-31Q7-46 13-29Q21-28 23-40L24-48H33L34-43H29Q29-20 17-18V0M12-18V0M-13-18V0M-19-20V0M-13-18H14'/>"); }
+  function domba(x) { return taruh(x, 220, 1.25, "<path d='M-9-8V0M-5-7V0M6-7V0M10-8V0M-13-8Q-18-13-12-17Q-11-24-4-21Q1-26 6-21Q13-23 13-16Q17-10 11-8Q0-5-13-8Z'/><path fill='@e' d='M12-19L20-17Q22-13 18-11L13-13Z'/>"); }
+  function lentera(w) { return function () { return "<path d='M0 0V4M-4 9Q0 1 4 9L7 15L4 23H-4L-7 15Z' stroke-width='1.3' fill='" + w + "'/>"; }; }
+  function bedug(x) { return taruh(x, 220, 1, "<path d='M-24 0L-17-16H17L24 0'/><path d='M-16-46H16Q23-43 23-30T16-14H-16Z' fill='#a8562a'/><ellipse cx='-16' cy='-30' rx='7' ry='16' fill='#fff0c4'/>"); }
+  // Katedral Jakarta: dua menara runcing di samping Istiqlal, menempati ruang di antara Monas dan masjid.
+  function katedral() { return taruh(906, 220, 1, "<path d='M-32 0V-54H32V0ZM-12-54L0-72L12-54ZM-32-50V-74L-23-116L-14-74V-50M32-50V-74L23-116L14-74V-50'/><path d='M-32 0V-74H-14V0M32 0V-74H14V0M-23-116V-128M-27-123H-19M23-116V-128M19-123H27M0-72V-82M-3-79H3M-6 0V-16Q0-26 6-16V0' /><circle cy='-42' r='7' fill='" + EMAS + "'/><path fill='none' d='M-23-62V-50M23-62V-50M-23-40V-28M23-40V-28'/>"); }
+  function bunga(x, h, w) { return "<path fill='none' d='M" + x + " 220v" + -h + "M" + x + " 214q-8-2-9-9M" + x + " 211q8-2 9-9'/>" + kuntum(x, 220 - h, 1, w); }
+  function kuntum(x, y, s, w) { var p = ""; for (var i = 0; i < 5; i++) p += "<circle cx='" + (Math.sin(i * 1.2566) * 5).toFixed(1) + "' cy='" + (-Math.cos(i * 1.2566) * 5).toFixed(1) + "' r='3.6'/>"; return "<g transform='translate(" + x + " " + y + ") scale(" + s + ")' stroke-width='1' fill='" + w + "'>" + p + "<circle r='2.6' fill='@e'/></g>"; }
+  function teratai(x, s) { return taruh(x, 220, s, "<path fill='#f3b3c4' d='M0-1C-26 0-34-10-36-20C-26-20-20-16-16-11C-18-20-14-27-9-31C-5-27-3-23 0-19C3-23 5-27 9-31C14-27 18-20 16-11C20-16 26-20 36-20C34-10 26 0 0-1ZM0-1C-11-12-9-28 0-38C9-28 11-12 0-1Z'/>"); }
+  function cemara(x, h) { return taruh(x, 220, h / 70, "<path d='M-4 0V-10H4V0'/><path fill='#3f8f68' d='M-23-8L-9-28H-17L-6-46H-12L0-66L12-46H6L17-28H9L23-8Z'/><path stroke='none' fill='" + EMAS + "' d='M0-76L2.6-69L10-69L4-64.6L6-57L0-61.5L-6-57L-4-64.6L-10-69L-2.6-69Z'/><g stroke='none'><circle cx='-6' cy='-16' r='2.6' fill='" + MERAH + "'/><circle cx='8' cy='-18' r='2.6' fill='#fff0c4'/><circle cx='1' cy='-32' r='2.6' fill='" + MERAH + "'/><circle cx='-2' cy='-48' r='2.2' fill='#fff0c4'/></g>"); }
+  function penjor(x, k) { return taruh(x, 220, 1, "<path fill='none' d='M0 0C-2-50-2-96 " + 10 * k + "-116C" + 18 * k + "-128 " + 32 * k + "-124 " + 34 * k + "-106V-92'/><path fill='" + EMAS + "' d='M" + 34 * k + "-92l-5 8l5 8l5-8zM" + 34 * k + "-76l-4 7l4 7l4-7z'/><path fill='none' d='M-1-30l-7 7M-1-30l7 7M-1-50l-7 7M-1-50l7 7M0-70l-7 7M0-70l7 7M3-90l-7 7M3-90l7 7'/>"); }
+  function koin(x, n) { var s = ""; for (var i = 0; i < n; i++) s += "<path fill='" + EMAS + "' d='M-14 " + -(i * 7 + 1) + "v-6a14 4 0 0 1 28 0v6a14 4 0 0 1-28 0z'/>"; return taruh(x, 218, 1, s + "<ellipse cy='" + -(n * 7) + "' rx='14' ry='4' fill='#fff0c4'/>"); }
+  function ondel(x, muka, baju, kumis) {
+    return taruh(x, 220, .84, "<g transform='translate(0 -58)'>" + kembangKelapa(true) + "</g><path fill='" + baju + "' d='M-10-50Q-23-45-24 0H24Q23-45 10-50Z'/><path fill='none' d='M-15-46L20-14'/><path fill='" + muka + "' d='M-13-68Q-13-79 0-79T13-68V-59Q12-46 0-45Q-12-46-13-59Z'/><path fill='" + EMAS + "' d='M-13-70Q0-77 13-70L12-76Q0-84-12-76Z'/><path fill='none' stroke='#33241a' d='M-5-63v1M5-63v1" + (kumis ? "M-7-55Q-3-58 0-55Q3-58 7-55" : "") + "M-3-51Q0-49 3-51'/>");
+  }
+  function mega(x, y, s) { return taruh(x, y, s, "<path fill='none' d='M0 0L-46 74M0 0L-24 80M0 0V82M0 0L24 80M0 0L46 74' stroke-dasharray='7 6'/>") + awan(x, y + 2, s * 1.1); }
+  function lingkarSila(x, y, i) { return taruh(x, y, 1, "<circle r='20' fill='#17486f'/>" + sila(i).replace(/#fff0c4/g, EMAS)); }
+  function gelembung(x, y, bintang3) { return taruh(x, y, 1, "<path d='M-26-34H26Q32-34 32-28V-10Q32-4 26-4H4L-6 8V-4H-26Q-32-4-32-10V-28Q-32-34-26-34Z'/>" + (bintang3 ? deret([-17, 0, 17], function (a) { return "<path transform='translate(" + a + " -18)' fill='" + EMAS + "' stroke-width='1' d='" + bintang5(7.5) + "'/>"; }) : "<path fill='none' d='M-9-25v3M9-25v3M-11-16Q0-6 11-16'/>")); }
+  var LANGIT_KOTA = [[30, 30], [200, 60, 1.2], [330, 20], [470, 66], [586, 30, 1.2], [740, 24], [900, 6, 1.2], [960, 50, .8], [1060, 28], [1130, 60, 1.2], [1300, 36], [1420, 80, 1.2], [1540, 20]];
+  var MERAH_PUTIH = segitiga([MERAH, "#fff"]);
+
+  var HIAS = {
+    "kembang-api": function () { return { belakang: letup(230, 40, 44) + letup(330, 70, 24, "#e2674a") + letup(550, 34, 40, "#e2674a") + letup(748, 24, 44) + letup(905, 50, 50, "#4f9ad6") + letup(1010, 40, 30) + letup(1130, 28, 40, "#e2674a") + letup(1370, 50, 46) + letup(1450, 90, 26, "#4f9ad6"),
+      depan: untai(18, lampu([EMAS, "#e2674a", "#4f9ad6"])) }; },
+    isra: function () { return { belakang: sabit(1040, 22, 1) + bintang([[600, 70, .8], [690, 46], [752, 70, .8], [870, 100, .9], [900, 78, 1.1], [932, 58, 1.3], [970, 42, 1.5]].concat(LANGIT_KOTA.slice(0, 4), LANGIT_KOTA.slice(10))), depan: untai(34, lentera(EMAS)) + nyiur(886, 62) + nyiur(926, 78) + nyiur(620, 58) + nyiur(1138, 66) + nyiur(370, 66) }; },
+    lampion: function () { return { belakang: letup(590, 40, 30, "#e2674a") + letup(900, 30, 36) + letup(330, 50, 32) + letup(1400, 60, 36, "#e2674a"),
+      depan: untai(30, function () { return "<path d='M0 0V5M0 21V29' /><path stroke-width='1.2' fill='" + MERAH + "' d='M-4 5H4Q11 8 11 13T4 21H-4Q-11 18-11 13T-4 5Z'/><path stroke-width='1' fill='none' d='M-3 5Q-6 13-3 21M3 5Q6 13 3 21'/>"; }) + figur(596, 44, 1, "M-8-42L-18-28M8-42L20-52") + figur(622, 40, 3, "M-7-42L-16-30M7-42L18-32") + taruh(906, 220, 1, "<path d='M-34 0V-52M34 0V-52M-16 0V-52M16 0V-52'/><path fill='" + MERAH + "' d='M-46-50Q-36-54-30-64H30Q36-54 46-50Q40-46 34-48H-34Q-40-46-46-50ZM-28-66Q-20-70-16-78H16Q20-70 28-66Z'/><path d='M-14-46H14V-36H-14Z'/>") }; },
+    ramadan: function () { return { belakang: sabit(930, 28, 1.2) + bintang(LANGIT_KOTA), depan: untai(30, lentera(EMAS)) + bedug(906) + figur(606, 42, 0, "M-8-42L-15-26M8-42L15-26") + figur(626, 40, 2) }; },
+    ketupat: function () { return { belakang: sabit(930, 26, 1) + bintang(LANGIT_KOTA), depan: untai(32, function () { return "<path d='M0 0V4M-2 26Q-6 31-3 36M2 26Q6 31 3 36' fill='none'/><path stroke-width='1.2' fill='#8dbb4e' d='M0 4L11 15L0 26L-11 15Z'/><path stroke-width='1' stroke='#f4f7d8' fill='none' d='M-5.5 9.500L5.5 20.500M5.5 9.500L-5.5 20.500'/>"; }) +
+      figur(880, 46, 0, "M-8-42L-16-28M8-42L18-24") + figur(906, 44, 2) + figur(928, 30, 0, "M-8-42L-16-46M8-42L16-46") + figur(594, 44, 0, "M8-42L19-34") + figur(622, 44, 2, "M-7-42L-18-34") + bedug(1130) }; },
+    hening: function () { return { belakang: bintang(LANGIT_KOTA.concat([[610, 80, .8], [860, 60, .8], [940, 90, .8], [1000, 14]])), depan: penjor(590, 1) + penjor(752, -1) + penjor(1128, -1) + penjor(364, 1) + penjor(160, 1) + penjor(1462, -1) +
+      deret([1, -1], function (k) { return "<g transform='translate(906 220) scale(" + k + " 1)'><path d='M6 0V-92L12-96V-88L19-84V-72L26-68V-52L33-48V-28L40-24V0Z'/><path fill='none' d='M6-74H19M6-54H26M6-32H33M6-14H40'/></g>"; }) }; },
+    wafat: function () { return { belakang: awan(580, 46, 1) + awan(744, 34, .8) + awan(1020, 60, 1) + awan(330, 60, 1) + awan(1410, 70, 1), depan: katedral() + burung(590, 84) + burung(960, 40) + burung(1110, 40) + burung(300, 96) }; },
+    paskah: function () { return { belakang: "<g transform='translate(906 150)'><path fill='none' d='" + sinarGaris(76, 128, 19, -Math.PI, 0) + "'/></g>", depan: untai(30, function (i) { return "<path d='M0 0V4'/><path stroke-width='1.2' d='M0 4C6 4 8 12 8 15A8 8 0 0 1-8 15C-8 12-6 4 0 4Z' fill='" + ["#fff0c4", "#f3b3c4", "#a9d3ee"][i % 3] + "'/><path fill='none' stroke-width='1.2' d='M-7 13l3.5 3l3.5-3l3.5 3l3.5-3'/>"; }) + katedral() +
+      deret([586, 600, 622, 746, 762, 1120, 1138, 356, 374, 1456, 1470], function (x, i) { return bunga(x, 24 + i % 3 * 7, "#fff"); }) }; },
+    kenaikan: function () { return { belakang: mega(906, 6, 1) + mega(586, 40, .7) + awan(740, 40, .8) + awan(1050, 48, 1) + awan(320, 60, 1.1) + awan(1400, 70, 1.1), depan: katedral() + deret([[620, 128, 1], [984, 92, -1], [1130, 60, 1], [330, 104, 1]], function (p) { return "<g transform='translate(" + p[0] + " " + p[1] + ") scale(" + p[2] + " 1)'><path fill='#fff' stroke-width='1.5' d='M-20 4Q-8 6-4-2Q-14-12-12-22Q2-18 6-6Q12-10 17-5L22-3L16 0Q12 10-2 10Q-12 10-20 4Z'/></g>"; }) }; },
+    kartini: function () { return { belakang: "", depan: untai(17, function (i) { return kuntum(0, 4, .85, i % 2 ? "#fff" : "#f3b3c4"); }) + figur(590, 48, 3, "M-7-42L-15-28M7-42L15-28") + figur(620, 44, 3, "M-7-42L-15-28M7-42L15-28") + figur(880, 44, 3, "M-7-42L-15-28M7-42L15-28") + figur(906, 52, 3, "M-7-42L-17-30M7-42L17-30") + figur(932, 44, 3, "M-7-42L-15-28M7-42L15-28") +
+      deret([574, 638, 744, 762, 1116, 1140, 354, 374, 1454, 1472], function (x, i) { return bunga(x, 26 + i % 2 * 8, i % 2 ? "#fff" : "#f3b3c4"); }) }; },
+    buruh: function () {
+      function derek(x, y, k) { return taruh(x, y, 1, "<g transform='scale(" + k + " 1)'><path fill='none' d='M-5 0V-52L0-64L5-52V0M-5-14L5-26M-5-28L5-40M-5-42L5-52M-34-50H92M0-64L92-50M0-64L-34-50M74-50V-22'/><path fill='@e' d='M-34-50H-20V-38H-34ZM66-22H82V-12H66Z'/></g>"); }
+      function pekerja(x, h) { return taruh(x, 220, h / 62, "<path fill='none' d='M-8-43L-16-28M8-43L18-54'/><circle cy='-53' r='6.5'/><path fill='" + EMAS + "' d='M-10-55H10L7-57Q6-65 0-65T-7-57Z'/><path d='M-8-46Q0-49 8-46L7-22L8 0H2L0-19L-2 0H-8L-7-22Z'/>"); }
+      return { belakang: "", depan: derek(484, 134, 1) + derek(712, 116, -1) + derek(1240, 110, 1) + derek(60, 124, 1) + pekerja(590, 44) + pekerja(620, 48) + gigi(906, 184, 36, 12, "fill='@b'") + "<circle cx='906' cy='184' r='14'/>" + pekerja(866, 46) + pekerja(948, 46) + pekerja(1130, 46) + pekerja(364, 46) + pekerja(1462, 46) }; },
+    buku: function () { function murid(x, i) { return figur(x, 38, i % 2 ? 2 : 0, "M-8-42L-15-28M8-42L18-54"); }
+      function buku(x, y, s) { return taruh(x, y, s, "<path fill='#fff0c4' d='M0-30Q-18-40-38-32V-4Q-18-12 0-2Q18-12 38-4V-32Q18-40 0-30ZM0-30V-2'/><path fill='none' stroke-width='1.3' d='M-30-25Q-18-29-8-24M-30-17Q-18-21-8-16M30-25Q18-29 8-24M30-17Q18-21 8-16'/>"); }
+      return { belakang: bintang([[880, 90, 1.2], [932, 84], [906, 66, 1.4]]), depan: untai(24, segitiga([EMAS, "#4f9ad6", "#fff"])) + buku(906, 214, 1) + deret([[484, 134], [1240, 110], [60, 124]], function (p) { return taruh(p[0], p[1], .9, "<path fill='#17486f' d='M-15-16V-2Q0 5 15-2V-16Z'/><path fill='#17486f' d='M0-34L34-20L0-6L-34-20Z'/><path fill='none' d='M26-22V-4'/>"); }) + bendera(600, 220) + murid(582, 0) + murid(624, 1) + murid(746, 0) + murid(764, 1) + murid(1118, 0) + murid(1140, 1) + murid(364, 0) }; },
+    iduladha: function () { return { belakang: sabit(930, 28, 1.1) + bintang(LANGIT_KOTA), depan: untai(34, lentera(EMAS)) + domba(884) + domba(924) + domba(606) + domba(1128) + domba(364) + domba(1462) + figur(752, 44, 0, "M-8-42L-15-26M8-42L15-26") }; },
+    harkitnas: function () { return { belakang: "<g transform='translate(820 170)'><circle r='66' fill='" + EMAS + "' fill-opacity='.35'/><path fill='none' d='" + sinarGaris(80, 176, 23, -Math.PI, 0) + "'/></g><path d='M170 220L330 110L420 170L560 96L720 220ZM890 220L1060 100L1150 160L1330 90L1500 220Z'/><path fill='none' d='M536 109L554 120L568 108L584 116M1036 117L1056 126L1072 112L1086 118'/>", depan: benderaAtap() + burung(740, 60) + burung(900, 70) + burung(930, 88) }; },
+    teratai: function () {
+      function terbang(x, y, s) { return taruh(x, y, s, "<path fill='#ffdf9a' d='M-9-14Q0-19 9-14L7 6H-7Z'/><path fill='none' d='M-4 6Q0 11 4 6'/>"); }
+      return { belakang: deret([[586, 60, 1], [612, 24, .8], [744, 50, 1.1], [772, 86, .8], [880, 34, 1], [946, 70, .9], [980, 26, 1.1], [1050, 60, .9], [1124, 30, 1], [200, 60, 1], [330, 40, 1.1], [380, 90, .8], [1370, 60, 1.1], [1440, 100, .8]], function (p) { return terbang(p[0], p[1], p[2]); }),
+        depan: taruh(906, 220, 1, "<path d='M-40 0V-10H40V0M-34-10V-19H34V-10M-27-19Q-29-52 0-56Q29-52 27-19ZM-8-56V-65H8V-56ZM-6-65L0-98L6-65Z'/>") + teratai(606, 1) + teratai(752, .7) + teratai(1128, .9) + teratai(364, .9) + teratai(160, .9) + teratai(1462, .9) }; },
+    pancasila: function () { return { belakang: "", depan: untai(22, MERAH_PUTIH) + lingkarSila(590, 62, 0) + lingkarSila(738, 40, 1) + lingkarSila(890, 26, 2) + lingkarSila(970, 44, 3) + lingkarSila(1046, 66, 4) + bendera(60, 124) + bendera(420, 92) + bendera(660, 46) + bendera(1240, 110) + bendera(1510, 100) }; },
+    muharam: function () { function obor(x, h, t) { return figur(x, h, t, "M-8-42L-15-26M8-42L16-34M16-22V-58") + taruh(x + h * .26, 220 - h * .94, h / 62, "<path fill='" + EMAS + "' d='M0-16C8-8 7 0 0 0S-8-8 0-16Z'/>"); }
+      return { belakang: sabit(930, 26, 1.2) + bintang(LANGIT_KOTA), depan: untai(34, lentera(EMAS)) + unta(884) + unta(936) + obor(588, 44, 0) + obor(616, 42, 2) + obor(748, 44, 0) + obor(1120, 44, 0) + obor(1144, 42, 2) + nyiur(364, 70) + nyiur(1462, 70) }; },
+    jakarta: function () { return { belakang: letup(586, 34, 40, "#e2674a") + letup(748, 26, 40) + letup(906, 30, 48) + letup(1010, 54, 30, "#4f9ad6") + letup(1126, 28, 36, "#e2674a") + letup(300, 50, 44) + letup(1390, 70, 46, "#4f9ad6"),
+      depan: untai(20, segitiga([MERAH, EMAS, "#3f8f68", "#4f9ad6"])) + ondel(884, "#c8452f", "#2c7a5b", true) + ondel(932, "#fff4dd", "#c23b5a", false) + ondel(364, "#c8452f", "#2c7a5b", true) + ondel(1462, "#fff4dd", "#c23b5a", false) +
+        deret([606, 1128, 210], function (x) { return taruh(x, 220, .9, "<path fill='" + EMAS + "' d='M-32-8V-28Q-30-44-16-44H12Q20-44 24-30L32-22V-8Z'/><path d='M-24-28V-38H-6V-28ZM2-26V-38H12Q16-36 18-26Z'/><circle cx='-20' cy='-7' r='6'/><circle cx='20' cy='-7' r='6'/>"); }) }; },
+    kemerdekaan: function () { return { belakang: letup(586, 34, 36, "#e2674a") + letup(748, 22, 40) + letup(960, 30, 40, "#e2674a") + letup(320, 50, 40) + letup(1390, 70, 44, "#e2674a"), depan: untai(18, MERAH_PUTIH) + benderaAtap() +
+      // Panjat pinang di samping Monas
+      "<path d='M903 220L904 104H908L909 220Z'/><circle cx='906' cy='104' r='16' fill='none'/><path fill='none' d='M890 104H922'/><path fill='" + EMAS + "' stroke-width='1.2' d='M886 108h8v9h-8zM902 122h8v8h-8zM918 108h8v9h-8z'/>" + bendera(906, 104) + figur(892, 40, 1, "M8-42L18-52M8-38L16-44") + figur(922, 40, 1, "M-8-42L-18-52M-8-38L-16-44") + "<g transform='translate(0 -38)'>" + figur(899, 36, 1, "M8-42L14-52") + "</g>" + bendera(594, 220) + bendera(1122, 220) + bendera(356, 220) + bendera(1456, 220) }; },
+    maulid: function () { function telur(x) { return "<path fill='none' d='M" + x + " 220V166M" + x + " 178l-13-13M" + x + " 178l13-13M" + x + " 196l-13-13M" + x + " 196l13-13'/>" + deret([[0, 160], [-14, 163], [14, 163], [-14, 181], [14, 181]], function (p, i) { return "<ellipse stroke-width='1.2' cx='" + (x + p[0]) + "' cy='" + p[1] + "' rx='4.5' ry='6' fill='" + [EMAS, "#f3b3c4", "#8dc9a8"][i % 3] + "'/>"; }); }
+      return { belakang: sabit(930, 28, 1.1) + bintang(LANGIT_KOTA), depan: untai(28, lentera("#8dc9a8")) + telur(890) + telur(926) + telur(606) + telur(752) + telur(1128) + telur(364) + telur(1462) }; },
+    harpelnas: function () { return { belakang: "", depan: untai(26, function () { return "<path transform='translate(0 8)' stroke-width='1' fill='" + EMAS + "' d='" + bintang5(7.5) + "'/>"; }) + gelembung(596, 158, false) + gelembung(906, 156, true) + gelembung(1128, 158, false) + gelembung(364, 150, true) + figur(586, 44, 2) + figur(616, 46, 0, "M-8-42L-15-28M8-42L18-52") + figur(886, 46, 0, "M-8-42L-15-28M8-42L18-52") + figur(922, 46, 2) + figur(1122, 46, 0, "M-8-42L-15-28M8-42L15-28") + figur(364, 46, 2) }; },
+    kesaktian: function () { return { belakang: "<g transform='translate(906 100)'><path fill='none' d='" + sinarGaris(48, 78, 24, 0, Math.PI * 23 / 12) + "'/></g>", depan: untai(20, MERAH_PUTIH) + benderaAtap() + "<path transform='translate(906 100)' fill='" + EMAS + "' d='" + bintang5(38) + "'/>" + bendera(596, 220) + bendera(1122, 220) }; },
+    batik: function () {
+      // Kain batik terbentang di muka gedung dan digantung di antara gedung.
+      function kain(x, y, l, t, m) { var s = "<path fill='#8a4a1c' d='M" + x + " " + y + "h" + l + "v" + t + "h" + -l + "z'/><g stroke='" + EMAS + "' stroke-width='1.3' fill='none'>", i, j, a, b; for (i = 0; i < Math.floor(l / 13); i++) for (j = 0; j < Math.floor(t / 13); j++) { a = x + 6.5 + i * 13 + (l % 13) / 2; b = y + 6.5 + j * 13 + (t % 13) / 2; s += "<path d='" + (m ? "M" + a + " " + (b - 5.5) + "l5.5 5.500l-5.5 5.500l-5.5-5.500zM" + a + " " + (b - .5) + "v1" : "M" + (a - 5) + " " + (b - 5) + "q6 0 5 5q0 5 5 5M" + (a + 5) + " " + (b - 5) + "q0 6-5 5q-5 0-5 5") + "'/>"; } return s + "</g>"; }
+      return { belakang: "", depan: untai(24, function (i) { return "<path stroke-width='1.2' fill='" + ["#8a4a1c", "#17486f"][i % 2] + "' d='M-8 0H8V16L0 22L-8 16Z'/><path fill='none' stroke='" + EMAS + "' stroke-width='1.2' d='M0 4l4 5l-4 5l-4-5z'/>"; }) + kain(466, 142, 36, 66, 0) + kain(696, 124, 32, 80, 1) + kain(1222, 118, 36, 80, 0) + kain(39, 132, 42, 70, 1) +
+        "<path fill='none' d='M868 220V146M944 220V146M862 150H950'/>" + kain(874, 150, 64, 52, 0) + "<path fill='none' d='M578 220V160M634 220V160M572 164H640'/>" + kain(583, 164, 46, 40, 1) }; },
+    "sumpah-pemuda": function () { return { belakang: "", depan: benderaAtap() + untai(20, MERAH_PUTIH) + deret([[578, 3], [756 - 14, 1], [872, 3], [1104, 3], [350, 2], [1448, 2]], function (d) { var s = "", i; for (i = 0; i < d[1]; i++) s += figur(d[0] + i * 28, 46, i % 2 ? 2 : i % 4 ? 0 : 1, "M8-42Q18-24 30-42" + (i ? "" : "M-8-42L-15-28")); return s + figur(d[0] + d[1] * 28, 46, d[1] % 2 ? 2 : 1, "M8-42L15-28"); }) }; },
+    oeang: function () { function lembar(x, y, r) { return "<g transform='translate(" + x + " " + y + ") rotate(" + r + ")'><path fill='#cfe3c4' d='M-22-11H22V11H-22Z'/><circle r='6' fill='#fff0c4'/><path fill='none' d='M-16-5V5M16-5V5'/></g>"; }
+      return { belakang: lembar(590, 50, -12) + lembar(744, 34, 10) + lembar(906, 60, -8) + lembar(1040, 50, 12) + lembar(310, 60, 10) + lembar(1400, 80, -10), depan: untai(24, function () { return "<circle cy='8' r='8' stroke-width='1.3' fill='" + EMAS + "'/><circle cy='8' r='4.5' stroke-width='1' fill='#fff0c4'/>"; }) + koin(590, 3) + koin(622, 5) + koin(876, 4) + koin(906, 8) + koin(936, 6) + koin(752, 4) + koin(1114, 3) + koin(1144, 5) + koin(350, 5) + koin(380, 3) + koin(1462, 5) + bendera(660, 46) + bendera(484, 134) + bendera(1240, 110) + bendera(60, 124) }; },
+    pahlawan: function () { function runcing(x) { return "<path fill='none' d='M" + x + " 220V142'/><path fill='" + EMAS + "' d='M" + (x - 3) + " 150L" + x + " 134L" + (x + 3) + " 150Z'/><path stroke-width='1' fill='" + MERAH + "' d='M" + x + " 156h20v7h-20z'/><path stroke-width='1' fill='#fff' d='M" + x + " 163h20v7h-20z'/>"; }
+      var d = ""; for (var i = 0; i < 14; i++) { var a = Math.PI * 2 * i / 14; d += "<ellipse transform='translate(" + (906 + Math.cos(a) * 27).toFixed(1) + " " + (184 + Math.sin(a) * 27).toFixed(1) + ") rotate(" + (a * 57.3 + 60).toFixed(0) + ")' rx='9' ry='4.5' fill='#6fae7f' stroke-width='1.2'/>"; }
+      return { belakang: burung(590, 60) + burung(740, 40) + burung(900, 60) + burung(940, 84) + burung(1040, 70), depan: benderaAtap() + d + "<path fill='" + MERAH + "' d='M888 206Q906 214 924 206L922 218L906 213L890 218Z'/><path transform='translate(906 183)' fill='" + EMAS + "' d='" + bintang5(13) + "'/>" + runcing(594) + runcing(752) + runcing(1116) + runcing(356) + runcing(1456) + figur(622, 46, 0, "M-8-42L-15-26M8-42L16-48L7-56") + figur(1144, 46, 0, "M-8-42L-15-26M8-42L16-48L7-56") + deret([580, 638, 866, 946, 770, 380, 1476], function (x) { return bunga(x, 20, MERAH); }) }; },
+    korpri: function () { return { belakang: "", depan: benderaAtap() + untai(20, segitiga([EMAS, "#4f9ad6"])) + deret([582, 604, 626, 874, 896, 918, 940, 742, 764, 1112, 1134, 354, 376, 1452, 1474], function (x, i) { return figur(x, 46, i % 2 ? 2 : 0, i % 2 ? "" : "M-8-42L-14-24M8-42L14-24"); }) }; },
+    lelang: function () { function peserta(x, t) { return figur(x, 46, t, "M-8-42L-15-26M8-42L15-60") + "<circle cx='" + (x + 12) + "' cy='168' r='9' fill='" + EMAS + "'/>"; }
+      return { belakang: "", depan: untai(28, function () { return "<path stroke-width='1.2' fill='#fff0c4' d='M0 2L7 9V24H-7V9Z'/><circle cy='9' r='1.5' stroke-width='1'/><path fill='none' stroke-width='1.2' d='M-3 15H3M-3 19H3'/>"; }) + taruh(906, 220, 1, "<path d='M-34 0V-12H34V0ZM-26-12V-22H26V-12Z'/><g transform='translate(0 -50) rotate(-24)'><path fill='#a8562a' d='M14-5H56V5H14Z'/><path fill='" + EMAS + "' d='M-14-24H14V24H-14ZM-18-24H18V-15H-18ZM-18 15H18V24H-18Z'/></g>") + peserta(586, 0) + peserta(618, 2) + peserta(744, 0) + peserta(1116, 2) + peserta(1142, 0) + peserta(364, 0) + peserta(1462, 2) }; },
+    natal: function () { function salju(x, y, r) { return "<path transform='translate(" + x + " " + y + ")' fill='none' d='" + deret([0, 1, 2], function (i) { var a = i * Math.PI / 3 + .5; return "M" + kutub(r, a) + "L" + kutub(-r, a); }) + "'/>"; }
+      return { belakang: deret(LANGIT_KOTA.concat([[620, 76], [860, 40], [960, 84]]), function (p) { return salju(p[0], p[1] + 6, 7 * (p[2] || 1)); }), depan: untai(18, lampu([EMAS, MERAH, "#5fb08a", "#4f9ad6"])) + katedral() + cemara(606, 74) + cemara(752, 64) + cemara(1128, 74) + cemara(364, 72) + cemara(160, 72) + cemara(1462, 72) }; }
+  };
+  function gambarHias(isi, gelap) {
+    var s = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 -38 1600 259' width='1600' height='259'><g stroke='@e' fill='@b' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'>" + isi + "</g></svg>";
+    return 'url("data:image/svg+xml,' + encodeURIComponent(s.replace(/@e/g, gelap ? "#d9a04a" : "#c98320").replace(/@b/g, gelap ? "#0e1620" : "#ffffff")) + '")';
+  }
+  function kaki(id) {
+    return function () {
+      var k = document.querySelector(".suasana"); if (!k) return function () {};
+      var kota = k.querySelector(".suasana-kota"), h = HIAS[id](), n = ["belakang", "depan"].map(function (sisi) {
+        var d = document.createElement("i"); d.className = "ta-hias";
+        d.style.setProperty("--hias", gambarHias(h[sisi], false)); d.style.setProperty("--hias-gelap", gambarHias(h[sisi], true));
+        k.insertBefore(d, sisi === "belakang" ? kota : kota.nextSibling); return d;
+      });
+      return function () { n.forEach(function (d) { d.remove(); }); };
+    };
+  }
+
+  // Susunan bersama: lambang bercahaya di panel dan hiasan pada garis kota.
   function khas(id) {
     var b = BUTIR[id] ? BUTIR[id]() : kunang;
     return [langit, b, lapisan("", function () { return "<div class='ta-pojok ta-pendar'>" + lambang(id, 80) + "</div>"; }), kaki(id)];
