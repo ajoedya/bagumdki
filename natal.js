@@ -1,7 +1,8 @@
 /* Hiasan Natal untuk kop navy panel rincian di beranda (.rinci-kop, tidak tampil di layar sempit): bintang besar bergaris emas yang berpendar di
    pojok kanan atas, bintang kecil berkelip, salju, dan sesekali siluet Sinterklas naik kereta rusa
    yang melintas sekilas di langit panel.
-   Tampil sendiri 1 Desember sampai 6 Januari menurut jam pengunjung. ?natal=1 untuk mencoba di luar
+   Tampil sendiri 1 Desember sampai 6 Januari menurut jam pengunjung, kecuali pada hari yang temanya
+   diambil acara lain di kalender-acara.js. ?natal=1 untuk mencoba di luar
    musim, ?natal=0 untuk mematikan. Natal.santa() memanggil kereta sekarang juga (untuk pratinjau).
    Semua lapisan hanya hiasan (aria-hidden, tidak bisa diklik). Bila pengguna memilih kurangi gerakan,
    salju digambar diam, bintang tidak berkelip, dan kereta tidak muncul.
@@ -158,7 +159,9 @@
   function musimNatal(d) { var b = d.getMonth(); return b === 11 || (b === 0 && d.getDate() <= 6); }
   function mulaiOtomatis() {
     var paksa = /[?&]natal=([01])/.exec(location.search);
-    pasang(paksa ? paksa[1] === "1" : musimNatal(new Date()));
+    // Tema acara menentukan apakah hari ini giliran Natal (misalnya bukan saat Isra Mikraj atau Tahun Baru).
+    var acara = window.TemaAcara && TemaAcara.kini();
+    pasang(paksa ? paksa[1] === "1" : window.TemaAcara ? !!acara && acara.tema === "natal" : musimNatal(new Date()));
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mulaiOtomatis); else mulaiOtomatis();
 

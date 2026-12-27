@@ -62,7 +62,7 @@ Buka dasbor admin > **Tahun baru**. Mulai 1 Desember dasbor menampilkan penginga
 6. Tinjau isi beranda yang menyebut tahun lalu. Modul Tahun baru mendaftar informasi, tautan, dan pop up yang masih tayang dan menyebut tahun sebelumnya, dengan tombol Sunting untuk masing-masing.
 7. Periksa akun dan kunci (bagian 2).
 
-Aksen Natal di beranda tampil dan hilang sendiri (1 Desember sampai 6 Januari), tidak perlu diurus.
+Tema acara di beranda (hari besar, peringatan nasional, HUT Jakarta, Natal) berganti sendiri setiap tahun. Setelah SKB 3 Menteri tentang hari libur terbit, cocokkan tanggalnya dan tambahkan satu baris untuk tahun itu di `RESMI` pada `kalender-acara.js`. Tanpa baris itu tema tetap jalan, tetapi hari besar yang tanggalnya bergeser (Idulfitri, Iduladha, Nyepi, Waisak, dan seterusnya) dihitung otomatis dan bisa meleset sehari. Untuk memeriksa tampilan suatu tanggal, buka beranda dengan akhiran `?tanggal=2028-02-26`.
 
 ### Setiap tahun
 
