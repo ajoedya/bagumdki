@@ -60,7 +60,8 @@ Buka dasbor admin > **Tahun baru**. Mulai 1 Desember dasbor menampilkan penginga
 4. Atur prognosa TA baru (batas pengisian, batas kegiatan, saldo UP), lalu buka pengisian untuk unit.
 5. Periksa sumber data Monitoring E-Perjadin. Bila TA baru memakai tab atau spreadsheet lain: terbitkan tab itu sebagai CSV, ganti `SUMBER_CSV_PERJADIN` di `konten.js`, lalu pasang `TautanBukti.gs` dan sesuaikan `ID_TAB` dengan gid tab baru.
 6. Tinjau isi beranda yang menyebut tahun lalu. Modul Tahun baru mendaftar informasi, tautan, dan pop up yang masih tayang dan menyebut tahun sebelumnya, dengan tombol Sunting untuk masing-masing.
-7. Periksa akun dan kunci (bagian 2).
+7. Perbarui halaman Standar Biaya Masukan (`sbm/`) setelah KMK untuk TA baru terbit. Ambil angkanya dari PDF KMK dengan skrip ke `sbm/data.js` (susunannya dijelaskan di awal berkas itu), cocokkan kembali dengan PDF, lalu ganti tahun, nomor KMK, dan tanggalnya di `sbm/index.html` dan `konten.js`.
+8. Periksa akun dan kunci (bagian 2).
 
 Tema acara di beranda (hari besar, peringatan nasional, HUT Jakarta, Natal) berganti sendiri setiap tahun. Setelah SKB 3 Menteri tentang hari libur terbit, cocokkan tanggalnya dan tambahkan satu baris untuk tahun itu di `RESMI` pada `kalender-acara.js`. Tanpa baris itu tema tetap jalan, tetapi hari besar yang tanggalnya bergeser (Idulfitri, Iduladha, Nyepi, Waisak, dan seterusnya) dihitung otomatis dan bisa meleset sehari. Untuk memeriksa tampilan suatu tanggal, buka beranda dengan akhiran `?tanggal=2028-02-26`.
 

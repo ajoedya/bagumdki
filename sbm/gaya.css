@@ -1,0 +1,84 @@
+/* ============================================================
+   Isi halaman Standar Biaya Masukan. Rangkanya dari desain/beranda.css dan desain/laman.css.
+   ============================================================ */
+.sbm-pilih { display: none; }
+
+/* Daftar loncat ke tabel */
+.sbm-loncat summary, .sbm-ketentuan > summary { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 700; cursor: pointer; list-style: none; }
+.sbm-loncat summary::-webkit-details-marker, .sbm-ketentuan > summary::-webkit-details-marker { display: none; }
+.sbm-loncat summary::after, .sbm-ketentuan > summary::after { content: ""; width: 8px; height: 8px; margin-top: -4px; border: solid currentColor; border-width: 0 2px 2px 0; rotate: 45deg; }
+.sbm-loncat details[open] summary::after, .sbm-ketentuan[open] > summary::after { margin-top: 4px; rotate: 225deg; }
+.sbm-loncat ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--garis); }
+.sbm-loncat li { border-bottom: 1px solid var(--garis); }
+.sbm-loncat a { display: flex; align-items: center; min-height: 44px; padding: 8px 0; font-weight: 600; line-height: 1.4; text-decoration: none; }
+.sbm-loncat a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Satu tabel KMK */
+.sbm-loncat { margin-bottom: 8px; }
+.sbm-butir { scroll-margin-top: 16px; }
+.sbm-butir + .sbm-butir { margin-top: 40px; }
+.sbm-butir h3 { margin: 0; font-size: 19px; line-height: 1.35; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.sbm-butir h3:focus { outline: none; }
+.sbm-asal { margin: 0 0 2px; font-size: 14px; font-weight: 700; color: var(--emas-teks); }
+.sbm-ket { margin: 4px 0 0; font-size: 14px; color: var(--tinta-lembut); font-variant-numeric: tabular-nums; }
+.sbm-catatan { margin: 6px 0 0; max-width: 46em; font-size: 14px; }
+.sbm-gulir { margin-top: 12px; overflow-x: auto; }
+.sbm-tabel { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.45; }
+.sbm-tabel th, .sbm-tabel td { padding: 10px 12px; text-align: left; vertical-align: top; border-top: 1px solid var(--garis); }
+.sbm-tabel th:first-child { padding-left: calc(var(--j, 0) * 16px); }
+.sbm-tabel th:last-child, .sbm-tabel td:last-child { padding-right: 0; }
+.sbm-tabel thead th { border-top: 0; border-bottom: 1px solid var(--garis-kuat); font-size: 13px; font-weight: 700; color: var(--tinta-lembut); vertical-align: bottom; }
+.sbm-tabel tbody th { font-weight: 400; overflow-wrap: break-word; }
+.sbm-tabel .sub th { padding-top: 16px; font-weight: 700; }
+.sbm-tabel .j1 { --j: 1; } .sbm-tabel .j2 { --j: 2; } .sbm-tabel .j3 { --j: 3; } .sbm-tabel .j4 { --j: 4; } .sbm-tabel .j5 { --j: 5; }
+.sbm-tabel .angka { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sbm-tabel td.angka { font-weight: 700; }
+.sbm-tabel td.angka.teks { white-space: normal; font-weight: 400; }
+.sbm-tabel .satuan { width: 25%; }
+.sbm-tabel .satuan small { display: inline-block; margin-left: 8px; font-size: 13px; color: var(--tinta-lembut); }
+.sbm-tabel.banyak td.angka { width: 17%; }
+.sbm-tabel tbody tr:not(.sub):hover { background: var(--hover); }
+
+/* Ketentuan */
+.sbm-ketentuan { margin-top: 4px; }
+.sbm-ketentuan > summary { width: fit-content; color: var(--tautan); }
+.sbm-ketentuan > summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+.sbm-ketentuan > div { max-width: 68ch; padding: 4px 0 8px; }
+.sbm-ketentuan p { margin: 0 0 10px; font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
+.sbm-ketentuan .bertanda { display: grid; grid-template-columns: 26px minmax(0, 1fr); }
+.sbm-ketentuan .sbm-k-judul { margin-top: 18px; font-weight: 700; }
+.sbm-ketentuan .sbm-k-judul.bertanda { grid-template-columns: 46px minmax(0, 1fr); }
+.sbm-ketentuan div > :first-child { margin-top: 0; }
+.sbm-ketentuan .sbm-k1:not(.bertanda) { padding-left: 26px; }
+.sbm-ketentuan .sbm-k2 { margin-left: 26px; }
+.sbm-ketentuan .sbm-k3 { margin-left: 52px; }
+
+/* Pencarian */
+.sbm-cari-aktif { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.sbm-cari-aktif p { flex: 1 1 220px; margin: 0; overflow-wrap: anywhere; }
+.sbm-kosong h3 { margin: 0 0 4px; font-size: 19px; }
+.sbm-kosong p { margin: 0 0 16px; max-width: 46em; color: var(--tinta-lembut); }
+
+.sbm-sumber { margin-top: 44px; max-width: 68ch; }
+.sbm-sumber h2 { margin: 0 0 8px; font-size: 20px; letter-spacing: -.01em; }
+.sbm-sumber p { margin: 0 0 10px; }
+
+@media (max-width: 920px) {
+  .laman .daftar-isi.sbm-menu { display: none; }
+  .sbm-pilih { display: block; width: 100%; min-height: 48px; padding: 0 12px; font: inherit; font-size: 16px; font-weight: 600; color: var(--tinta);
+    background: var(--kartu); border: 1px solid var(--garis-kuat); border-radius: 12px; }
+}
+@media (max-width: 600px) {
+  .sbm-tabel { font-size: 14px; }
+  .sbm-tabel th, .sbm-tabel td { padding: 10px 4px; }
+  .sbm-tabel th:first-child { padding-left: calc(var(--j, 0) * 8px); }
+  .sbm-tabel.banyak { font-size: 13px; }
+  .sbm-tabel .satuan { width: 24%; }
+  .sbm-tabel .satuan small { margin-left: 0; }
+  .sbm-ketentuan .sbm-k2 { margin-left: 14px; }
+  .sbm-ketentuan .sbm-k3 { margin-left: 28px; }
+}
+@media print {
+  .atas, .daftar, .laman-kembali, .sbm-loncat, .sbm-cari-aktif button { display: none; }
+  .sbm-tabel tr { break-inside: avoid; }
+}
